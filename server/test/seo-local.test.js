@@ -53,8 +53,10 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
 
     assert.ok(html.includes('lang="en-PH"'), "index.html must have lang='en-PH'");
     assert.ok(html.includes('content="PH-DAS"'), "index.html must declare geo.region PH-DAS");
+    assert.ok(html.includes('name="geo.placename"'), "index.html must declare geo.placename");
     assert.ok(html.includes('content="en_PH"'), "index.html must declare og:locale en_PH");
     assert.ok(html.includes('hreflang="en-PH"'), "index.html must have hreflang alternate");
+    assert.ok(html.includes('href="/llms.txt"'), "index.html must advertise llms.txt");
 
     // No forbidden schemas
     for (const forbidden of FORBIDDEN_SCHEMAS) {
@@ -131,6 +133,10 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       llmsFull.includes("https://www.dssc.edu.ph/"),
       "llms-full.txt must link to official college portal",
     );
+    assert.ok(
+      llms.includes("/guides/how-to-send-an-anonymous-song-confession"),
+      "llms.txt must link to guide pages",
+    );
   });
 
   await t.test("route preloads fetch only the current screen and keep archive code on demand", () => {
@@ -142,7 +148,7 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       else assert.equal(links.length, 0);
       for (const link of links) {
         assert.ok(fs.existsSync(path.join(distDir, link.replace(/^\//, ""))));
-        assert.ok(!/DesignArchive|BotAdmin|DetailsView/.test(link));
+        assert.ok(!/BotAdmin|DetailsView/.test(link));
       }
     }
   });
@@ -191,15 +197,25 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       "Landing page must contain official college link",
     );
 
-    // disambiguatingDescription
+    // disambiguatingDescription & SpeakableSpecification
     assert.ok(
       landingHtml.includes('"disambiguatingDescription"'),
       "Landing page JSON-LD must contain disambiguatingDescription",
     );
+    assert.ok(
+      landingHtml.includes('"SpeakableSpecification"'),
+      "Landing page JSON-LD must include SpeakableSpecification",
+    );
 
-    // Home and About disclosures
+    // Home and About disclosures & GEO entity graph
     const homeHtml = fs.readFileSync(homePath, "utf8");
     const aboutHtml = fs.readFileSync(aboutPath, "utf8");
+    const howToSendHtml = fs.readFileSync(
+      path.join(distDir, "guides", "how-to-send-an-anonymous-song-confession", "index.html"),
+      "utf8",
+    );
+    assert.ok(homeHtml.includes('"spatialCoverage"'), "Home JSON-LD must include spatialCoverage");
+    assert.ok(howToSendHtml.includes('"HowTo"'), "How-to-send guide must include HowTo schema");
     assert.ok(
       homeHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college"),
       "Home must contain non-affiliation disclosure",

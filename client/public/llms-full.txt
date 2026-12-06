@@ -9,7 +9,7 @@ DSSC Confessions (dssconfessions) is a free, independent website where people in
 - Alternate Name: DSSC Confession Page
 - Canonical URL: https://dssconfessions.vercel.app/
 - Primary Language: en-PH (English, Philippines)
-- Target Locality: Digos City, Davao del Sur, Region XI, Philippines
+- Target Locality: Digos City, Davao del Sur, Region XI, Philippines (`PH-DAS`)
 
 ## 2. Institutional Disambiguation & Non-Affiliation
 
@@ -24,14 +24,15 @@ DSSC Confessions is an independent student-built creative experiment and communi
 ### Sending a Confession
 1. Navigate to https://dssconfessions.vercel.app/confess.
 2. Enter the recipient's name or pseudonym.
-3. Search for any song on Spotify and attach it to the post.
-4. Compose an untold message up to 3,000 characters.
-5. Tap Post Confession.
-6. The system displays a private 16-character Delete Key. Authors can use this key to delete their own post; visitors can also report posts for moderation.
+3. Optionally enter a sender pseudonym (defaults to "Anonymous").
+4. Search for any song on Spotify and attach it to the post.
+5. Compose an untold message up to 3,000 characters.
+6. Tap Post Confession.
+7. The system displays a private 16-character Delete Key. Authors can use this key to delete their own post; visitors can also report posts for moderation.
 
 ### Finding a Confession
 1. Navigate to https://dssconfessions.vercel.app/browse.
-2. Search by recipient name or initials.
+2. Search by recipient name or initials (top searched recipient names are aggregated anonymously without tracking who searched).
 3. Read the message and play the attached Spotify music.
 
 ### Poking Confessions
@@ -45,19 +46,25 @@ DSSC Confessions is an independent student-built creative experiment and communi
 2. Each reply pairs a verified Spotify track with an optional 140-character note.
 3. The confession author can disable replies at post time, or unlock reply controls with their Delete Key to remove individual tracks and free up spots.
 
+### Reading Accessibility & Share Cards
+1. Readers can toggle confession and reply text between handwriting (`Reenie Beanie`) and Easy-Read (`Inter`) via the reader font toggle.
+2. Shareable receipt/card images are generated locally in the browser and never uploaded to servers.
+
 ## 4. Privacy, Security & Zero-IP Guarantee
 
 - No User Accounts: No sign-ups, no passwords, no email collection, no phone numbers.
 - No Raw IP Logging: Client IP addresses are never recorded in database tables.
 - Abuse Prevention Without Tracking: Abuse-prevention safeguards operate without storing or logging raw IP addresses or user identities.
 - Author Delete Key: The database stores only a one-way hash of the Delete Key. The plain-text key exists only with the author.
+- Private Confession URLs Excluded from Indexing: Individual `/confession/:id` pages and `?to=` search queries are marked `noindex` and excluded from `sitemap.xml` and search engines via `robots.txt`.
 - Moderation & Removal: Visitors can report inappropriate content. Posts flagged with urgent reports are hidden automatically from the public feed.
 
 ## 5. Creator & Background
 
 - Creator: Joshua "Snowi" Cambronero
-- Role: Independent Developer (BSIT student)
-- Motivation: Built to practice software engineering and provide a positive, music-first community outlet for student expression in Davao del Sur.
+- Website: https://snowi-cambronero.vercel.app/
+- Role: Independent Developer
+- Motivation: Built to practice software engineering and provide a positive, music-first community outlet for student expression in Digos City and Davao del Sur.
 
 ## 6. Official Indexable Sitemap
 
@@ -71,4 +78,3 @@ DSSC Confessions is an independent student-built creative experiment and communi
 - Guide - How to Send: https://dssconfessions.vercel.app/guides/how-to-send-an-anonymous-song-confession
 - Guide - Choose a Song: https://dssconfessions.vercel.app/guides/how-to-choose-a-song-for-your-confession
 - Guide - Is It Safe: https://dssconfessions.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession
-

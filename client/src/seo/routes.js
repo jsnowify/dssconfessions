@@ -13,10 +13,151 @@ import {
   OFFICIAL_COLLEGE_URL,
   OFFICIAL_WIKIPEDIA_URL,
   DEFAULT_LANG,
+  GEO_PLACENAME,
   CREATOR_INFO,
 } from "./identity.js";
 import { FAQ_ITEMS } from "../content/faq.js";
 export * from "./identity.js";
+
+const DSSC_TOPIC_ENTITY = {
+  "@type": "Thing",
+  name: OFFICIAL_COLLEGE_NAME,
+  alternateName: "DSSC",
+  url: OFFICIAL_COLLEGE_URL,
+  sameAs: OFFICIAL_WIKIPEDIA_URL,
+};
+
+const DAVAO_SUR_AREA = {
+  "@type": "AdministrativeArea",
+  name: GEO_PLACENAME,
+  sameAs: "https://en.wikipedia.org/wiki/Davao_del_Sur",
+};
+
+const DSSC_AUDIENCE = {
+  "@type": "Audience",
+  audienceType: "Students, alumni, and community of Davao del Sur State College",
+};
+
+const CREATOR_PERSON = {
+  "@type": "Person",
+  name: CREATOR_INFO.name,
+  alternateName: CREATOR_INFO.alternateName,
+  jobTitle: CREATOR_INFO.role,
+  url: CREATOR_INFO.url,
+  sameAs: CREATOR_INFO.sameAs,
+};
+
+const PUBLISHER_ORG = (siteUrl) => ({
+  "@type": "Organization",
+  "@id": `${siteUrl}/#organization`,
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: siteUrl,
+  description: DISCLOSURE_SENTENCE,
+  founder: CREATOR_PERSON,
+  areaServed: DAVAO_SUR_AREA,
+  logo: {
+    "@type": "ImageObject",
+    url: `${siteUrl}/logo-mark.svg`,
+  },
+  image: `${siteUrl}/og-default.png`,
+});
+
+const WEBSITE_NODE = (siteUrl) => ({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: siteUrl,
+  description: CANONICAL_DEFINITION,
+  inLanguage: DEFAULT_LANG,
+  about: DSSC_TOPIC_ENTITY,
+  spatialCoverage: DAVAO_SUR_AREA,
+  publisher: PUBLISHER_ORG(siteUrl),
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${siteUrl}/browse?to={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
+});
+
+const WEBAPP_NODE = (siteUrl) => ({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": `${siteUrl}/#app`,
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
+  url: siteUrl,
+  description: CANONICAL_DEFINITION,
+  disambiguatingDescription: DISCLOSURE_SENTENCE,
+  applicationCategory: "SocialNetworkingApplication",
+  operatingSystem: "Any",
+  inLanguage: DEFAULT_LANG,
+  isAccessibleForFree: true,
+  audience: DSSC_AUDIENCE,
+  areaServed: DAVAO_SUR_AREA,
+  about: DSSC_TOPIC_ENTITY,
+  creator: CREATOR_PERSON,
+  browserRequirements: "Requires modern web browser with JavaScript enabled",
+  featureList: [
+    "Anonymous confession submission without user accounts",
+    "Verified Spotify track search and embedded playback",
+    "Zero-IP logging privacy architecture",
+    "One-time 16-character author Delete Key for self-deletion",
+    "Up to 500 anonymous song replies per confession mixtape",
+    "Easy-Read Inter typography accessibility toggle",
+  ],
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "PHP",
+  },
+});
+
+function breadcrumbList(siteUrl, items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((entry, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: entry.name,
+      item: `${siteUrl}${entry.item}`,
+    })),
+  };
+}
+
+function guideArticleNode(siteUrl, { path, headline, description, datePublished, dateModified }) {
+  const url = `${siteUrl}${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+    },
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    about: [DSSC_TOPIC_ENTITY, { "@id": `${siteUrl}/#app` }],
+    spatialCoverage: DAVAO_SUR_AREA,
+    headline,
+    url,
+    image: `${siteUrl}/og-default.png`,
+    datePublished,
+    dateModified,
+    inLanguage: DEFAULT_LANG,
+    isAccessibleForFree: true,
+    author: CREATOR_PERSON,
+    publisher: PUBLISHER_ORG(siteUrl),
+    description,
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", ".geo-answer-box"],
+    },
+  };
+}
 
 export const ROUTES_CONFIG = {
   "/": {
@@ -29,58 +170,21 @@ export const ROUTES_CONFIG = {
     h1: "Leave a confession. Attach a soundtrack.",
     breadcrumbs: [{ name: "Home", item: "/" }],
     getJsonLd: (siteUrl) => [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE_NAME,
-        alternateName: SITE_ALTERNATE_NAMES,
-        url: siteUrl,
-        description: CANONICAL_DEFINITION,
-        inLanguage: DEFAULT_LANG,
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: siteUrl,
-          logo: {
-            "@type": "ImageObject",
-            url: `${siteUrl}/logo-mark.svg`,
-          },
-          image: `${siteUrl}/og-default.png`,
-        },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${siteUrl}/browse?to={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        name: SITE_NAME,
-        url: siteUrl,
-        description: CANONICAL_DEFINITION,
-        applicationCategory: "SocialNetworkingApplication",
-        operatingSystem: "Any",
-        inLanguage: DEFAULT_LANG,
-        audience: {
-          "@type": "Audience",
-          audienceType: "Students and community of Davao del Sur State College",
-        },
-        browserRequirements: "Requires modern web browser with JavaScript enabled",
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "PHP",
-        },
-      },
+      WEBSITE_NODE(siteUrl),
+      WEBAPP_NODE(siteUrl),
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
+        "@id": `${siteUrl}/#webpage`,
         name: "DSSC Confessions | Anonymous Song Confessions & Stories",
         url: `${siteUrl}/`,
         description: CANONICAL_DEFINITION,
-        inLanguage: DEFAULT_LANG,
         disambiguatingDescription: DISCLOSURE_SENTENCE,
+        inLanguage: DEFAULT_LANG,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        mainEntity: { "@id": `${siteUrl}/#app` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
       },
     ],
   },
@@ -100,6 +204,7 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
+        "@id": `${siteUrl}/dssc-confessions#webpage`,
         name: "DSSC Confessions | Song Dedications for the DSSC Community",
         url: `${siteUrl}/dssc-confessions`,
         description: CANONICAL_DEFINITION,
@@ -107,44 +212,24 @@ export const ROUTES_CONFIG = {
           "Independent student-made website; not the official Davao del Sur State College site or portal.",
         inLanguage: DEFAULT_LANG,
         isPartOf: {
+          "@id": `${siteUrl}/#website`,
           "@type": "WebSite",
           name: SITE_NAME,
           url: siteUrl,
         },
-        about: {
-          "@type": "Thing",
-          name: OFFICIAL_COLLEGE_NAME,
-          url: OFFICIAL_COLLEGE_URL,
-          sameAs: OFFICIAL_WIKIPEDIA_URL,
-        },
-        spatialCoverage: {
-          "@type": "AdministrativeArea",
-          name: "Davao del Sur, Philippines",
-          sameAs: "https://en.wikipedia.org/wiki/Davao_del_Sur",
-        },
-        audience: {
-          "@type": "Audience",
-          audienceType: "Students and community of Davao del Sur State College",
+        mainEntity: { "@id": `${siteUrl}/#app` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
+        audience: DSSC_AUDIENCE,
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".geo-answer-box"],
         },
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "DSSC Confessions",
-            item: `${siteUrl}/dssc-confessions`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "DSSC Confessions", item: "/dssc-confessions" },
+      ]),
     ],
   },
   "/browse": {
@@ -163,30 +248,21 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
+        "@id": `${siteUrl}/browse#webpage`,
         name: "Browse Confessions | Search Stories by Recipient Name",
         url: `${siteUrl}/browse`,
         description:
           "Search anonymous confessions and Spotify song dedications by recipient name.",
+        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Browse",
-            item: `${siteUrl}/browse`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "Browse", item: "/browse" },
+      ]),
     ],
   },
   "/confess": {
@@ -205,30 +281,21 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
+        "@id": `${siteUrl}/confess#webpage`,
         name: "Send a Song Confession | Share an Anonymous Story",
         url: `${siteUrl}/confess`,
         description:
           "Write an anonymous message and pair it with a Spotify song with no sign-up required.",
+        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Confess",
-            item: `${siteUrl}/confess`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "Confess", item: "/confess" },
+      ]),
     ],
   },
   "/about": {
@@ -247,35 +314,22 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "AboutPage",
+        "@id": `${siteUrl}/about#webpage`,
         name: "About DSSC Confessions | The Anonymous Mixtape Project",
         url: `${siteUrl}/about`,
         description:
           "Learn about DSSC Confessions, our privacy guarantees, and how we pair community stories with music in Davao del Sur.",
+        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
-        mainEntity: {
-          "@type": "Person",
-          name: CREATOR_INFO.name,
-          jobTitle: CREATOR_INFO.role,
-        },
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
+        mainEntity: CREATOR_PERSON,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "About",
-            item: `${siteUrl}/about`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "About", item: "/about" },
+      ]),
     ],
   },
   "/faq": {
@@ -294,33 +348,24 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
+        "@id": `${siteUrl}/faq#webpage`,
         name: "Frequently Asked Questions | DSSC Confessions",
         url: `${siteUrl}/faq`,
+        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
         mainEntity: FAQ_ITEMS.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
           acceptedAnswer: { "@type": "Answer", text: answer },
         })),
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "FAQ",
-            item: `${siteUrl}/faq`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "FAQ", item: "/faq" },
+      ]),
     ],
   },
   "/privacy": {
@@ -339,30 +384,21 @@ export const ROUTES_CONFIG = {
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
+        "@id": `${siteUrl}/privacy#webpage`,
         name: "Privacy Policy & Zero-IP Guarantee | DSSC Confessions",
         url: `${siteUrl}/privacy`,
         description:
           "Read our strict privacy policy: no user accounts, no raw IP logging, and user-controlled deletion.",
+        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: DSSC_TOPIC_ENTITY,
+        spatialCoverage: DAVAO_SUR_AREA,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Privacy",
-            item: `${siteUrl}/privacy`,
-          },
-        ],
-      },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        { name: "Privacy", item: "/privacy" },
+      ]),
     ],
   },
   "/guides/how-to-send-an-anonymous-song-confession": {
@@ -384,44 +420,63 @@ export const ROUTES_CONFIG = {
       },
     ],
     getJsonLd: (siteUrl) => [
-      {
-        "@context": "https://schema.org",
-        "@type": "Article",
+      guideArticleNode(siteUrl, {
+        path: "/guides/how-to-send-an-anonymous-song-confession",
         headline: "How to Send an Anonymous Song Confession",
-        url: `${siteUrl}/guides/how-to-send-an-anonymous-song-confession`,
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
-        inLanguage: DEFAULT_LANG,
-        author: {
-          "@type": "Person",
-          name: CREATOR_INFO.name,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: siteUrl,
-        },
         description:
           "A complete step-by-step walkthrough on writing an anonymous confession, picking the right Spotify track, and sharing safely.",
-      },
+        datePublished: "2026-10-18T00:00:00Z",
+        dateModified: "2026-10-18T00:00:00Z",
+      }),
       {
         "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
+        "@type": "HowTo",
+        name: "How to Send an Anonymous Song Confession on DSSC Confessions",
+        description:
+          "Send an anonymous confession paired with a verified Spotify song without creating an account.",
+        totalTime: "PT2M",
+        inLanguage: DEFAULT_LANG,
+        step: [
           {
-            "@type": "ListItem",
+            "@type": "HowToStep",
             position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
+            name: "Choose Your Recipient and Sender Identity",
+            text: "Open the Confess page, enter the recipient's name or nickname in the To field, and leave From blank for Anonymous or enter a playful hint.",
+            url: `${siteUrl}/confess`,
           },
           {
-            "@type": "ListItem",
+            "@type": "HowToStep",
             position: 2,
-            name: "How to Send a Confession",
-            item: `${siteUrl}/guides/how-to-send-an-anonymous-song-confession`,
+            name: "Write Your Unspoken Words",
+            text: "Write your message up to 3,000 characters without sharing private contact details.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Pair the Message with a Spotify Soundtrack",
+            text: "Search for a song title or artist in the Spotify search bar and select the track to attach.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 4,
+            name: "Check the Live Preview and Post",
+            text: "Review the card in Live Preview and tap Post Confession to publish.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 5,
+            name: "Save Your Private Delete Key",
+            text: "Copy and store the one-time 16-character Delete Key shown after posting so you can delete the confession anytime.",
           },
         ],
       },
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        {
+          name: "How to Send a Confession",
+          item: "/guides/how-to-send-an-anonymous-song-confession",
+        },
+      ]),
     ],
   },
   "/guides/how-to-choose-a-song-for-your-confession": {
@@ -443,44 +498,21 @@ export const ROUTES_CONFIG = {
       },
     ],
     getJsonLd: (siteUrl) => [
-      {
-        "@context": "https://schema.org",
-        "@type": "Article",
+      guideArticleNode(siteUrl, {
+        path: "/guides/how-to-choose-a-song-for-your-confession",
         headline: "How to Choose a Song for Your Confession",
-        url: `${siteUrl}/guides/how-to-choose-a-song-for-your-confession`,
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
-        inLanguage: DEFAULT_LANG,
-        author: {
-          "@type": "Person",
-          name: CREATOR_INFO.name,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: siteUrl,
-        },
         description:
           "Find the right soundtrack for your unspoken words with curated song ideas organized by emotion.",
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Choose a Song",
-            item: `${siteUrl}/guides/how-to-choose-a-song-for-your-confession`,
-          },
-        ],
-      },
+        datePublished: "2026-10-18T00:00:00Z",
+        dateModified: "2026-10-18T00:00:00Z",
+      }),
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        {
+          name: "Choose a Song",
+          item: "/guides/how-to-choose-a-song-for-your-confession",
+        },
+      ]),
     ],
   },
   "/guides/is-it-safe-to-send-an-anonymous-confession": {
@@ -502,44 +534,21 @@ export const ROUTES_CONFIG = {
       },
     ],
     getJsonLd: (siteUrl) => [
-      {
-        "@context": "https://schema.org",
-        "@type": "Article",
+      guideArticleNode(siteUrl, {
+        path: "/guides/is-it-safe-to-send-an-anonymous-confession",
         headline: "Is It Safe to Send an Anonymous Confession?",
-        url: `${siteUrl}/guides/is-it-safe-to-send-an-anonymous-confession`,
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
-        inLanguage: DEFAULT_LANG,
-        author: {
-          "@type": "Person",
-          name: CREATOR_INFO.name,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: siteUrl,
-        },
         description:
           "Understand what makes an anonymous confession truly safe with real privacy and technical facts.",
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: `${siteUrl}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Safety Guide",
-            item: `${siteUrl}/guides/is-it-safe-to-send-an-anonymous-confession`,
-          },
-        ],
-      },
+        datePublished: "2026-10-18T00:00:00Z",
+        dateModified: "2026-10-18T00:00:00Z",
+      }),
+      breadcrumbList(siteUrl, [
+        { name: "Home", item: "/" },
+        {
+          name: "Safety Guide",
+          item: "/guides/is-it-safe-to-send-an-anonymous-confession",
+        },
+      ]),
     ],
   },
 };

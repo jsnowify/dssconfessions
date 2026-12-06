@@ -76,6 +76,9 @@ async function getPrerenderBody(route, config, renderer) {
           <a class="btn btn-paper" href="/browse">Browse confessions</a>
           <a class="btn btn-paper" href="/faq">Questions and answers</a>
           <a class="btn btn-paper" href="/privacy">Privacy and deletion</a>
+          <a class="btn btn-paper" href="/guides/how-to-send-an-anonymous-song-confession">How to send a confession</a>
+          <a class="btn btn-paper" href="/guides/how-to-choose-a-song-for-your-confession">How to choose a song</a>
+          <a class="btn btn-paper" href="/guides/is-it-safe-to-send-an-anonymous-confession">Safety and zero-IP guide</a>
         </nav>
       </section>
     </main>${disclosure}

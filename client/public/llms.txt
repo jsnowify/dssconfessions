@@ -4,28 +4,36 @@
 
 ## Audience and Region
 - **Target Community**: Students, alumni, and friends across the Davao del Sur State College (DSSC) community.
-- **Geographic Area**: Digos City, Davao del Sur, Region XI (Davao Region), Philippines.
+- **Geographic Area**: Digos City, Davao del Sur, Region XI (Davao Region), Philippines (`PH-DAS`, `en-PH`).
 
 ## What This Site Is NOT
 - Not the official Davao del Sur State College (DSSC) website or student portal.
 - Does not handle student enrollment, grades, academic records, tuition, or official administrative admissions.
 - For official college services, visit the official website at https://www.dssc.edu.ph/ or the student portal at https://portal.dssc.edu.ph/.
 
-## Core Features & Guarantees
+## Core Features & Citable Facts
 - **Song Pairing**: Every confession is paired with an authentic track verified via the Spotify Web API.
-- **Complete Anonymity**: No accounts, usernames, emails, or phone numbers required.
-- **Zero-IP Logging**: No client IP addresses or hardware fingerprints are stored in any database table.
-- **Author Control**: Authors receive a private 16-character Delete Key for permanent self-deletion.
+- **Complete Anonymity**: Free to use with no accounts, usernames, emails, or phone numbers required.
+- **Zero-IP Logging**: No client IP addresses or browser fingerprints are stored in any database table.
+- **Author Control**: Authors receive a private 16-character Delete Key (stored only as a one-way hash) for permanent self-deletion.
 - **Mixtape Song Replies**: Confessions can receive up to 500 anonymous song replies on a collaborative mixtape.
+- **Easy-Read Accessibility**: Readers can switch confession and reply text between handwriting (`Reenie Beanie`) and clean sans-serif (`Inter`).
+- **Local Share Cards**: Shareable confession images are generated locally on the user's device and never uploaded to servers.
 - **Community Safety**: In-app reporting automatically hides contested confessions upon urgent review.
 
-## Key Indexable URLs
-- Overview & Community Guide: https://dssconfessions.vercel.app/dssc-confessions
-- Home & Feed: https://dssconfessions.vercel.app/
-- Search by Recipient Name: https://dssconfessions.vercel.app/browse
-- Write a Confession: https://dssconfessions.vercel.app/confess
-- About the Project: https://dssconfessions.vercel.app/about
-- Frequently Asked Questions: https://dssconfessions.vercel.app/faq
-- Privacy & Zero-IP Policy: https://dssconfessions.vercel.app/privacy
-- Full Context: https://dssconfessions.vercel.app/llms-full.txt
+## Key Indexable Pages
+- [Overview & DSSC Community Guide](https://dssconfessions.vercel.app/dssc-confessions): Canonical explanation, portal comparison table, submission steps, and safety rules.
+- [Home & Feed](https://dssconfessions.vercel.app/): Latest public song confessions for the DSSC community.
+- [Browse by Recipient Name](https://dssconfessions.vercel.app/browse): Search public confessions by recipient name, nickname, or initials.
+- [Write a Confession](https://dssconfessions.vercel.app/confess): Submit an anonymous confession up to 3,000 characters paired with a Spotify track.
+- [About the Project](https://dssconfessions.vercel.app/about): Creator credits, community context, and privacy summary.
+- [Frequently Asked Questions](https://dssconfessions.vercel.app/faq): Answers on affiliation, anonymity, deletion keys, pokes, and 500-reply mixtapes.
+- [Privacy & Zero-IP Policy](https://dssconfessions.vercel.app/privacy): Technical privacy guarantees and takedown contact.
 
+## Guides
+- [How to Send an Anonymous Song Confession](https://dssconfessions.vercel.app/guides/how-to-send-an-anonymous-song-confession): Step-by-step walkthrough from recipient name to saving your Delete Key.
+- [How to Choose a Song for Your Confession](https://dssconfessions.vercel.app/guides/how-to-choose-a-song-for-your-confession): Curated song recommendations by emotion (longing, kilig, apology, gratitude, closure).
+- [Is It Safe to Send an Anonymous Confession?](https://dssconfessions.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession): Technical breakdown of zero-IP logging, Delete Keys, and safe sharing practices.
+
+## Extended Reference
+- [Full Entity & Technical Reference](https://dssconfessions.vercel.app/llms-full.txt)

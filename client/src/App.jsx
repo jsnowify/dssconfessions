@@ -8,7 +8,6 @@ import DeleteKeyReceipt from "./components/ui/DeleteKeyReceipt";
 import Toast from "./components/ui/Toast";
 import MixtapeScrubber from "./components/ui/MixtapeScrubber";
 import Logo from "./components/ui/Logo";
-import DesignArchive from "./components/ui/DesignArchive";
 import NewConfessionsNotice from "./components/ui/NewConfessionsNotice";
 import { useSeo } from "./seo/useSeo";
 import { routeViews } from "./route-views";
@@ -541,11 +540,6 @@ export default function App({ initialViews = {} }) {
               </li>
             </ul>
           </div>
-        </div>
-
-        {/* Design Archive Section */}
-        <div className="max-w-5xl mx-auto w-full mb-6">
-          <DesignArchive />
         </div>
 
         {/* Footer Bottom Bar with Clear Visual Hierarchy */}

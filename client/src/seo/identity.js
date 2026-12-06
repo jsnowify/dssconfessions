@@ -20,10 +20,12 @@ export const DEFAULT_SITE_URL = "https://dssconfessions.vercel.app";
 export const DEFAULT_LANG = "en-PH";
 export const DEFAULT_LOCALE = "en_PH";
 export const GEO_REGION = "PH-DAS"; // ISO 3166-2 for Davao del Sur
+export const GEO_PLACENAME = "Digos City, Davao del Sur, Philippines";
 
 export const CREATOR_INFO = {
-  name: "Joshua",
+  name: 'Joshua "Snowi" Cambronero',
+  alternateName: "Joshua",
   role: "Creator & Developer of DSSConfessions",
-  sameAs: [], // TODO(owner): Add public GitHub/LinkedIn profile URL if desired
+  url: "https://snowi-cambronero.vercel.app/",
+  sameAs: ["https://snowi-cambronero.vercel.app/"],
 };
-

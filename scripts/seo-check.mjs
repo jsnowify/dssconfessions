@@ -18,7 +18,6 @@ const publicDir = path.join(rootDir, "client", "public");
 const distDir = path.join(rootDir, "client", "dist");
 const indexHtmlPath = path.join(rootDir, "client", "index.html");
 const manifestPath = path.join(publicDir, "site.webmanifest");
-const archiveJsonPath = path.join(rootDir, "client", "src", "content", "design-archive.json");
 
 const REQUIRED_BRAND_ASSETS = [
   { file: "logo-mark.svg", type: "svg", maxSize: 3072 },
@@ -34,12 +33,6 @@ const REQUIRED_BRAND_ASSETS = [
   { file: "og-default.png", type: "png", width: 1200, height: 630 },
 ];
 
-const BUDGETS = {
-  THUMB: 60 * 1024,
-  DESKTOP_FULL: 180 * 1024,
-  MOBILE_FULL: 120 * 1024,
-};
-
 const FORBIDDEN_SCHEMAS = [
   "CollegeOrUniversity",
   "EducationalOrganization",
@@ -54,7 +47,7 @@ async function main() {
   const descriptions = new Set();
 
   // 1. Verify Brand Assets
-  console.log("\n[1/6] Verifying Brand Assets...");
+  console.log("\n[1/5] Verifying Brand Assets...");
   for (const asset of REQUIRED_BRAND_ASSETS) {
     const filePath = path.join(publicDir, asset.file);
     try {
@@ -82,7 +75,7 @@ async function main() {
   }
 
   // 2. Verify site.webmanifest
-  console.log("\n[2/6] Verifying site.webmanifest...");
+  console.log("\n[2/5] Verifying site.webmanifest...");
   try {
     const manifestText = await fs.readFile(manifestPath, "utf8");
     const manifest = JSON.parse(manifestText);
@@ -98,12 +91,14 @@ async function main() {
   }
 
   // 3. Verify client/index.html Head Metadata
-  console.log("\n[3/6] Verifying client/index.html Head Metadata...");
+  console.log("\n[3/5] Verifying client/index.html Head Metadata...");
   try {
     const html = await fs.readFile(indexHtmlPath, "utf8");
     const requiredChecks = [
       { name: "lang='en-PH' attribute", test: html.includes('lang="en-PH"') },
       { name: "geo.region='PH-DAS' meta", test: html.includes('content="PH-DAS"') },
+      { name: "geo.placename meta", test: html.includes('name="geo.placename"') },
+      { name: "llms.txt alternate link", test: html.includes('href="/llms.txt"') },
       { name: "og:locale='en_PH' meta", test: html.includes('content="en_PH"') },
       { name: "hreflang='en-PH' alternate", test: html.includes('hreflang="en-PH"') },
       { name: "hreflang='x-default' alternate", test: html.includes('hreflang="x-default"') },
@@ -135,72 +130,8 @@ async function main() {
     passed = false;
   }
 
-  // 4. Verify design-archive.json and Images
-  console.log("\n[4/6] Verifying Design Archive Content and Image Budgets...");
-  try {
-    const archiveText = await fs.readFile(archiveJsonPath, "utf8");
-    const archive = JSON.parse(archiveText);
-
-    if (!archive.intro || !archive.versions?.length) {
-      console.error("  ❌ design-archive.json missing intro or versions array");
-      passed = false;
-    }
-
-    const currentCount = archive.versions.filter((v) => v.current === true).length;
-    if (currentCount !== 1) {
-      console.error(`  ❌ Expected exactly 1 current version, found ${currentCount}`);
-      passed = false;
-    } else {
-      console.log(`  ✓ Exactly 1 current version designated (${archive.versions.find((v) => v.current).name}).`);
-    }
-
-    for (const ver of archive.versions) {
-      console.log(`  Checking version: ${ver.id} (${ver.name})...`);
-      for (const img of ver.images) {
-        const fullDiskPath = path.join(publicDir, img.full.replace(/^\//, ""));
-        const thumbDiskPath = path.join(publicDir, img.thumb.replace(/^\//, ""));
-
-        try {
-          const fullStat = await fs.stat(fullDiskPath);
-          const maxBudget = img.device === "mobile" ? BUDGETS.MOBILE_FULL : BUDGETS.DESKTOP_FULL;
-          if (fullStat.size > maxBudget) {
-            console.error(
-              `    ❌ ${img.full} exceeds budget: ${(fullStat.size / 1024).toFixed(1)} KB > ${(maxBudget / 1024).toFixed(1)} KB`,
-            );
-            passed = false;
-          }
-        } catch {
-          console.error(`    ❌ Full image file missing on disk: ${fullDiskPath}`);
-          passed = false;
-        }
-
-        try {
-          const thumbStat = await fs.stat(thumbDiskPath);
-          if (thumbStat.size > BUDGETS.THUMB) {
-            console.error(
-              `    ❌ ${img.thumb} exceeds thumb budget: ${(thumbStat.size / 1024).toFixed(1)} KB > ${(BUDGETS.THUMB / 1024).toFixed(1)} KB`,
-            );
-            passed = false;
-          }
-        } catch {
-          console.error(`    ❌ Thumb image file missing on disk: ${thumbDiskPath}`);
-          passed = false;
-        }
-
-        if (!img.alt || img.alt.length < 5) {
-          console.error(`    ❌ Image alt text is missing or too short: "${img.alt}"`);
-          passed = false;
-        }
-      }
-    }
-    console.log(`  ✓ All ${archive.versions.length} versions and screenshots verified on disk.`);
-  } catch (err) {
-    console.error(`  ❌ Failed reading design-archive.json: ${err.message}`);
-    passed = false;
-  }
-
-  // 5. Verify Prerendered Static Pages (client/dist/)
-  console.log("\n[5/6] Verifying Prerendered HTML Outputs & Local SEO Invariants...");
+  // 4. Verify Prerendered Static Pages (client/dist/)
+  console.log("\n[4/5] Verifying Prerendered HTML Outputs & Local SEO Invariants...");
   const dsscLandingPath = path.join(distDir, "dssc-confessions", "index.html");
   const homeHtmlPath = path.join(distDir, "index.html");
   const aboutHtmlPath = path.join(distDir, "about", "index.html");
@@ -300,8 +231,8 @@ async function main() {
     passed = false;
   }
 
-  // 6. Verify Crawlers, AI Orientation (llms.txt) & Sitemap
-  console.log("\n[6/6] Verifying robots.txt, sitemap.xml, llms.txt, and llms-full.txt...");
+  // 5. Verify Crawlers, AI Orientation (llms.txt) & Sitemap
+  console.log("\n[5/5] Verifying robots.txt, sitemap.xml, llms.txt, and llms-full.txt...");
   try {
     // 6.1 robots.txt
     const robotsPath = path.join(publicDir, "robots.txt");

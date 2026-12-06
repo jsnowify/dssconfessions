@@ -138,12 +138,10 @@ try {
         const resources = performance.getEntriesByType('resource');
         return { ...window.__perf, jsBytes: resources.filter(e => /\.js(?:\?|$)/.test(e.name)).reduce((n, e) => n + e.encodedBodySize, 0),
           scripts: resources.filter(e => /\.js(?:\?|$)/.test(e.name)).length,
-          overflow: document.documentElement.scrollWidth > innerWidth,
-          archiveRequests: resources.filter(e => e.name.includes('/design-archive/')).length };
+          overflow: document.documentElement.scrollWidth > innerWidth };
       });
       assert.deepEqual(errors, [], name + ' runtime errors');
       assert.equal(measurement.overflow, false, name + ' mobile overflow');
-      assert.equal(measurement.archiveRequests, 0, name + ' eagerly loaded archive');
       runs.push({ ...measurement, ready, apiRequests: api.length, api });
       await context.close();
     }
@@ -214,13 +212,6 @@ try {
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
     interactions.admin.signedOut = true;
-    await page.goto(origin + '/about');
-    await page.locator('#root .site-shell').waitFor();
-    await page.locator('button[aria-controls="design-archive-panel"]').click();
-    await page.getByRole('button', { name: /^View full screenshots/ }).first().click();
-    await page.getByRole('dialog').waitFor();
-    await page.getByRole('button', { name: 'Close lightbox' }).click();
-    interactions.archive = { opensAndCloses: true };
     assert.deepEqual(errors, []);
     await context.close();
     if (phase === 'after') {

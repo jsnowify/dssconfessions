@@ -49,7 +49,7 @@ export default function DsscLandingView({ setView }) {
       {/* Answer Box (40 to 60 words) */}
       <section
         aria-label="Overview Answer Box"
-        className="bg-(--surface) border-2 border-(--ink) rounded-2xl p-6 sm:p-7 shadow-[4px_4px_0_var(--ink)] mb-6 relative overflow-hidden"
+        className="geo-answer-box bg-(--surface) border-2 border-(--ink) rounded-2xl p-6 sm:p-7 shadow-[4px_4px_0_var(--ink)] mb-6 relative overflow-hidden"
       >
         <div className="flex items-start gap-3 mb-3">
           <Doodle kind="note" />
@@ -347,6 +347,39 @@ export default function DsscLandingView({ setView }) {
           >
             → How do I report a confession about me?
           </a>
+        </div>
+      </section>
+
+      {/* Guides & Resources */}
+      <section className="mb-10">
+        <h2 className="text-2xl font-bold text-(--ink) mb-4">
+          Helpful Guides
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <PageLink
+            href="/guides/how-to-send-an-anonymous-song-confession"
+            view="guide-how-to-send"
+            setView={setView}
+            className="p-4 bg-(--surface) border border-(--ink) rounded-xl hover:bg-(--butter) font-bold text-(--ink) transition-colors"
+          >
+            How to Send a Song Confession →
+          </PageLink>
+          <PageLink
+            href="/guides/how-to-choose-a-song-for-your-confession"
+            view="guide-choose-song"
+            setView={setView}
+            className="p-4 bg-(--surface) border border-(--ink) rounded-xl hover:bg-(--butter) font-bold text-(--ink) transition-colors"
+          >
+            How to Choose a Song →
+          </PageLink>
+          <PageLink
+            href="/guides/is-it-safe-to-send-an-anonymous-confession"
+            view="guide-is-it-safe"
+            setView={setView}
+            className="p-4 bg-(--surface) border border-(--ink) rounded-xl hover:bg-(--butter) font-bold text-(--ink) transition-colors"
+          >
+            Safety &amp; Zero-IP Guide →
+          </PageLink>
         </div>
       </section>
 

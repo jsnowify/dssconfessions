@@ -7,6 +7,7 @@ import {
   DEFAULT_LANG,
   DEFAULT_LOCALE,
   GEO_REGION,
+  GEO_PLACENAME,
 } from "./routes";
 
 function setMetaTag(selector, attribute, value) {
@@ -82,6 +83,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
 
     // Set geographic metadata
     setMetaTag('meta[name="geo.region"]', "content", GEO_REGION);
+    setMetaTag('meta[name="geo.placename"]', "content", GEO_PLACENAME);
     setMetaTag('meta[property="og:locale"]', "content", DEFAULT_LOCALE);
 
     // 1. Confession deep link: strictly private, noindex

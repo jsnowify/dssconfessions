@@ -22,7 +22,7 @@ export default function HowToSendGuide({ setView }) {
       </div>
 
       {/* Answer-first Summary Box */}
-      <div className="bg-(--bg-wash) border-2 border-(--ink) rounded-2xl p-6 mb-10 shadow-[3px_3px_0_var(--ink)]">
+      <div className="geo-answer-box bg-(--bg-wash) border-2 border-(--ink) rounded-2xl p-6 mb-10 shadow-[3px_3px_0_var(--ink)]">
         <h2 className="text-lg font-bold text-(--ink) mb-2 flex items-center gap-2">
           <Doodle kind="note" />
           Quick Answer
