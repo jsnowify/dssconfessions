@@ -1,6 +1,33 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validateConfessionInput } = require("../utils/validation");
+const { normalizeWhitespace } = require("../utils/normalize-whitespace");
+
+for (const [name, raw, expected] of [
+  ["repeated spaces", "Hi    there\t \u00a0friend!", "Hi there friend!"],
+  ["excessive enters", "First\n\n\n\nLast", "First\n\nLast"],
+  ["whitespace-only lines", "Hi \n  \n\t\n \u00a0 \n there", "Hi\n\nthere"],
+  ["pasted line endings", "A\r\nB\r\n\r\n\rC\u2028D", "A\nB\n\nC\nD"],
+  ["intentional breaks", "A.\nB!\n\nC?", "A.\nB!\n\nC?"],
+  ["pending typing space", " Hi   ", " Hi "],
+  ["pending paragraph", "Hi\n\n\n", "Hi\n\n"],
+]) {
+  test(name, async () => {
+    const client = await import("../../client/src/utils/confession-spacing.mjs");
+    for (const normalize of [client.normalizeWhitespace, normalizeWhitespace]) {
+      assert.equal(normalize(raw), expected);
+      assert.equal(normalize(expected), expected);
+    }
+    const result = validateConfessionInput({ to: "A", content: raw, song: { id: "a".repeat(22) } });
+    assert.equal(result.data.content, expected.trim());
+  });
+}
+
+test("empty and oversized normalized messages remain invalid", () => {
+  for (const content of [" \n\t\n ", "a".repeat(3001), null]) {
+    assert.equal(validateConfessionInput({ to: "A", content, song: { id: "a".repeat(22) } }).valid, false);
+  }
+});
 
 test("confession spacing collapses before length validation and keeps paragraphs", () => {
   const result = validateConfessionInput({

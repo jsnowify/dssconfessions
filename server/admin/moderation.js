@@ -1,3 +1,5 @@
+const { normalizeWhitespace } = require("../utils/normalize-whitespace");
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function mountModeration(app, { env, getDatabase }) {
@@ -202,16 +204,13 @@ function mountModeration(app, { env, getDatabase }) {
     }
 
     if (content !== undefined) {
-      if (
-        typeof content !== "string" ||
-        !content.trim() ||
-        content.trim().length > 1000
-      ) {
+      const message = typeof content === "string" ? normalizeWhitespace(content).trim() : "";
+      if (!message || message.length > 1000) {
         return res
           .status(400)
           .json({ error: "Message must be between 1 and 1000 characters." });
       }
-      updates.content = content.trim();
+      updates.content = message;
     }
 
     if (is_hidden !== undefined) {

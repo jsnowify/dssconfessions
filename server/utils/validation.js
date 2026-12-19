@@ -1,5 +1,4 @@
-// Keep the CommonJS function independent of the Vite client bundle.
-const normalizeConfessionSpacing = (text) => text.replace(/[\p{Zs}\t]+/gu, " ");
+const { normalizeWhitespace } = require("./normalize-whitespace");
 
 // --- Validation helpers for /api/confess ---
 // We validate + trim + length-cap here instead of HTML-escaping, because
@@ -20,12 +19,12 @@ const clean = (val, maxLen) =>
 const validateConfessionInput = (body) => {
   const errors = [];
   const { to, from, content: rawContent, song } = body || {};
-  const content = typeof rawContent === "string" ? normalizeConfessionSpacing(rawContent) : "";
+  const content = typeof rawContent === "string" ? normalizeWhitespace(rawContent).trim() : "";
 
   if (!isNonEmptyString(to)) errors.push("Recipient ('to') is required.");
   if (!isNonEmptyString(content))
     errors.push("Confession content is required.");
-  if (typeof content === "string" && content.trim().length > 3000) {
+  if (content.length > 3000) {
     errors.push("Confession content must be 3000 characters or fewer.");
   }
   if (typeof to === "string" && to.trim().length > 50) {
@@ -48,7 +47,7 @@ const validateConfessionInput = (body) => {
     data: {
       recipient_to: clean(to, 50),
       sender_from: isNonEmptyString(from) ? clean(from, 50) : "Anonymous",
-      content: clean(content, 3000),
+      content,
       songId: song.id,
     },
   };

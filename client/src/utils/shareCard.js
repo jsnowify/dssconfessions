@@ -1,4 +1,5 @@
 import { cardPastel } from "./pastel";
+import { normalizeWhitespace } from "./confession-spacing.mjs";
 import { roundRect } from "./canvas";
 import { recipientLabel } from "./confession-labels";
 
@@ -205,7 +206,7 @@ export async function createShareCard(data, height = 1350) {
 
   ctx.font = `${normal} ${sizes.message}px ${fonts.message}`;
   const lineHeight = sizes.message * Number(token("--lh-message"));
-  const lines = wrap(ctx, `“${data.content || "Your untold words…"}”`, 276);
+  const lines = wrap(ctx, `“${normalizeWhitespace(data.content || "").trim() || "Your untold words…"}”`, 276);
   const maxLines = Math.max(1, Math.floor((songY - 18 - contentTop) / lineHeight));
   const visible = lines.slice(0, maxLines);
   const truncated = lines.length > visible.length;

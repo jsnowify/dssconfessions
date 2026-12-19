@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { normalizeConfessionSpacing } from "../utils/confession-spacing.mjs";
+import { normalizeMessageField, normalizeWhitespace } from "../utils/confession-spacing.mjs";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import Vinyl from "../components/ui/Vinyl";
 import Toast from "../components/ui/Toast";
@@ -33,6 +33,11 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
   const showToast = (message) => setToast({ show: true, message });
   const closeToast = () => setToast((t) => ({ ...t, show: false }));
 
+  const updateMessage = (field) => {
+    const content = normalizeMessageField(field);
+    setFormData((previous) => ({ ...previous, content }));
+  };
+
   const isFormValid =
     formData.to.trim().length > 0 &&
     formData.content.trim().length > 0 &&
@@ -49,7 +54,10 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
     submittingRef.current = true;
     setIsSubmitting(true);
     try {
-      const receipt = await submitConfession(formData, selectedSong);
+      const receipt = await submitConfession(
+        { ...formData, content: normalizeWhitespace(formData.content).trim() },
+        selectedSong,
+      );
       onPosted(receipt.deleteKey);
       setFormData({ to: "", from: "", content: "", allowReplies: true });
       resetSong();
@@ -170,19 +178,27 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
               placeholder="Pour out what you never said..."
               maxLength={3000}
               value={formData.content}
-              onChange={(e) => {
+              onPaste={(e) => {
                 const field = e.currentTarget;
-                const content = normalizeConfessionSpacing(field.value);
-                if (content !== field.value) {
-                  const caret = normalizeConfessionSpacing(
-                    field.value.slice(0, field.selectionStart),
-                  ).length;
-                  field.value = content;
-                  field.setSelectionRange(caret, caret);
+                const pasted = e.clipboardData.getData("text/plain");
+                const available = field.maxLength - field.value.length
+                  + field.selectionEnd - field.selectionStart;
+                // Native maxlength truncates the clipboard before onChange.
+                if (pasted.length > available) {
+                  e.preventDefault();
+                  const text = normalizeWhitespace(pasted).slice(0, available);
+                  field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+                  updateMessage(field);
                 }
-                setFormData({ ...formData, content });
-                e.target.style.height = "auto";
-                e.target.style.height = `${Math.min(e.target.scrollHeight, 360)}px`;
+              }}
+              onCompositionEnd={(e) => updateMessage(e.currentTarget)}
+              onChange={(e) => {
+                if (e.nativeEvent.isComposing) {
+                  const content = e.currentTarget.value;
+                  setFormData((previous) => ({ ...previous, content }));
+                } else {
+                  updateMessage(e.currentTarget);
+                }
               }}
             />
           </section>
