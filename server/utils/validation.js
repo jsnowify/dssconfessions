@@ -1,4 +1,5 @@
-const { normalizeConfessionSpacing } = require("../../client/src/utils/confession-spacing.mjs");
+// Keep the CommonJS function independent of the Vite client bundle.
+const normalizeConfessionSpacing = (text) => text.replace(/[\p{Zs}\t]+/gu, " ");
 
 // --- Validation helpers for /api/confess ---
 // We validate + trim + length-cap here instead of HTML-escaping, because
