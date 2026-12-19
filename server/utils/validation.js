@@ -1,3 +1,5 @@
+const { normalizeConfessionSpacing } = require("../../client/src/utils/confession-spacing.mjs");
+
 // --- Validation helpers for /api/confess ---
 // We validate + trim + length-cap here instead of HTML-escaping, because
 // the stored content is only ever rendered through React (auto-escapes)
@@ -16,7 +18,8 @@ const clean = (val, maxLen) =>
  */
 const validateConfessionInput = (body) => {
   const errors = [];
-  const { to, from, content, song } = body || {};
+  const { to, from, content: rawContent, song } = body || {};
+  const content = typeof rawContent === "string" ? normalizeConfessionSpacing(rawContent) : "";
 
   if (!isNonEmptyString(to)) errors.push("Recipient ('to') is required.");
   if (!isNonEmptyString(content))

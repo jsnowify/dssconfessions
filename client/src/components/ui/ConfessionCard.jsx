@@ -3,6 +3,7 @@ import Vinyl from "./Vinyl";
 import Doodle from "./Doodle";
 import PokeButton from "./PokeButton";
 import { cardPastel } from "../../utils/pastel";
+import { normalizeConfessionSpacing } from "../../utils/confession-spacing.mjs";
 import { recipientLabel, getSpecialRecipientRole } from "../../utils/confession-labels";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -17,7 +18,7 @@ export const ConfessionCard = React.memo(
     const [failedImage, setFailedImage] = useState(null);
     const [hasOverflow, setHasOverflow] = useState(false);
     const messageRef = useRef(null);
-    const content = data?.content || "";
+    const content = normalizeConfessionSpacing(data?.content || "");
     const isLongContent =
       content.length > 120 ||
       content.split("\n").length > 3 ||

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { normalizeConfessionSpacing } from "../utils/confession-spacing.mjs";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import Vinyl from "../components/ui/Vinyl";
 import Toast from "../components/ui/Toast";
@@ -170,7 +171,16 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
               maxLength={3000}
               value={formData.content}
               onChange={(e) => {
-                setFormData({ ...formData, content: e.target.value });
+                const field = e.currentTarget;
+                const content = normalizeConfessionSpacing(field.value);
+                if (content !== field.value) {
+                  const caret = normalizeConfessionSpacing(
+                    field.value.slice(0, field.selectionStart),
+                  ).length;
+                  field.value = content;
+                  field.setSelectionRange(caret, caret);
+                }
+                setFormData({ ...formData, content });
                 e.target.style.height = "auto";
                 e.target.style.height = `${Math.min(e.target.scrollHeight, 360)}px`;
               }}
