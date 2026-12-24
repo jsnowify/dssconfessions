@@ -41,11 +41,30 @@ try {
   const context = await browser.newContext({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
   await context.route("**/api/**", route => route.fulfill({ contentType: "application/json", body: "[]" }));
   const page = await context.newPage();
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin + "/");
+    const marks = page.locator('img.logo-mark');
+    const header = page.locator('a.site-logo').first();
+    assert.equal((await header.innerText()).trim(), "say it loud");
+    assert.equal(await header.locator("img,svg").count(), 0);
+    assert.ok(await marks.count() >= 1);
+    for (const mark of await marks.all()) {
+      await mark.evaluate(img => img.decode());
+      assert.equal(await mark.getAttribute("src"), "/logo.svg");
+      assert.ok(await mark.isVisible());
+    }
+    assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute("content"), "Say It Loud");
+    assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), build.siteUrl + "/og-default.png");
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const route of INDEXABLE_ROUTES) {
     await page.goto(origin + route);
     await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
+    assert.equal(await page.locator('body img[src*="favicon"], nav.site-header a.site-logo img').count(), 0, route);
+    assert.equal(await page.locator('footer img.logo-mark').getAttribute("src"), "/logo.svg", route);
     assert.equal(await page.locator("h1").count(), 1, route);
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1, route);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), build.siteUrl + route, route);
@@ -59,10 +78,10 @@ try {
   await page.locator("#faq-btn-how-many-song-replies").click();
   assert.equal(await panel.isVisible(), true);
   assert.ok((await panel.textContent()).includes("500"));
-  await page.getByRole("link", { name: "DSSC Community Info", exact: true }).focus();
+  await page.getByRole("link", { name: "Community Guidelines", exact: true }).focus();
   await page.keyboard.press("Enter");
   await page.waitForURL("**/dssc-confessions");
-  await page.waitForFunction(() => document.title.includes("Song Dedications"));
+  await page.waitForFunction(() => document.title.includes("Community Guidelines"));
   assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment));
   assert.deepEqual(errors, []);

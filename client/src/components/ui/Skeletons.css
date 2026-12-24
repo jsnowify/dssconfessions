@@ -1,0 +1,54 @@
+.placeholder-shape {
+  display: block;
+  background: color-mix(in srgb, var(--ink-soft) 17%, var(--surface));
+}
+.card-skeleton {
+  --tile: color-mix(in srgb, var(--sky) 38%, var(--surface));
+  pointer-events: none;
+}
+.card-skeleton:nth-child(3n + 2),
+.hero-tile:nth-of-type(2) .card-skeleton {
+  --tile: color-mix(in srgb, var(--mint) 38%, var(--surface));
+}
+.skeleton-line {
+  height: calc(var(--fs-message) * var(--lh-message, var(--lh-heading)));
+  display: flex;
+  align-items: center;
+}
+.player-placeholder {
+  height: 380px;
+  background: var(--bg-wash);
+}
+.player-placeholder.compact { height: 80px; }
+.crate-placeholder {
+  height: var(--crate-window);
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder-shape { animation: placeholder-pulse 2s ease-in-out infinite; }
+  .media-ready, .fresh-feed .pinboard:not([aria-busy]), .browse-results .pinboard:not([aria-busy]), .hero-tile > article {
+    animation: content-reveal 160ms ease-out;
+  }
+}
+@keyframes placeholder-pulse {
+  50% { opacity: .58; }
+}
+@keyframes content-reveal {
+  from { opacity: .65; }
+}
+
+.placeholder-shape:not([class*="rounded"]):not(img) {
+  border-radius: var(--radius-sm);
+}
+.hero-cluster[aria-busy="true"] .hero-tile:last-child { animation: none; }
+.details-view .card-skeleton .record-card__face { padding: 28px; }
+@media (max-width: 767px) {
+  .details-view .card-skeleton .record-card__face { padding: 18px; }
+}
+.share-placeholder {
+  display: grid;
+  align-items: center;
+  padding: 6%;
+  overflow: hidden;
+  background: var(--bg-wash);
+}

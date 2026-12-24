@@ -1,3 +1,5 @@
+import { CardSkeleton, CardBoardSkeleton } from "../components/ui/Skeletons";
+import CrateMarquee from "../components/ui/CrateMarquee";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import Vinyl from "../components/ui/Vinyl";
 import Doodle from "../components/ui/Doodle";
@@ -12,10 +14,6 @@ const HomeView = ({
   onRetry,
   onSelectConfession,
   setView,
-  hasMore = false,
-  isLoadingMore = false,
-  loadMoreError = null,
-  onLoadMore,
 }) => {
   const tellStory = (
     <button
@@ -46,21 +44,10 @@ const HomeView = ({
             </span>
           </h1>
           <p className="text-lg md:text-xl mb-3">
-            Untold words, sent through the song.
+            Some things are easier to say with a song.
           </p>
           <p className="text-xs text-(--ink-soft) mb-8">
-            An anonymous music space for the{" "}
-            <a
-              href="/dssc-confessions"
-              onClick={(e) => {
-                e.preventDefault();
-                setView("dssc-landing");
-              }}
-              className="font-bold underline text-(--ink) hover:text-(--primary)"
-            >
-              DSSC (Davao del Sur State College) community
-            </a>
-            . Independent student project, not affiliated with the college.
+            An anonymous space to share your thoughts, dedicate a song, and say what you’ve always wanted to say.
           </p>
           <div className="hero-actions flex flex-wrap gap-4">
             {tellStory}
@@ -74,13 +61,18 @@ const HomeView = ({
           </div>
         </div>
         <div
-          className={`hero-cluster ${feed.length ? "hero-cluster--cards" : ""}`}
+          className={`hero-cluster ${feed.length || isFeedLoading ? "hero-cluster--cards" : ""}`}
           role="group"
           aria-label="Latest confessions"
+          aria-busy={isFeedLoading}
         >
           <Doodle className="hero-star" />
           <Doodle kind="note" className="hero-note" />
-          {feed.length ? (
+          {isFeedLoading && !feed.length ? (
+            [3, 5, 4].map(lines => (
+              <div className="hero-tile" key={lines}><CardSkeleton lines={lines} /></div>
+            ))
+          ) : feed.length ? (
             feed.slice(0, 3).map((c) => (
               <div className="hero-tile" key={c.id}>
                 <ConfessionCard
@@ -119,19 +111,19 @@ const HomeView = ({
           <StepCard
             number="01"
             title="Write it"
-            description="Pick a song, pour out what you never said, and let it find its way to them."
+            description="Write a message and choose a song to go with it."
             icon={<WriteIcon />}
           />
           <StepCard
             number="02"
             title="Search it"
-            description="Someone might be thinking of you right now. Search your name and see."
+            description="Search your name or nickname to see if someone left you a message."
             icon={<SearchIcon />}
           />
           <StepCard
             number="03"
-            title="Listen it"
-            description="Every story comes with a song. Press play and feel the whole thing."
+            title="Listen"
+            description="Open a story to listen to the song that came with it."
             icon={<ListenIcon />}
           />
         </div>
@@ -150,22 +142,9 @@ const HomeView = ({
             <ReaderFontToggle variant="list" />
           </div>
         </div>
-        {isFeedLoading ? (
-          <div
-            className="pinboard"
-            role="status"
-            aria-label="Loading confessions"
-          >
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="skeleton-sleeve" aria-hidden="true">
-                <Vinyl size="64px" />
-                <span />
-                <span />
-                <span />
-              </div>
-            ))}
-          </div>
-        ) : feedError ? (
+        {isFeedLoading && !feed.length ? (
+          <CardBoardSkeleton marquee />
+        ) : feedError && !feed.length ? (
           <div role="alert" className="state-panel">
             <p className="mb-4">{feedError}</p>
             <button
@@ -185,64 +164,7 @@ const HomeView = ({
             {tellStory}
           </div>
         ) : (
-          <>
-            <div className="pinboard">
-              {feed.map((c) => (
-                <ConfessionCard
-                  key={c.id}
-                  data={c}
-                  onClick={() => onSelectConfession(c, { fromView: "home" })}
-                />
-              ))}
-            </div>
-
-            {hasMore ? (
-              <div className="flex flex-col items-center justify-center mt-10 mb-4 px-4">
-                {loadMoreError ? (
-                  <div role="alert" className="text-center mb-3">
-                    <p className="text-body-sm text-(--coral) font-bold mb-2">
-                      {loadMoreError}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={onLoadMore}
-                      className="btn btn-paper px-6 py-2.5 text-button font-bold"
-                    >
-                      Retry unpacking
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onLoadMore}
-                    disabled={isLoadingMore}
-                    className="btn btn-paper px-8 py-3.5 text-button font-bold flex items-center gap-3 transition-transform active:scale-95 shadow-[3px_3px_0_var(--ink)] hover:shadow-[1px_1px_0_var(--ink)] hover:translate-x-[2px] hover:translate-y-[2px]"
-                    aria-label="Load more older confessions from the crate"
-                  >
-                    <Vinyl
-                      size="22px"
-                      className={isLoadingMore ? "is-spinning" : ""}
-                    />
-                    <span>
-                      {isLoadingMore
-                        ? "Flipping through records…"
-                        : "Dig deeper into the crate"}
-                    </span>
-                  </button>
-                )}
-                <span className="text-meta text-(--ink-soft) mt-3">
-                  Showing {feed.length} stories • Older records waiting below
-                </span>
-              </div>
-            ) : feed.length > 0 ? (
-              <div className="text-center mt-12 mb-4 px-4">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-(--ink-soft)/40 bg-(--bg-wash) text-meta text-(--ink-soft) font-mono">
-                  <span>●</span>
-                  <span>End of the crate • {feed.length} stories discovered</span>
-                </div>
-              </div>
-            ) : null}
-          </>
+          <CrateMarquee key={feed[0].id} feed={feed} onSelectConfession={onSelectConfession} />
         )}
       </section>
       <section className="bottom-cta">

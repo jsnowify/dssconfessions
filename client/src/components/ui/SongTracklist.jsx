@@ -1,3 +1,4 @@
+import { Artwork, Placeholder, PlayerFrame, TracklistSkeleton, SongResultsSkeleton } from "./Skeletons";
 import { useState, useRef, useEffect } from "react";
 import { useSongSearch } from "../../hooks";
 import Vinyl from "./Vinyl";
@@ -136,9 +137,13 @@ export default function SongTracklist({
             Mixtape tracklist
           </h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-            <p className="text-xs text-(--ink-soft)">
-              {statusMicroCopy}
-            </p>
+            {loading && meta === null ? (
+              <Placeholder className="h-4 w-44" />
+            ) : (
+              <p className="text-xs text-(--ink-soft)">
+                {statusMicroCopy}
+              </p>
+            )}
             {!authorKey && onUnlockAuthor && count > 0 && (
               <button
                 type="button"
@@ -207,28 +212,7 @@ export default function SongTracklist({
       )}
 
       {/* Loading State */}
-      {loading && (
-        <div
-          className="py-8 space-y-4"
-          role="status"
-          aria-label="Loading tracklist"
-        >
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="p-4 rounded-xl border-2 border-(--ink) bg-(--surface) animate-pulse flex items-center gap-4 opacity-75"
-            >
-              <div className="w-8 h-8 rounded-lg bg-(--ink-soft)/20" />
-              <div className="w-12 h-12 rounded-lg bg-(--ink-soft)/20" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 bg-(--ink-soft)/20 rounded w-1/3" />
-                <div className="h-3 bg-(--ink-soft)/10 rounded w-1/4" />
-              </div>
-            </div>
-          ))}
-          <p className="sr-only">Loading tracklist...</p>
-        </div>
-      )}
+      {loading && !replies.length && <TracklistSkeleton />}
 
       {/* Error State */}
       {!loading && error && (
@@ -245,7 +229,7 @@ export default function SongTracklist({
       )}
 
       {/* Tracklist Rows & Composer */}
-      {!loading && !error && (
+      {(!loading || replies.length > 0) && !error && (
         <div className="mt-5 space-y-3">
           {/* Empty State Banner (0 replies) */}
           {count === 0 && (
@@ -311,7 +295,7 @@ export default function SongTracklist({
                     {/* Album Art */}
                     <div className="w-12 h-12 rounded-lg border-2 border-(--ink) overflow-hidden shrink-0 bg-(--bg-wash) flex items-center justify-center">
                       {item.album_art && !isBroken ? (
-                        <img
+                        <Artwork
                           src={item.album_art}
                           alt=""
                           className="w-full h-full object-cover"
@@ -401,7 +385,7 @@ export default function SongTracklist({
                         </button>
                       </div>
                       <div className="rounded-xl border-2 border-(--ink) overflow-hidden shadow-[3px_3px_0_var(--ink)] bg-(--surface)">
-                        <iframe
+                        <PlayerFrame
                           src={`https://open.spotify.com/embed/track/${spotifyId}?utm_source=generator&theme=0`}
                           width="100%"
                           height="80"
@@ -530,7 +514,7 @@ export default function SongTracklist({
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-lg border border-(--ink) bg-white overflow-hidden shrink-0 flex items-center justify-center">
                           {song.selectedSong.album?.images?.[0]?.url ? (
-                            <img
+                            <Artwork
                               src={song.selectedSong.album.images[0].url}
                               alt=""
                               className="w-full h-full object-cover"
@@ -568,14 +552,6 @@ export default function SongTracklist({
                         onChange={(e) => song.setSongSearch(e.target.value)}
                         disabled={submitting}
                       />
-                      {song.isSearching && (
-                        <p
-                          role="status"
-                          className="text-xs text-(--ink-soft) mt-1.5"
-                        >
-                          Searching Spotify…
-                        </p>
-                      )}
                       {song.searchError && (
                         <div className="mt-2 text-xs text-(--coral)">
                           <span>{song.searchError}</span>
@@ -589,9 +565,9 @@ export default function SongTracklist({
                         </div>
                       )}
                       {/* Search Results Dropdown */}
-                      {!song.selectedSong && song.songs.length > 0 && (
+                      {!song.selectedSong && (song.isSearching || song.songs.length > 0) && (
                         <div className="absolute top-full left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto bg-(--surface) border-2 border-(--ink) rounded-xl shadow-[4px_4px_0_var(--ink)] no-scrollbar">
-                          {song.songs.map((item) => (
+                          {song.isSearching ? <SongResultsSkeleton reply /> : song.songs.map((item) => (
                             <button
                               type="button"
                               key={item.id}

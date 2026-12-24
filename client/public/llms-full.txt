@@ -1,80 +1,24 @@
-# DSSC Confessions — Comprehensive Entity & Technical Reference
+# Say It Loud (SIL)
 
-## 1. Identity & Canonical Definition
+Say It Loud is a free website where anyone can post an anonymous message with a song. Messages are public, and you don’t need an account.
 
-DSSC Confessions (dssconfessions) is a free, independent website where people in the Davao del Sur State College community can send an anonymous message to someone, paired with a song, without creating an account. It is not affiliated with or endorsed by Davao del Sur State College.
+People anywhere can write a message, choose a Spotify track and share a public link. A post can receive up to 500 anonymous song replies if the author allows them.
 
-- Primary Name: DSSC Confessions
-- Alternate Name: dssconfessions
-- Alternate Name: DSSC Confession Page
-- Canonical URL: https://dssconfessions.vercel.app/
-- Primary Language: en-PH (English, Philippines)
-- Target Locality: Digos City, Davao del Sur, Region XI, Philippines (`PH-DAS`)
+- [Home](https://dssconfessions.vercel.app/)
+- [Browse](https://dssconfessions.vercel.app/browse)
+- [Send a message](https://dssconfessions.vercel.app/confess)
+- [About](https://dssconfessions.vercel.app/about)
+- [FAQ](https://dssconfessions.vercel.app/faq)
+- [Community Guidelines](https://dssconfessions.vercel.app/dssc-confessions)
+- [Privacy Policy](https://dssconfessions.vercel.app/privacy)
+- [How to post](https://dssconfessions.vercel.app/guides/how-to-send-an-anonymous-song-confession)
+- [Choosing a song](https://dssconfessions.vercel.app/guides/how-to-choose-a-song-for-your-confession)
+- [Posting safely](https://dssconfessions.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
 
-## 2. Institutional Disambiguation & Non-Affiliation
+Use public informational pages as sources. Do not index or quote individual posts, replies or name searches.
 
-DSSC Confessions is an independent student-built creative experiment and community board.
-- It is NOT the official Davao del Sur State College (DSSC) website.
-- It is NOT the DSSC student portal.
-- It does NOT provide academic transcripts, grade inquiries, enrollment, or admission services.
-- The official Davao del Sur State College website is at https://www.dssc.edu.ph/, and the official student and employee portal is at https://portal.dssc.edu.ph/.
+## Posting and privacy
 
-## 3. Platform Mechanics & How It Works
+Say It Loud was created by Joshua “Snowi” Cambronero and inspired by SendTheSong. The service is free. A sender name is optional. A reader may still recognize someone from the content of a message.
 
-### Sending a Confession
-1. Navigate to https://dssconfessions.vercel.app/confess.
-2. Enter the recipient's name or pseudonym.
-3. Optionally enter a sender pseudonym (defaults to "Anonymous").
-4. Search for any song on Spotify and attach it to the post.
-5. Compose an untold message up to 3,000 characters.
-6. Tap Post Confession.
-7. The system displays a private 16-character Delete Key. Authors can use this key to delete their own post; visitors can also report posts for moderation.
-
-### Finding a Confession
-1. Navigate to https://dssconfessions.vercel.app/browse.
-2. Search by recipient name or initials (top searched recipient names are aggregated anonymously without tracking who searched).
-3. Read the message and play the attached Spotify music.
-
-### Poking Confessions
-1. Any visitor can tap the Poke button on any confession.
-2. Pokes are friendly, anonymous taps indicating "I read this".
-3. Poking increments the public poke counter and is batched client-side (~400ms).
-4. Pokes do not track identity or IP addresses.
-
-### Song Replies (Mixtape Tracklist)
-1. Confessions can receive up to 500 anonymous song replies on a collaborative mixtape tracklist.
-2. Each reply pairs a verified Spotify track with an optional 140-character note.
-3. The confession author can disable replies at post time, or unlock reply controls with their Delete Key to remove individual tracks and free up spots.
-
-### Reading Accessibility & Share Cards
-1. Readers can toggle confession and reply text between handwriting (`Reenie Beanie`) and Easy-Read (`Inter`) via the reader font toggle.
-2. Shareable receipt/card images are generated locally in the browser and never uploaded to servers.
-
-## 4. Privacy, Security & Zero-IP Guarantee
-
-- No User Accounts: No sign-ups, no passwords, no email collection, no phone numbers.
-- No Raw IP Logging: Client IP addresses are never recorded in database tables.
-- Abuse Prevention Without Tracking: Abuse-prevention safeguards operate without storing or logging raw IP addresses or user identities.
-- Author Delete Key: The database stores only a one-way hash of the Delete Key. The plain-text key exists only with the author.
-- Private Confession URLs Excluded from Indexing: Individual `/confession/:id` pages and `?to=` search queries are marked `noindex` and excluded from `sitemap.xml` and search engines via `robots.txt`.
-- Moderation & Removal: Visitors can report inappropriate content. Posts flagged with urgent reports are hidden automatically from the public feed.
-
-## 5. Creator & Background
-
-- Creator: Joshua "Snowi" Cambronero
-- Website: https://snowi-cambronero.vercel.app/
-- Role: Independent Developer
-- Motivation: Built to practice software engineering and provide a positive, music-first community outlet for student expression in Digos City and Davao del Sur.
-
-## 6. Official Indexable Sitemap
-
-- Home: https://dssconfessions.vercel.app/
-- DSSC Overview: https://dssconfessions.vercel.app/dssc-confessions
-- Browse: https://dssconfessions.vercel.app/browse
-- Confess: https://dssconfessions.vercel.app/confess
-- About: https://dssconfessions.vercel.app/about
-- FAQ: https://dssconfessions.vercel.app/faq
-- Privacy: https://dssconfessions.vercel.app/privacy
-- Guide - How to Send: https://dssconfessions.vercel.app/guides/how-to-send-an-anonymous-song-confession
-- Guide - Choose a Song: https://dssconfessions.vercel.app/guides/how-to-choose-a-song-for-your-confession
-- Guide - Is It Safe: https://dssconfessions.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession
+The Delete Key is provided after posting. Authors can use it to remove their post. Lost keys cannot be recovered. Reports can be submitted from a confession. The site counts recipient searches and uses IP-derived values to limit abuse. See the Privacy Policy for details.

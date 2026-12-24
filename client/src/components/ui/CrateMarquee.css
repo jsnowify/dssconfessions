@@ -1,0 +1,26 @@
+.crate-marquee[data-flow] {
+  display: grid;
+  /* Extend the mask past the tilted edges without moving the cards. */
+  margin-inline: -12px;
+  padding-inline: 16px;
+  grid-template-rows: 100%;
+  max-height: var(--crate-window);
+  height: var(--crate-height);
+  overflow: clip;
+}
+.fresh-feed { --crate-window: clamp(620px, 86svh, 920px); }
+.crate-marquee[data-flow], .crate-placeholder {
+  --crate-fade: linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: var(--crate-fade);
+  mask-image: var(--crate-fade);
+}
+
+.crate-marquee[data-flow] > .record-card {
+  grid-row: 1;
+}
+
+/* Keep the controls reachable even when a full letter exceeds the window. */
+.crate-marquee[data-flow] .record-message:has([aria-expanded="true"]) p {
+  max-height: calc(var(--crate-height) - 340px);
+  overflow-y: auto;
+}

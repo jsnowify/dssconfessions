@@ -21,7 +21,7 @@ const stress = before.stress.map((b, i) => {
   return `| ${b.concurrency} | ${b.requests} | ${b.p95} → ${a.p95} | ${b.throughput} → ${a.throughput} | ${a.statuses[200]}/${a.requests} |`;
 });
 const regressions = before.screens.filter((b, i) => after.screens[i].median.ready > b.median.ready * 1.05).map(s => s.name);
-const text = `# Performance audit — DSSConfessions
+const text = `# Performance audit — Say It Loud
 
 Measured ${after.date.slice(0, 10)}. Baseline source: commit 4332f1b, built and saved before edits. Results are local measurements, not a production capacity estimate or a PageSpeed score.
 

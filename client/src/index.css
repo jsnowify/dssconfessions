@@ -1230,8 +1230,7 @@ select:focus-visible {
   column-gap: 28px;
   padding: 8px 4px 12px;
 }
-.pinboard > .record-card,
-.pinboard > .skeleton-sleeve {
+.pinboard > .record-card {
   display: inline-block;
   width: 100%;
   break-inside: avoid;
@@ -1272,35 +1271,6 @@ select:focus-visible {
   padding: 40px 20px;
   text-align: center;
   color: var(--ink);
-}
-.skeleton-sleeve {
-  background: var(--sky);
-  border: var(--border);
-  border-radius: var(--radius);
-  padding: 28px;
-  min-height: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  animation: pulse 2s ease-in-out infinite;
-}
-.skeleton-sleeve:nth-child(2) {
-  background: var(--mint);
-}
-.skeleton-sleeve:nth-child(3) {
-  background: var(--lilac);
-}
-.skeleton-sleeve > span {
-  display: block;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  height: 16px;
-  width: 90%;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
-  }
 }
 .browse-view {
   min-width: 0;
@@ -1458,53 +1428,6 @@ select:focus-visible {
 .preview-caption {
   font-size: var(--fs-meta);
 }
-.about-bento {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
-}
-.about-bento > h1 {
-  grid-column: 1/-1;
-}
-.about-tile {
-  min-width: 0;
-}
-.about-tile--creator {
-  grid-column: 1/-1;
-  background: var(--sky);
-}
-.about-tile--inspiration {
-  background: var(--lilac);
-  align-self: start;
-}
-.about-tile--privacy {
-  background: var(--mint);
-}
-.liner-tag {
-  display: block;
-  font-size: var(--fs-meta);
-  color: var(--ink);
-  margin-bottom: 14px;
-}
-.liner-notes section p {
-  color: var(--ink);
-}
-.liner-notes section .privacy-heading {
-  color: var(--ink);
-}
-.liner-notes a {
-  background: var(--surface);
-  border-radius: 3px;
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.privacy-doodle {
-  width: 40px;
-  height: 40px;
-  color: var(--ink);
-  margin-bottom: 20px;
-}
 .details-view {
   background: var(--bg);
   color: var(--ink);
@@ -1620,9 +1543,6 @@ input[type="radio"] {
   .song-option:hover {
     background: var(--bg-wash);
   }
-  .liner-notes a:hover {
-    text-decoration-thickness: 3px;
-  }
 }
 @media (max-width: 1023px) {
   .pinboard {
@@ -1710,17 +1630,13 @@ input[type="radio"] {
     margin-top: 40px;
   }
   .browse-view,
-  .submit-view,
-  .liner-notes {
+  .submit-view {
     padding-inline: 20px;
   }
   .form-section,
   .preview-panel,
   .crate-panel {
     padding: 18px;
-  }
-  .about-bento {
-    grid-template-columns: 1fr;
   }
   .record-card__face {
     padding: 14px;
@@ -2105,6 +2021,115 @@ a:focus-visible .logo-mark .logo-heart,
 .new-confessions__actions .btn { min-height: 44px; padding: 8px 15px; font-size: var(--fs-button-sm); }
 @media (max-width: 480px) { .new-confessions { right: 16px; padding: 14px; gap: 10px; } }
 body:has(dialog[open]) .new-confessions { visibility: hidden; }
+
+/* First-visit rebrand notice card */
+.rebrand-notice {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(100px, calc(88px + env(safe-area-inset-bottom)));
+  z-index: 46;
+  width: min(390px, calc(100vw - 32px));
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  overflow: hidden;
+}
+.rebrand-notice__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 12px 18px;
+  background: var(--sky);
+  border-bottom: var(--border);
+}
+.rebrand-notice__title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--ink);
+}
+.rebrand-notice__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px -6px -6px 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-h3);
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+}
+.rebrand-notice__close:hover {
+  background: var(--surface);
+}
+.rebrand-notice__body {
+  padding: 16px 18px 18px;
+}
+.rebrand-notice__body p {
+  margin: 0 0 10px;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.rebrand-notice__body p:last-of-type {
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+.rebrand-notice__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.rebrand-notice__cta {
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: var(--fs-button-sm);
+}
+@media (max-width: 639px) {
+  .rebrand-notice {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: max(92px, calc(82px + env(safe-area-inset-bottom)));
+    width: calc(100vw - 32px);
+  }
+  .rebrand-notice__head {
+    padding: 10px 12px 10px 16px;
+  }
+  .rebrand-notice__body {
+    padding: 14px 16px 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rebrand-notice {
+    animation: rebrand-pop 220ms var(--ease-bounce);
+  }
+}
+@keyframes rebrand-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .rebrand-notice {
+    animation: rebrand-pop-mobile 220ms var(--ease-bounce);
+  }
+}
+@keyframes rebrand-pop-mobile {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(0.97);
+  }
+}
+body:has(dialog[open]) .rebrand-notice {
+  visibility: hidden;
+}
 
 /* Animated Audio Visualizer Border for Active Reply Track */
 .reply-track--active {

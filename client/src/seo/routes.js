@@ -1,5 +1,5 @@
 /**
- * Central SEO, GEO, and AEO Source of Truth for DSSConfessions.
+ * Central SEO, GEO, and AEO Source of Truth for Say It Loud.
  * Reused across client-side head manager, build-time prerenderer, sitemap generator,
  * JSON-LD schema builder, and llms.txt.
  */
@@ -8,35 +8,14 @@ import {
   SITE_NAME,
   SITE_ALTERNATE_NAMES,
   CANONICAL_DEFINITION,
-  DISCLOSURE_SENTENCE,
-  OFFICIAL_COLLEGE_NAME,
-  OFFICIAL_COLLEGE_URL,
-  OFFICIAL_WIKIPEDIA_URL,
   DEFAULT_LANG,
-  GEO_PLACENAME,
   CREATOR_INFO,
 } from "./identity.js";
 import { FAQ_ITEMS } from "../content/faq.js";
 export * from "./identity.js";
 
-const DSSC_TOPIC_ENTITY = {
-  "@type": "Thing",
-  name: OFFICIAL_COLLEGE_NAME,
-  alternateName: "DSSC",
-  url: OFFICIAL_COLLEGE_URL,
-  sameAs: OFFICIAL_WIKIPEDIA_URL,
-};
-
-const DAVAO_SUR_AREA = {
-  "@type": "AdministrativeArea",
-  name: GEO_PLACENAME,
-  sameAs: "https://en.wikipedia.org/wiki/Davao_del_Sur",
-};
-
-const DSSC_AUDIENCE = {
-  "@type": "Audience",
-  audienceType: "Students, alumni, and community of Davao del Sur State College",
-};
+const TOPIC = { "@type": "Thing", name: "Anonymous messages and song dedications" };
+const AUDIENCE = { "@type": "Audience", audienceType: "People worldwide" };
 
 const CREATOR_PERSON = {
   "@type": "Person",
@@ -53,12 +32,12 @@ const PUBLISHER_ORG = (siteUrl) => ({
   name: SITE_NAME,
   alternateName: SITE_ALTERNATE_NAMES,
   url: siteUrl,
-  description: DISCLOSURE_SENTENCE,
+  description: CANONICAL_DEFINITION,
   founder: CREATOR_PERSON,
-  areaServed: DAVAO_SUR_AREA,
+  areaServed: "Worldwide",
   logo: {
     "@type": "ImageObject",
-    url: `${siteUrl}/logo-mark.svg`,
+    url: `${siteUrl}/logo.svg`,
   },
   image: `${siteUrl}/og-default.png`,
 });
@@ -72,8 +51,7 @@ const WEBSITE_NODE = (siteUrl) => ({
   url: siteUrl,
   description: CANONICAL_DEFINITION,
   inLanguage: DEFAULT_LANG,
-  about: DSSC_TOPIC_ENTITY,
-  spatialCoverage: DAVAO_SUR_AREA,
+  about: TOPIC,
   publisher: PUBLISHER_ORG(siteUrl),
   potentialAction: {
     "@type": "SearchAction",
@@ -90,28 +68,25 @@ const WEBAPP_NODE = (siteUrl) => ({
   alternateName: SITE_ALTERNATE_NAMES,
   url: siteUrl,
   description: CANONICAL_DEFINITION,
-  disambiguatingDescription: DISCLOSURE_SENTENCE,
   applicationCategory: "SocialNetworkingApplication",
   operatingSystem: "Any",
   inLanguage: DEFAULT_LANG,
   isAccessibleForFree: true,
-  audience: DSSC_AUDIENCE,
-  areaServed: DAVAO_SUR_AREA,
-  about: DSSC_TOPIC_ENTITY,
+  audience: AUDIENCE,
+  areaServed: "Worldwide",
+  about: TOPIC,
   creator: CREATOR_PERSON,
   browserRequirements: "Requires modern web browser with JavaScript enabled",
   featureList: [
     "Anonymous confession submission without user accounts",
     "Verified Spotify track search and embedded playback",
-    "Zero-IP logging privacy architecture",
-    "One-time 16-character author Delete Key for self-deletion",
+    "Private Delete Key for removing a post",
     "Up to 500 anonymous song replies per confession mixtape",
     "Easy-Read Inter typography accessibility toggle",
   ],
   offers: {
     "@type": "Offer",
     price: "0",
-    priceCurrency: "PHP",
   },
 });
 
@@ -140,8 +115,7 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
       url,
     },
     isPartOf: { "@id": `${siteUrl}/#website` },
-    about: [DSSC_TOPIC_ENTITY, { "@id": `${siteUrl}/#app` }],
-    spatialCoverage: DAVAO_SUR_AREA,
+    about: [TOPIC, { "@id": `${siteUrl}/#app` }],
     headline,
     url,
     image: `${siteUrl}/og-default.png`,
@@ -162,12 +136,12 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
 export const ROUTES_CONFIG = {
   "/": {
     path: "/",
-    title: "DSSC Confessions | Anonymous Song Confessions & Stories",
+    title: "Say It Loud — Anonymous Confessions & Song Dedications",
     description:
-      "Send an anonymous confession paired with a song to someone in the Davao del Sur State College community. Free, no account required. Independent community project.",
+      "Share an anonymous message, dedicate a song, or explore stories from people around the world on Say It Loud.",
     robots: "index, follow",
     ogType: "website",
-    h1: "Leave a confession. Attach a soundtrack.",
+    h1: "say it loud.",
     breadcrumbs: [{ name: "Home", item: "/" }],
     getJsonLd: (siteUrl) => [
       WEBSITE_NODE(siteUrl),
@@ -176,40 +150,36 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
-        name: "DSSC Confessions | Anonymous Song Confessions & Stories",
+        name: "Say It Loud — Anonymous Confessions & Song Dedications",
         url: `${siteUrl}/`,
         description: CANONICAL_DEFINITION,
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
         mainEntity: { "@id": `${siteUrl}/#app` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
       },
     ],
   },
   "/dssc-confessions": {
     path: "/dssc-confessions",
-    title: "DSSC Confessions | Song Dedications for the DSSC Community",
+    title: "Community Guidelines | Say It Loud",
     description:
-      "Send an anonymous confession paired with a song to someone in the Davao del Sur State College community. Free, no accounts. Independent student project.",
+      "Read the Say It Loud community guidelines for posting messages, respecting privacy and reporting harmful content.",
     robots: "index, follow",
     ogType: "website",
-    h1: "DSSC Confessions: Send an Anonymous Song to Someone at Davao del Sur State College",
+    h1: "Community Guidelines",
     breadcrumbs: [
       { name: "Home", item: "/" },
-      { name: "DSSC Confessions", item: "/dssc-confessions" },
+      { name: "Community Guidelines", item: "/dssc-confessions" },
     ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/dssc-confessions#webpage`,
-        name: "DSSC Confessions | Song Dedications for the DSSC Community",
+        name: "Community Guidelines | Say It Loud",
         url: `${siteUrl}/dssc-confessions`,
-        description: CANONICAL_DEFINITION,
-        disambiguatingDescription:
-          "Independent student-made website; not the official Davao del Sur State College site or portal.",
+        description: "How to respect privacy and report harmful posts on Say It Loud.",
         inLanguage: DEFAULT_LANG,
         isPartOf: {
           "@id": `${siteUrl}/#website`,
@@ -218,9 +188,8 @@ export const ROUTES_CONFIG = {
           url: siteUrl,
         },
         mainEntity: { "@id": `${siteUrl}/#app` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
-        audience: DSSC_AUDIENCE,
+        about: TOPIC,
+        audience: AUDIENCE,
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".geo-answer-box"],
@@ -228,7 +197,7 @@ export const ROUTES_CONFIG = {
       },
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
-        { name: "DSSC Confessions", item: "/dssc-confessions" },
+        { name: "Community Guidelines", item: "/dssc-confessions" },
       ]),
     ],
   },
@@ -236,7 +205,7 @@ export const ROUTES_CONFIG = {
     path: "/browse",
     title: "Browse Confessions | Search Stories by Recipient Name",
     description:
-      "Search anonymous confessions and Spotify song dedications by recipient name. Discover if someone left an untold story or song dedicated to you.",
+      "Search for a name or nickname to find public confessions and song dedications on Say It Loud.",
     robots: "index, follow",
     ogType: "website",
     h1: "Search Confessions",
@@ -253,11 +222,9 @@ export const ROUTES_CONFIG = {
         url: `${siteUrl}/browse`,
         description:
           "Search anonymous confessions and Spotify song dedications by recipient name.",
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
       },
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -269,7 +236,7 @@ export const ROUTES_CONFIG = {
     path: "/confess",
     title: "Send a Song Confession | Share an Anonymous Story",
     description:
-      "Write an anonymous message and pair it with a Spotify song. Pour out what you never said and let it find its way to them with no sign-up required.",
+      "Write a message, choose a Spotify song and share your dedication without signing up.",
     robots: "index, follow",
     ogType: "website",
     h1: "Confess Your Story",
@@ -286,11 +253,9 @@ export const ROUTES_CONFIG = {
         url: `${siteUrl}/confess`,
         description:
           "Write an anonymous message and pair it with a Spotify song with no sign-up required.",
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
       },
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -300,12 +265,12 @@ export const ROUTES_CONFIG = {
   },
   "/about": {
     path: "/about",
-    title: "About DSSC Confessions | The Anonymous Mixtape Project",
+    title: "About Say It Loud",
     description:
-      "Learn about DSSC Confessions, our community context in Davao del Sur, privacy guarantees, and how we pair stories with music with zero IP logging.",
+      "How a small community project became a place for people around the world to share messages with music.",
     robots: "index, follow",
     ogType: "website",
-    h1: "About DSSC Confessions",
+    h1: "About Say It Loud",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "About", item: "/about" },
@@ -315,15 +280,13 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "AboutPage",
         "@id": `${siteUrl}/about#webpage`,
-        name: "About DSSC Confessions | The Anonymous Mixtape Project",
+        name: "About Say It Loud",
         url: `${siteUrl}/about`,
         description:
-          "Learn about DSSC Confessions, our privacy guarantees, and how we pair community stories with music in Davao del Sur.",
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
+          "How a small community project became a place for people around the world to share messages with music.",
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
         mainEntity: CREATOR_PERSON,
       },
       breadcrumbList(siteUrl, [
@@ -334,9 +297,9 @@ export const ROUTES_CONFIG = {
   },
   "/faq": {
     path: "/faq",
-    title: "Frequently Asked Questions | DSSC Confessions FAQ",
+    title: "Frequently Asked Questions | Say It Loud",
     description:
-      "Find answers about DSSC Confessions: official status, affiliation, anonymity model, Spotify music, deletion keys, reporting, and zero-IP privacy.",
+      "Learn how to send a message, find a song, delete a post or report a problem on Say It Loud.",
     robots: "index, follow",
     ogType: "website",
     h1: "Frequently Asked Questions",
@@ -349,13 +312,11 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "@id": `${siteUrl}/faq#webpage`,
-        name: "Frequently Asked Questions | DSSC Confessions",
+        name: "Frequently Asked Questions | Say It Loud",
         url: `${siteUrl}/faq`,
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
         mainEntity: FAQ_ITEMS.map(({ question, answer }) => ({
           "@type": "Question",
           name: question,
@@ -370,12 +331,12 @@ export const ROUTES_CONFIG = {
   },
   "/privacy": {
     path: "/privacy",
-    title: "Privacy Policy & Zero-IP Guarantee | DSSC Confessions",
+    title: "Privacy Policy | Say It Loud",
     description:
-      "Read our strict privacy policy: no user accounts, no raw IP logging, one-time deletion keys, and community moderation for DSSC.",
+      "See what is public on Say It Loud, what the site stores and how to request removal of a post.",
     robots: "index, follow",
     ogType: "website",
-    h1: "Privacy Policy & Guarantees",
+    h1: "Privacy Policy",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Privacy", item: "/privacy" },
@@ -385,15 +346,13 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/privacy#webpage`,
-        name: "Privacy Policy & Zero-IP Guarantee | DSSC Confessions",
+        name: "Privacy Policy | Say It Loud",
         url: `${siteUrl}/privacy`,
         description:
-          "Read our strict privacy policy: no user accounts, no raw IP logging, and user-controlled deletion.",
-        disambiguatingDescription: DISCLOSURE_SENTENCE,
+          "See what is public on Say It Loud, what the site stores and how to request removal of a post.",
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: DSSC_TOPIC_ENTITY,
-        spatialCoverage: DAVAO_SUR_AREA,
+        about: TOPIC,
       },
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -405,12 +364,12 @@ export const ROUTES_CONFIG = {
     path: "/guides/how-to-send-an-anonymous-song-confession",
     title: "How to Send an Anonymous Song Confession | Guide",
     description:
-      "A complete step-by-step walkthrough on writing an anonymous confession, picking the right Spotify track, saving your Delete Key, and sharing safely.",
+      "Learn how to write a public message, attach a Spotify song and save the key you need to delete your post.",
     robots: "index, follow",
     ogType: "article",
     h1: "How to Send an Anonymous Song Confession",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-10-18T00:00:00Z",
+    dateModified: "2026-12-24T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Guides", item: "/guides" },
@@ -424,14 +383,14 @@ export const ROUTES_CONFIG = {
         path: "/guides/how-to-send-an-anonymous-song-confession",
         headline: "How to Send an Anonymous Song Confession",
         description:
-          "A complete step-by-step walkthrough on writing an anonymous confession, picking the right Spotify track, and sharing safely.",
+          "How to write a message, attach a song and save your Delete Key.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
       }),
       {
         "@context": "https://schema.org",
         "@type": "HowTo",
-        name: "How to Send an Anonymous Song Confession on DSSC Confessions",
+        name: "How to Send an Anonymous Song Confession on Say It Loud",
         description:
           "Send an anonymous confession paired with a verified Spotify song without creating an account.",
         totalTime: "PT2M",
@@ -466,7 +425,7 @@ export const ROUTES_CONFIG = {
             "@type": "HowToStep",
             position: 5,
             name: "Save Your Private Delete Key",
-            text: "Copy and store the one-time 16-character Delete Key shown after posting so you can delete the confession anytime.",
+            text: "Save your Delete Key somewhere private. You will need it to remove your post.",
           },
         ],
       },
@@ -483,12 +442,12 @@ export const ROUTES_CONFIG = {
     path: "/guides/how-to-choose-a-song-for-your-confession",
     title: "How to Choose a Song for Your Confession | Song Ideas",
     description:
-      "Find the right soundtrack for your unspoken words. Curated song recommendations organized by feeling: missing someone, kilig, apologies, and thank-yous.",
+      "Choose a song for your message using a shared memory, the lyrics or a favorite recording.",
     robots: "index, follow",
     ogType: "article",
     h1: "How to Choose a Song for Your Confession",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-10-18T00:00:00Z",
+    dateModified: "2026-12-24T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Guides", item: "/guides" },
@@ -502,9 +461,9 @@ export const ROUTES_CONFIG = {
         path: "/guides/how-to-choose-a-song-for-your-confession",
         headline: "How to Choose a Song for Your Confession",
         description:
-          "Find the right soundtrack for your unspoken words with curated song ideas organized by emotion.",
+          "Choose a song for your message using a shared memory, the lyrics or a favorite recording.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
       }),
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -519,12 +478,12 @@ export const ROUTES_CONFIG = {
     path: "/guides/is-it-safe-to-send-an-anonymous-confession",
     title: "Is It Safe to Send an Anonymous Confession? | Safety Facts",
     description:
-      "Understand what makes an anonymous confession truly safe. Facts on data retention, zero-IP logging, what details not to share, and takedown procedures.",
+      "Learn what readers can see and how to keep private details out of a public song dedication.",
     robots: "index, follow",
     ogType: "article",
     h1: "Is It Safe to Send an Anonymous Confession?",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-10-18T00:00:00Z",
+    dateModified: "2026-12-24T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Guides", item: "/guides" },
@@ -538,9 +497,9 @@ export const ROUTES_CONFIG = {
         path: "/guides/is-it-safe-to-send-an-anonymous-confession",
         headline: "Is It Safe to Send an Anonymous Confession?",
         description:
-          "Understand what makes an anonymous confession truly safe with real privacy and technical facts.",
+          "Learn what readers can see and how to keep private details out of a public song dedication.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-10-18T00:00:00Z",
+        dateModified: "2026-12-24T00:00:00Z",
       }),
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },

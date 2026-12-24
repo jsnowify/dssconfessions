@@ -1,4 +1,4 @@
-# robots.txt for DSSC Confessions (dssconfessions)
+# robots.txt for Say It Loud (SIL)
 # Policy: Public informational & submission pages are allowed.
 # Private confessions, search queries, and backend API routes are disallowed.
 
@@ -12,7 +12,7 @@ Allow: /faq$
 Allow: /privacy$
 Allow: /guides/
 
-# Disallow individual confessions (privacy protection for mentioned students)
+# Disallow individual confessions (privacy protection for people mentioned)
 Disallow: /confession/
 Disallow: /confessions/
 

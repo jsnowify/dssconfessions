@@ -1,98 +1,75 @@
-import { CANONICAL_DEFINITION, DISCLOSURE_SENTENCE, OFFICIAL_COLLEGE_URL } from "../seo/identity.js";
+import { CANONICAL_DEFINITION } from "../seo/identity.js";
 
+// Keep existing question anchors for shared FAQ links.
 export const FAQ_ITEMS = [
   {
     id: "what-is-dssconfessions",
-    question: "What is DSSC Confessions?",
+    question: "What is Say It Loud?",
     answer: CANONICAL_DEFINITION,
-    extra:
-      "Unlike traditional social media confession pages that rely on Google Forms or Facebook posts, DSSC Confessions integrates directly with Spotify to attach music to your words, generates one-time author deletion keys, and maintains strict zero-IP logging.",
-  },
-  {
-    id: "is-dssc-confessions-official",
-    question: "Is DSSC Confessions the official DSSC website or student portal?",
-    answer:
-      "No. DSSC Confessions is an independent, student-made creative website. It is not the official website, student portal, or grading system of Davao del Sur State College. For official enrollment and records, visit the official college site.",
-    extra: `If you are looking for the official college administration, please visit ${OFFICIAL_COLLEGE_URL}.`,
-  },
-  {
-    id: "is-dssc-affiliated",
-    question: "Is DSSC Confessions affiliated with Davao del Sur State College?",
-    answer:
-      "No. DSSC Confessions is not affiliated with, sponsored by, or endorsed by Davao del Sur State College. The college name is used purely descriptively to identify the student and campus community we serve.",
-    extra: DISCLOSURE_SENTENCE,
-  },
-  {
-    id: "where-to-find-official-dssc",
-    question: "Where can I find the official DSSC website or student portal?",
-    answer:
-      "The official website of Davao del Sur State College is at https://www.dssc.edu.ph/. For student and employee portal services (enrollment, grades, records), access the official DSSC Portal directly at https://portal.dssc.edu.ph/.",
   },
   {
     id: "who-can-send-confession",
-    question: "Who can send a confession?",
-    answer:
-      "Anyone in the Davao del Sur State College community—students, alumni, faculty, and friends across Digos City and Davao del Sur—can send an anonymous confession. No account, student ID, or login is required.",
+    question: "Who can use it?",
+    answer: "Anyone, wherever you live. You can write in the language that feels most natural to you.",
   },
   {
-    id: "is-it-anonymous",
-    question: "Is DSSC Confessions safe and anonymous?",
-    answer:
-      "Yes. We require no accounts, email addresses, or phone numbers. We never log raw IP addresses or device fingerprints. Abuse-prevention safeguards operate without storing or logging your personal identity.",
-    extra:
-      "When you post, we only store the recipient name, optional sender pseudonym, message text, and verified Spotify track details. No identifiers tying the post to your network or identity exist.",
-  },
-  {
-    id: "how-to-report-confession",
-    question: "How do I report or remove a confession about me?",
-    answer:
-      "Click the flag icon on any confession card and choose 'This is about me and I want it removed' or another reason. Confessions receiving verified urgent reports are hidden automatically from public view.",
-  },
-  {
-    id: "how-to-delete-confession",
-    question: "How do I delete a confession I posted?",
-    answer:
-      "When you submit a confession, you receive a private one-time Delete Key. Enter this key on your confession card at any time to permanently remove it from our database.",
-    extra:
-      "Please keep your Delete Key safe. Because we do not store emails or accounts, a lost Delete Key cannot be recovered automatically.",
-  },
-  {
-    id: "who-made-dssconfessions",
-    question: "Who runs DSSC Confessions?",
-    answer:
-      "DSSC Confessions was built by Joshua as an independent community project to give the Davao del Sur State College student community a warm, creative, music-driven space for unspoken thoughts.",
-  },
-  {
-    id: "what-are-pokes",
-    question: "What are Pokes on confessions?",
-    answer:
-      "A Poke is a lightweight, friendly tap on a confession. Tapping Poke increments the counter to let the author know someone read their story, with zero user tracking.",
+    id: "account",
+    question: "Do I need an account?",
+    answer: "No. You can browse, post and reply without signing up.",
   },
   {
     id: "how-to-send-a-confession",
-    question: "How do I send a confession with a song?",
-    answer:
-      "Go to the Confess page, enter the recipient's name, type your message, search for your chosen song on Spotify, and tap Post Confession. You will immediately receive a private one-time Delete Key that lets you delete the confession whenever you want.",
-    steps: [
-      "Open the Confess page from the navigation bar.",
-      "Enter the recipient's name (e.g., their first name or nickname).",
-      "Write your message (up to 3,000 characters).",
-      "Search Spotify for the song that captures your feelings and select it.",
-      "Review the Live Preview and tap Post Confession.",
-      "Save your private Delete Key safely.",
-    ],
+    question: "How do I send a message?",
+    answer: "Open Confess, enter a name or nickname and write your message. Choose a song, check the preview and select Post Confession. Save your Delete Key.",
+  },
+  {
+    id: "is-it-anonymous",
+    question: "Can anyone read my confession?",
+    answer: "Yes. Posts are public. Leave From blank to appear as Anonymous. Someone might still recognize you from your words or song choice.",
+  },
+  {
+    id: "dedicate",
+    question: "How do I dedicate a song?",
+    answer: "Search for a title or artist in the song field. Select a Spotify track to attach it to your message.",
   },
   {
     id: "how-to-find-confessions",
-    question: "How do I find confessions written for my name?",
-    answer:
-      "Visit the Browse page and type your name, nickname, or initials into the search bar. DSSC Confessions will find all public confessions dedicated to that recipient, with matching songs and timestamps.",
+    question: "How will someone find my message?",
+    answer: "They can search for their name on Browse, or you can share the post link. Say It Loud doesn’t notify them directly.",
+  },
+  {
+    id: "how-to-delete-confession",
+    question: "Can I delete my confession?",
+    answer: "Yes. Open your confession, choose Delete this confession and enter the Delete Key you received when you posted.",
+  },
+  {
+    id: "lost-key",
+    question: "What if I lose my Delete Key?",
+    answer: "We can’t recover the key. You can use Report to request a review, but removal isn’t automatic.",
+  },
+  {
+    id: "how-to-report-confession",
+    question: "How do I report inappropriate content?",
+    answer: "Open the confession and choose Report. Select a reason and submit it. If the message is about you, you can ask to have it removed.",
+  },
+  {
+    id: "data",
+    question: "What information does Say It Loud collect?",
+    answer: "We store your posts, replies and song choices. We also keep reports, Poke counts and recipient search counts. The site uses coded values derived from IP addresses to limit abuse.",
+  },
+  {
+    id: "what-are-pokes",
+    question: "What does Poke do?",
+    answer: "Each tap adds one to the Poke count on a confession. The count shows taps, not the number of readers.",
   },
   {
     id: "how-many-song-replies",
-    question: "How many song replies can a confession receive?",
-    answer:
-      "Each confession can receive up to 500 anonymous song replies on its mixtape. The author can turn off replies when posting, or use their private Delete Key to remove individual replies and free up spots.",
+    question: "Can I reply with a song?",
+    answer: "If the author allows replies, you can add a track and a short note. Each confession accepts up to 500 anonymous song replies.",
+  },
+  {
+    id: "who-made-dssconfessions",
+    question: "Who made Say It Loud?",
+    answer: "Joshua “Snowi” Cambronero created Say It Loud as a small community project inspired by SendTheSong.",
   },
 ];
-

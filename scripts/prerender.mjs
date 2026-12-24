@@ -8,7 +8,6 @@ import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
   CANONICAL_DEFINITION,
-  DISCLOSURE_SENTENCE,
 } from "../client/src/seo/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -36,7 +35,7 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-// Reuse the existing build dependencies. No browser, API requests, or student
+// Reuse the existing build dependencies. No browser, API requests, or user
 // content are involved in rendering these public informational views.
 const clientRequire = createRequire(path.join(rootDir, "client/package.json"));
 const { createServer } = await import(pathToFileURL(clientRequire.resolve("vite")).href);
@@ -50,16 +49,15 @@ const informationalRoutes = new Set([
 async function getPrerenderBody(route, config, renderer) {
   const navigation = `<nav aria-label="Main navigation" class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap gap-4 text-nav">
     <a class="btn btn-paper" href="/">Home</a>
-    <a class="btn btn-paper" href="/dssc-confessions">DSSC community</a>
+    <a class="btn btn-paper" href="/dssc-confessions">Community Guidelines</a>
     <a class="btn btn-paper" href="/browse">Browse</a>
     <a class="btn btn-paper" href="/confess">Confess</a>
     <a class="btn btn-paper" href="/about">About</a>
     <a class="btn btn-paper" href="/faq">FAQ</a>
   </nav>`;
-  const disclosure = `<footer class="max-w-4xl mx-auto px-6 py-8 text-body-sm"><p>${escapeHtml(DISCLOSURE_SENTENCE)}</p></footer>`;
   if (informationalRoutes.has(route)) {
     const { default: View } = await renderer.ssrLoadModule(`/${routeModules[route]}`);
-    return `${navigation}<main>${renderToStaticMarkup(React.createElement(View))}</main>${disclosure}`;
+    return `${navigation}<main>${renderToStaticMarkup(React.createElement(View))}</main>`;
   }
 
   // Interactive feed/search/composer routes deliberately contain no user data.
@@ -68,25 +66,25 @@ async function getPrerenderBody(route, config, renderer) {
       <h1 class="text-h1 font-script">${escapeHtml(config.h1)}</h1>
       <p class="text-body-lg">${escapeHtml(config.description)}</p>
       <section class="my-8">
-        <h2 class="text-h2">Anonymous song dedications for the DSSC community</h2>
+        <h2 class="text-h2">Some things are easier to say with a song.</h2>
         <p class="text-body">${escapeHtml(CANONICAL_DEFINITION)}</p>
-        <nav aria-label="Explore DSSC Confessions" class="flex flex-wrap gap-4 my-6">
-          <a class="btn btn-paper" href="/dssc-confessions">About the DSSC community project</a>
+        <nav aria-label="Explore Say It Loud" class="flex flex-wrap gap-4 my-6">
+          <a class="btn btn-paper" href="/dssc-confessions">Community Guidelines</a>
           <a class="btn btn-paper" href="/confess">Send a song confession</a>
           <a class="btn btn-paper" href="/browse">Browse confessions</a>
           <a class="btn btn-paper" href="/faq">Questions and answers</a>
           <a class="btn btn-paper" href="/privacy">Privacy and deletion</a>
           <a class="btn btn-paper" href="/guides/how-to-send-an-anonymous-song-confession">How to send a confession</a>
           <a class="btn btn-paper" href="/guides/how-to-choose-a-song-for-your-confession">How to choose a song</a>
-          <a class="btn btn-paper" href="/guides/is-it-safe-to-send-an-anonymous-confession">Safety and zero-IP guide</a>
+          <a class="btn btn-paper" href="/guides/is-it-safe-to-send-an-anonymous-confession">Posting safely</a>
         </nav>
       </section>
-    </main>${disclosure}
+    </main>
   `;
 }
 
 async function prerender() {
-  console.log("⚡ Starting DSSC Confessions Prerender & Static Generation...");
+  console.log("⚡ Starting Say It Loud Prerender & Static Generation...");
 
   const baseHtmlPath = path.join(distDir, "index.html");
   let templateHtml;
@@ -113,7 +111,7 @@ async function prerender() {
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
       const bodyContent = await getPrerenderBody(route, config, renderer);
 
-      let html = templateHtml;
+      let html = templateHtml.replaceAll(DEFAULT_SITE_URL, siteUrl);
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
       const preloads = new Set();
@@ -128,7 +126,7 @@ async function prerender() {
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 
       // 1. Language attribute
-      html = html.replace(/<html[^>]*>/i, '<html lang="en-PH">');
+      html = html.replace(/<html[^>]*>/i, '<html lang="en">');
 
       // 2. Title & Descriptions
       html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(config.title)}</title>`);
@@ -145,7 +143,7 @@ async function prerender() {
       // 3. Canonical & Hreflang
       html = html.replace(
         /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
-        `<link rel="canonical" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="en-PH" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`,
+        `<link rel="canonical" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="en" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`,
       );
 
       // 4. Open Graph & Twitter
@@ -211,7 +209,8 @@ async function prerender() {
     const src = path.join(publicDir, file);
     const dest = path.join(distDir, file);
     try {
-      await fs.copyFile(src, dest);
+      const content = await fs.readFile(src, "utf8");
+      await fs.writeFile(dest, content.replaceAll(DEFAULT_SITE_URL, siteUrl));
       console.log(`  ✓ Copied static asset: ${file}`);
     } catch {
       console.warn(`  ⚠️ Could not copy ${file} from public to dist`);

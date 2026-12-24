@@ -1,3 +1,4 @@
+import { CardBoardSkeleton, Placeholder } from "../components/ui/Skeletons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { fetchTopSearches, fetchArchiveConfessions } from "../hooks";
@@ -41,10 +42,10 @@ const BrowseView = ({
   const [isLoadingMoreSearch, setIsLoadingMoreSearch] = useState(false);
   const [searchLoadMoreError, setSearchLoadMoreError] = useState(null);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(Boolean(initialQuery.trim() && !isCachedSearch));
   const [hasSearched, setHasSearched] = useState(isCachedSearch);
   const [searchError, setSearchError] = useState(null);
-  const [topSearches, setTopSearches] = useState([]);
+  const [topSearches, setTopSearches] = useState(null);
 
   // Archive feed state for browsing without a search filter
   const [archiveItems, setArchiveItems] = useState(cachedArchive.items);
@@ -66,7 +67,7 @@ const BrowseView = ({
         const terms = await fetchTopSearches(controller.signal);
         if (!controller.signal.aborted) setTopSearches(terms);
       } catch {
-        // Keep normal state if trends cannot load
+        if (!controller.signal.aborted) setTopSearches([]);
       }
     };
     void loadTrends();
@@ -98,7 +99,7 @@ const BrowseView = ({
       console.error("Archive Load Error", e);
       setArchiveError("Unable to load the crate archive. Tap to retry.");
     } finally {
-      setIsArchiveLoading(false);
+      if (!signal?.aborted) setIsArchiveLoading(false);
     }
   }, []);
 
@@ -251,6 +252,9 @@ const BrowseView = ({
   }, [isLoadingMoreArchive, archiveHasMore, archiveItems]);
 
   const handleClearSearch = useCallback(() => {
+    searchAbortRef.current?.abort();
+    setIsLoading(false);
+    setSearchError(null);
     setSearchQuery("");
     setHasSearched(false);
     setSearchResults([]);
@@ -327,18 +331,19 @@ const BrowseView = ({
           type="button"
           onClick={() => executeSearch(searchQuery)}
           disabled={isLoading}
+          aria-busy={isLoading}
           className="btn btn-ink h-14 px-8 font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2 shrink-0"
         >
           <SearchIcon />
-          <span>{isLoading ? "Searching..." : "Search"}</span>
+          <span>Search</span>
         </button>
       </div>
       <p className="browse-helper">
-        Search a name to find confessions meant for them.
+        Search for a name or nickname to find a message.
       </p>
 
       {/* Top Charts Trending Chips (visible when not searching) */}
-      {!hasSearched && topSearches.length > 0 ? (
+      {!hasSearched && !isLoading && topSearches?.length !== 0 ? (
         <section
           aria-label="Trending searches"
           className="mb-10 max-w-2xl mx-auto"
@@ -347,7 +352,9 @@ const BrowseView = ({
             <Doodle /> TOP CHARTS
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {topSearches.map(({ term }, index) => (
+            {topSearches === null ? [1, 2, 3, 4].map(i => (
+              <Placeholder key={i} className="h-11 w-24 rounded-full" />
+            )) : topSearches.map(({ term }, index) => (
               <button
                 key={term}
                 type="button"
@@ -368,7 +375,9 @@ const BrowseView = ({
       {/* Unified Toolbar with exactly one ReaderFontToggle (crucial invariant for typography test) */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 text-center sm:text-left">
         <div>
-          {hasSearched && searchResults.length > 0 ? (
+          {isLoading ? (
+              <h2 className="text-2xl sm:text-3xl font-script font-bold">Search Results</h2>
+            ) : hasSearched && searchResults.length > 0 ? (
             <div className="flex flex-wrap items-center gap-3">
               <p className="result-count m-0 text-xl font-bold">
                 {searchResults.length}{" "}
@@ -408,24 +417,7 @@ const BrowseView = ({
 
       <div className="browse-results">
         {isLoading ? (
-          <div role="status" className="col-span-full py-8 w-full">
-            <p className="muted-on-dark font-bold mb-6">
-              Searching for whispered letters...
-            </p>
-            <div
-              className="flex flex-wrap justify-center gap-6"
-              aria-hidden="true"
-            >
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="skeleton-sleeve sleeve-panel w-64 max-w-full"
-                >
-                  <Vinyl size="120px" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <CardBoardSkeleton search />
         ) : searchError ? (
           <div role="alert" className="col-span-full py-16">
             <p className="error-on-dark font-medium mb-4">{searchError}</p>
@@ -508,11 +500,10 @@ const BrowseView = ({
           <div className="state-panel col-span-full py-16 muted-on-dark">
             <Vinyl size="100px" />
             <p className="text-lg font-medium mb-2">
-              No songs sent to that name yet.
+              No matches for “{searchQuery}” yet.
             </p>
             <p className="text-sm mb-6">
-              No confessions found for &quot;{searchQuery}&quot;. Someone might
-              still be writing it.
+              Try a nickname, initials or a different spelling.
             </p>
             <button
               type="button"
@@ -523,24 +514,7 @@ const BrowseView = ({
             </button>
           </div>
         ) : isArchiveLoading && archiveItems.length === 0 ? (
-          <div role="status" className="col-span-full py-8 w-full">
-            <p className="muted-on-dark font-bold mb-6">
-              Unpacking the crate archive...
-            </p>
-            <div
-              className="flex flex-wrap justify-center gap-6"
-              aria-hidden="true"
-            >
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="skeleton-sleeve sleeve-panel w-64 max-w-full"
-                >
-                  <Vinyl size="120px" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <CardBoardSkeleton />
         ) : archiveError ? (
           <div role="alert" className="col-span-full py-16">
             <p className="error-on-dark font-medium mb-4">{archiveError}</p>

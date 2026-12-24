@@ -1,3 +1,4 @@
+import { canonicalOrigin } from "./seo-assets.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,18 +50,27 @@ function createIcoFromPngs(pngBuffers) {
 }
 
 async function main() {
-  console.log("🎨 Building DSSConfessions Brand Assets...");
+  console.log("🎨 Building Say It Loud Brand Assets...");
 
   const markSvgPath = path.join(publicDir, "logo-mark.svg");
   const faviconSvgPath = path.join(publicDir, "favicon.svg");
 
   const markSvgBuffer = await fs.readFile(markSvgPath);
-  const faviconSvgBuffer = await fs.readFile(faviconSvgPath);
+  // Keep the website signature centered in its existing square without a backdrop.
+  const brandIcon = Buffer.from(markSvgBuffer.toString()
+    .replace('width="102" height="82" viewBox="0 0 102 82"', 'width="128" height="128" viewBox="-13 -23 128 128"'));
+  await fs.writeFile(path.join(publicDir, "logo.svg"), brandIcon);
+
+  // Four units of side padding leave the signature almost 15px wide at 16px.
+  const faviconSvgBuffer = Buffer.from(markSvgBuffer.toString()
+    .replace('width="102" height="82" viewBox="0 0 102 82"', 'width="110" height="110" viewBox="-4 -14 110 110"')
+    .replace('<path ', '<rect x="-4" y="-14" width="110" height="110" rx="12" fill="#FFFFFF"/><path '));
+  await fs.writeFile(faviconSvgPath, faviconSvgBuffer);
 
   // 1. Generate favicon-32.png
   console.log("Generating favicon-32.png...");
   await sharp(faviconSvgBuffer)
-    .resize(32, 32)
+    .resize(32, 32, { fit: "contain", background: "transparent" })
     .png()
     .toFile(path.join(publicDir, "favicon-32.png"));
 
@@ -69,56 +79,22 @@ async function main() {
   const icoSizes = [16, 32, 48];
   const icoBuffers = [];
   for (const size of icoSizes) {
-    const buf = await sharp(faviconSvgBuffer).resize(size, size).png().toBuffer();
+    const buf = await sharp(faviconSvgBuffer).resize(size, size, { fit: "contain", background: "transparent" }).png().toBuffer();
     icoBuffers.push({ width: size, height: size, buffer: buf });
   }
   const icoData = createIcoFromPngs(icoBuffers);
   await fs.writeFile(path.join(publicDir, "favicon.ico"), icoData);
 
-  // 3. Generate apple-touch-icon.png (180x180 with 14% padding on paper background)
-  console.log("Generating apple-touch-icon.png (180x180)...");
-  const appleInnerSize = Math.round(180 * (1 - 0.14 * 2)); // ~130px
-  const appleMarkBuffer = await sharp(markSvgBuffer)
-    .resize(appleInnerSize, appleInnerSize)
-    .png()
-    .toBuffer();
+  for (const [size, file] of [[180, "apple-touch-icon.png"], [192, "icon-192.png"], [512, "icon-512.png"]]) {
+    await sharp(brandIcon, { density: 288 }).resize(size, size).png().toFile(path.join(publicDir, file));
+  }
 
-  await sharp({
-    create: {
-      width: 180,
-      height: 180,
-      channels: 4,
-      background: "#F6F9FF",
-    },
-  })
-    .composite([
-      {
-        input: appleMarkBuffer,
-        top: Math.round((180 - appleInnerSize) / 2),
-        left: Math.round((180 - appleInnerSize) / 2),
-      },
-    ])
-    .png()
-    .toFile(path.join(publicDir, "apple-touch-icon.png"));
-
-  // 4. Generate standard PWA icons: icon-192.png and icon-512.png
-  console.log("Generating icon-192.png and icon-512.png...");
-  await sharp(markSvgBuffer)
-    .resize(192, 192)
-    .png()
-    .toFile(path.join(publicDir, "icon-192.png"));
-
-  await sharp(markSvgBuffer)
-    .resize(512, 512)
-    .png()
-    .toFile(path.join(publicDir, "icon-512.png"));
-
-  // 5. Generate maskable PWA icons (20% safe zone padding on brand background)
+  // 5. Generate maskable PWA icons (20% safe zone padding on transparent background)
   console.log("Generating icon-maskable-192.png and icon-maskable-512.png...");
   for (const size of [192, 512]) {
     const inner = Math.round(size * 0.64); // 18-20% margin on each side
-    const resizedMark = await sharp(markSvgBuffer)
-      .resize(inner, inner)
+    const resizedMark = await sharp(markSvgBuffer, { density: 576 })
+      .resize(inner, inner, { fit: "contain", background: "transparent" })
       .png()
       .toBuffer();
 
@@ -127,7 +103,7 @@ async function main() {
         width: size,
         height: size,
         channels: 4,
-        background: "#F6F9FF",
+        background: "transparent",
       },
     })
       .composite([
@@ -223,6 +199,7 @@ async function main() {
       margin: auto 0;
     }
     .logo-img {
+      object-fit: contain;
       width: 144px;
       height: 144px;
       flex-shrink: 0;
@@ -282,24 +259,24 @@ async function main() {
   <div class="bg-circle-2"></div>
   <div class="content">
     <div class="top-bar">
-      <div class="badge">🎵 Davao del Sur State College</div>
+      <div class="badge">🎵 Say It Loud</div>
       <div class="pills-row">
-        <span class="tag-pill">100% Anonymous</span>
-        <span class="tag-pill">Zero Accounts</span>
+        <span class="tag-pill">Public messages</span>
+        <span class="tag-pill">No sign-up</span>
         <span class="tag-pill">Song Stories</span>
       </div>
     </div>
     <div class="lockup">
-      <img class="logo-img" src="data:image/svg+xml;base64,${markSvgBase64}" alt="DSSConfessions Logo Mark" />
+      <img class="logo-img" src="data:image/svg+xml;base64,${markSvgBase64}" alt="Say It Loud Logo Mark" />
       <div class="titles">
-        <h1 class="wordmark">dssconfessions</h1>
-        <p class="tagline">Untold words, sent through the song.</p>
-        <p class="subtitle">A quiet, friendly space to share your story with the soundtrack that belongs to it.</p>
+        <h1 class="wordmark">Say It Loud</h1>
+        <p class="tagline">Some things are easier to say with a song.</p>
+        <p class="subtitle">Share a message and dedicate a song to someone, wherever they are.</p>
       </div>
     </div>
     <div class="bottom-bar">
-      <span>dssconfessions.vercel.app</span>
-      <span>DSSC Student Community</span>
+      <span>${new URL(canonicalOrigin(process.env.VITE_SITE_URL)).host}</span>
+      <span>Song dedications</span>
     </div>
   </div>
 </body>
@@ -319,6 +296,8 @@ async function main() {
   await sharp(ogBuffer)
     .png({ quality: 90 })
     .toFile(path.join(publicDir, "og-default.png"));
+  // Keep the historical public preview URL working for older shares.
+  await fs.copyFile(path.join(publicDir, "og-default.png"), path.join(publicDir, "og-image.png"));
 
   console.log("✅ Brand assets built successfully!");
 }

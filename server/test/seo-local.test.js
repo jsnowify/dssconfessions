@@ -28,19 +28,15 @@ const EXPECTED_ROUTES = [
   "/guides/is-it-safe-to-send-an-anonymous-confession",
 ];
 
-test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
-  await t.test("routes.js defines valid local SEO and canonical constants", () => {
+test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
+  await t.test("routes.js defines valid global SEO and canonical constants", () => {
     assert.ok(fs.existsSync(routesJsPath), "routes.js must exist");
     const content = fs.readFileSync(routesJsPath, "utf8") + fs.readFileSync(path.join(rootDir, "client/src/seo/identity.js"), "utf8");
 
-    assert.ok(content.includes('SITE_NAME = "DSSC Confessions"'), "SITE_NAME must be DSSC Confessions");
-    assert.ok(content.includes('DEFAULT_LANG = "en-PH"'), "DEFAULT_LANG must be en-PH");
-    assert.ok(content.includes('DEFAULT_LOCALE = "en_PH"'), "DEFAULT_LOCALE must be en_PH");
-    assert.ok(content.includes('GEO_REGION = "PH-DAS"'), "GEO_REGION must be PH-DAS");
-    assert.ok(
-      content.includes('OFFICIAL_COLLEGE_URL = "https://www.dssc.edu.ph/"'),
-      "OFFICIAL_COLLEGE_URL must point to https://www.dssc.edu.ph/",
-    );
+    assert.ok(content.includes('SITE_NAME = "Say It Loud"'), "SITE_NAME must be Say It Loud");
+    assert.ok(content.includes('DEFAULT_LANG = "en"'), "DEFAULT_LANG must be en");
+    assert.ok(content.includes('DEFAULT_LOCALE = "en_US"'), "DEFAULT_LOCALE must be en_US");
+    assert.ok(content.includes('areaServed: "Worldwide"'));
 
     // Verify all 10 indexable routes are listed in routes.js
     for (const route of EXPECTED_ROUTES) {
@@ -51,11 +47,10 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
   await t.test("client/index.html obeys schema safety and localization rules", () => {
     const html = fs.readFileSync(indexHtmlPath, "utf8");
 
-    assert.ok(html.includes('lang="en-PH"'), "index.html must have lang='en-PH'");
-    assert.ok(html.includes('content="PH-DAS"'), "index.html must declare geo.region PH-DAS");
-    assert.ok(html.includes('name="geo.placename"'), "index.html must declare geo.placename");
-    assert.ok(html.includes('content="en_PH"'), "index.html must declare og:locale en_PH");
-    assert.ok(html.includes('hreflang="en-PH"'), "index.html must have hreflang alternate");
+    assert.ok(html.includes('lang="en"'), "index.html must have lang='en'");
+    assert.doesNotMatch(html, /PH-DAS|geo\.placename|portal\.dssc/);
+    assert.ok(html.includes('content="en_US"'), "index.html must declare og:locale en_US");
+    assert.ok(html.includes('hreflang="en"'), "index.html must have hreflang alternate");
     assert.ok(html.includes('href="/llms.txt"'), "index.html must advertise llms.txt");
 
     // No forbidden schemas
@@ -111,32 +106,11 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     const llms = fs.readFileSync(llmsPath, "utf8");
     const llmsFull = fs.readFileSync(llmsFullPath, "utf8");
 
-    const disclosurePhrase = "not affiliated with or endorsed by davao del sur state college";
-
-    assert.ok(
-      llms.toLowerCase().includes(disclosurePhrase),
-      "llms.txt must contain non-affiliation disclosure",
-    );
-    assert.ok(
-      llmsFull.toLowerCase().includes(disclosurePhrase),
-      "llms-full.txt must contain non-affiliation disclosure",
-    );
-    assert.ok(
-      llms.includes("https://www.dssc.edu.ph/"),
-      "llms.txt must link to official college portal",
-    );
     for (const reference of [llms, llmsFull]) {
       assert.ok(reference.includes("up to 500 anonymous song replies"));
-      assert.ok(!reference.includes("10-track"));
+      assert.ok(reference.includes("/guides/"));
+      assert.doesNotMatch(reference, /Davao del Sur|portal\.dssc|10-track/);
     }
-    assert.ok(
-      llmsFull.includes("https://www.dssc.edu.ph/"),
-      "llms-full.txt must link to official college portal",
-    );
-    assert.ok(
-      llms.includes("/guides/how-to-send-an-anonymous-song-confession"),
-      "llms.txt must link to guide pages",
-    );
   });
 
   await t.test("route preloads fetch only the current screen and keep archive code on demand", () => {
@@ -154,12 +128,12 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
   });
   await t.test("informational pages ship their full content before JavaScript runs", () => {
     const expected = {
-      "dssc-confessions": ["What Data is Stored?", "Who Created DSSC Confessions?"],
+      "dssc-confessions": ["Community Guidelines", "Report a post"],
       "faq": ["faq-panel-how-many-song-replies", "up to 500 anonymous song replies"],
-      "privacy": ["1. Our Zero-IP Anonymity Guarantee"],
-      "guides/how-to-send-an-anonymous-song-confession": ["Quick Answer", "Step 1"],
-      "guides/how-to-choose-a-song-for-your-confession": ["Quick Recommendation"],
-      "guides/is-it-safe-to-send-an-anonymous-confession": ["Direct Answer"],
+      "privacy": ["What the site stores"],
+      "guides/how-to-send-an-anonymous-song-confession": ["Write your message", "Pick a song"],
+      "guides/how-to-choose-a-song-for-your-confession": ["Start with a memory"],
+      "guides/is-it-safe-to-send-an-anonymous-confession": ["Read it as a stranger would"],
     };
     for (const [route, phrases] of Object.entries(expected)) {
       const file = path.join(distDir, route, "index.html");
@@ -168,62 +142,18 @@ test("Local SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
       for (const phrase of phrases) assert.ok(body.includes(phrase), `${route}: ${phrase}`);
       assert.equal((html.match(/type="application\/ld\+json"/g) || []).length, 1, route);
-      assert.equal((html.match(/hreflang="en-PH"/g) || []).length, 1, route);
+      assert.equal((html.match(/hreflang="en"/g) || []).length, 1, route);
     }
   });
-  await t.test("Prerendered outputs respect single h1 and disclosure invariants", () => {
-    const landingPath = path.join(distDir, "dssc-confessions", "index.html");
-    const homePath = path.join(distDir, "index.html");
-    const aboutPath = path.join(distDir, "about", "index.html");
-
-    // Only test if dist has been built
-    if (!fs.existsSync(landingPath)) {
-      return;
+  await t.test("All public routes use global metadata and preserve their URLs", () => {
+    for (const route of EXPECTED_ROUTES) {
+      const html = fs.readFileSync(path.join(distDir, route, "index.html"), "utf8");
+      assert.equal((html.match(/<h1\b/gi) || []).length, 1, route);
+      assert.doesNotMatch(html, /portal\.dssc|Davao del Sur|PH-DAS|student portal/i);
+      assert.ok(html.includes('rel="canonical"'), route);
+      if (route === "/") assert.ok(html.includes('"Worldwide"'));
+      if (route.includes("how-to-send")) assert.ok(html.includes('"HowTo"'));
+      if (route === "/dssc-confessions") assert.ok(!html.includes("<table"));
     }
-
-    const landingHtml = fs.readFileSync(landingPath, "utf8");
-
-    // Single <h1>
-    const h1Count = (landingHtml.match(/<h1\b[^>]*>/gi) || []).length;
-    assert.equal(h1Count, 1, "/dssc-confessions must have exactly one <h1>");
-
-    // Disclosure and official link
-    assert.ok(
-      landingHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college"),
-      "Landing page must contain non-affiliation disclosure",
-    );
-    assert.ok(
-      landingHtml.includes("https://www.dssc.edu.ph/"),
-      "Landing page must contain official college link",
-    );
-
-    // disambiguatingDescription & SpeakableSpecification
-    assert.ok(
-      landingHtml.includes('"disambiguatingDescription"'),
-      "Landing page JSON-LD must contain disambiguatingDescription",
-    );
-    assert.ok(
-      landingHtml.includes('"SpeakableSpecification"'),
-      "Landing page JSON-LD must include SpeakableSpecification",
-    );
-
-    // Home and About disclosures & GEO entity graph
-    const homeHtml = fs.readFileSync(homePath, "utf8");
-    const aboutHtml = fs.readFileSync(aboutPath, "utf8");
-    const howToSendHtml = fs.readFileSync(
-      path.join(distDir, "guides", "how-to-send-an-anonymous-song-confession", "index.html"),
-      "utf8",
-    );
-    assert.ok(homeHtml.includes('"spatialCoverage"'), "Home JSON-LD must include spatialCoverage");
-    assert.ok(howToSendHtml.includes('"HowTo"'), "How-to-send guide must include HowTo schema");
-    assert.ok(
-      homeHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college"),
-      "Home must contain non-affiliation disclosure",
-    );
-    assert.ok(
-      aboutHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college"),
-      "About must contain non-affiliation disclosure",
-    );
   });
 });
-

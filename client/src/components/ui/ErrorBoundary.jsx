@@ -18,7 +18,7 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      // Custom Fallback UI for dssconfessions
+      // Custom Fallback UI for Say It Loud
       return (
         <div className="sleeve-panel p-8 text-center">
           <h2 className="text-2xl font-bold uppercase mb-4 tracking-tighter">

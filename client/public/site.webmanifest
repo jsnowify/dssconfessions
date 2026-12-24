@@ -1,7 +1,7 @@
 {
-  "name": "DSSC Confessions",
-  "short_name": "DSSConfessions",
-  "description": "Untold words, sent through the song. Anonymous student confessions for the Davao del Sur State College community.",
+  "name": "Say It Loud",
+  "short_name": "SIL",
+  "description": "Share an anonymous message, dedicate a song, or explore stories from people around the world on Say It Loud.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F6F9FF",

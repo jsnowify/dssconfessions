@@ -8,8 +8,6 @@ import {
   ROUTES_CONFIG,
   INDEXABLE_ROUTES,
   CANONICAL_DEFINITION,
-  DISCLOSURE_SENTENCE,
-  OFFICIAL_COLLEGE_URL,
 } from "../client/src/seo/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,9 +18,11 @@ const indexHtmlPath = path.join(rootDir, "client", "index.html");
 const manifestPath = path.join(publicDir, "site.webmanifest");
 
 const REQUIRED_BRAND_ASSETS = [
-  { file: "logo-mark.svg", type: "svg", maxSize: 3072 },
-  { file: "logo-mark-mono.svg", type: "svg", maxSize: 2048 },
-  { file: "favicon.svg", type: "svg", maxSize: 1536 },
+  // Preserve full precision of the approved handwritten outline (~4 KB).
+  { file: "logo.svg", type: "svg", maxSize: 4352 },
+  { file: "logo-mark.svg", type: "svg", maxSize: 4352 },
+  { file: "logo-mark-mono.svg", type: "svg", maxSize: 4352 },
+  { file: "favicon.svg", type: "svg", maxSize: 4352 },
   { file: "favicon.ico", type: "ico" },
   { file: "favicon-32.png", type: "png", width: 32, height: 32 },
   { file: "apple-touch-icon.png", type: "png", width: 180, height: 180 },
@@ -40,7 +40,7 @@ const FORBIDDEN_SCHEMAS = [
 ];
 
 async function main() {
-  console.log("🔍 Running Comprehensive SEO, Brand, Local SEO & AEO Verification (seo:check)...");
+  console.log("🔍 Running Comprehensive SEO, Brand, Global SEO & AEO Verification (seo:check)...");
   let passed = true;
   const build = JSON.parse(await fs.readFile(path.join(distDir, "seo-build.json"), "utf8"));
   const titles = new Set();
@@ -95,18 +95,17 @@ async function main() {
   try {
     const html = await fs.readFile(indexHtmlPath, "utf8");
     const requiredChecks = [
-      { name: "lang='en-PH' attribute", test: html.includes('lang="en-PH"') },
-      { name: "geo.region='PH-DAS' meta", test: html.includes('content="PH-DAS"') },
-      { name: "geo.placename meta", test: html.includes('name="geo.placename"') },
+      { name: "lang='en' attribute", test: html.includes('lang="en"') },
+      { name: "No regional targeting", test: !html.includes('name="geo.') },
       { name: "llms.txt alternate link", test: html.includes('href="/llms.txt"') },
-      { name: "og:locale='en_PH' meta", test: html.includes('content="en_PH"') },
-      { name: "hreflang='en-PH' alternate", test: html.includes('hreflang="en-PH"') },
+      { name: "og:locale='en_US' meta", test: html.includes('content="en_US"') },
+      { name: "hreflang='en' alternate", test: html.includes('hreflang="en"') },
       { name: "hreflang='x-default' alternate", test: html.includes('hreflang="x-default"') },
-      { name: "favicon.svg link", test: html.includes('href="/favicon.svg"') },
+      { name: "favicon.svg link", test: html.includes('href="/favicon.svg?v=sil-2"') },
       { name: "site.webmanifest link", test: html.includes('href="/site.webmanifest"') },
       { name: "theme-color meta", test: html.includes('content="#F6F9FF"') },
       { name: "og-default.png meta", test: html.includes('og-default.png') },
-      { name: "JSON-LD logo schema", test: html.includes('logo-mark.svg') },
+      { name: "JSON-LD logo schema", test: html.includes('logo.svg') },
       { name: "No 'DSSC Portal' in alternateName", test: !html.includes('"DSSC Portal"') },
     ];
 
@@ -131,10 +130,8 @@ async function main() {
   }
 
   // 4. Verify Prerendered Static Pages (client/dist/)
-  console.log("\n[4/5] Verifying Prerendered HTML Outputs & Local SEO Invariants...");
+  console.log("\n[4/5] Verifying Prerendered HTML Outputs & Global SEO Invariants...");
   const dsscLandingPath = path.join(distDir, "dssc-confessions", "index.html");
-  const homeHtmlPath = path.join(distDir, "index.html");
-  const aboutHtmlPath = path.join(distDir, "about", "index.html");
 
   try {
     const landingHtml = await fs.readFile(dsscLandingPath, "utf8");
@@ -148,29 +145,7 @@ async function main() {
       console.log("  ✓ /dssc-confessions has exactly one <h1>");
     }
 
-    // 5.2 Non-affiliation disclosure sentence
-    if (!landingHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college")) {
-      console.error("  ❌ /dssc-confessions missing non-affiliation disclosure sentence");
-      passed = false;
-    } else {
-      console.log("  ✓ /dssc-confessions contains non-affiliation disclosure");
-    }
-
-    // 5.3 Disambiguation link to official college
-    if (!landingHtml.includes(OFFICIAL_COLLEGE_URL)) {
-      console.error(`  ❌ /dssc-confessions missing official college link (${OFFICIAL_COLLEGE_URL})`);
-      passed = false;
-    } else {
-      console.log(`  ✓ /dssc-confessions contains official disambiguation link: ${OFFICIAL_COLLEGE_URL}`);
-    }
-
-    // 5.4 JSON-LD disambiguatingDescription check
-    if (!landingHtml.includes('"disambiguatingDescription"')) {
-      console.error("  ❌ /dssc-confessions JSON-LD missing disambiguatingDescription");
-      passed = false;
-    } else {
-      console.log("  ✓ /dssc-confessions JSON-LD contains disambiguatingDescription");
-    }
+    if (!landingHtml.includes("Community Guidelines")) throw new Error("Missing community guidelines");
 
     // 5.5 No blacklisted schema types
     for (const forbidden of FORBIDDEN_SCHEMAS) {
@@ -186,8 +161,9 @@ async function main() {
     // Require one consistent metadata graph and complete public page content.
     for (const route of INDEXABLE_ROUTES) {
       const html = await fs.readFile(path.join(distDir, route === "/" ? "" : route.slice(1), "index.html"), "utf8");
+      if (/davao del sur|portal\.dssc|PH-DAS|student portal/i.test(html)) throw new Error(route + " contains obsolete local targeting");
       const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
-      const alternates = [...html.matchAll(/hreflang="en-PH"/g)];
+      const alternates = [...html.matchAll(/hreflang="en"/g)];
       if (blocks.length !== 1 || alternates.length !== 1 || !html.includes(`name="robots" content="${robotsForEnvironment(ROUTES_CONFIG[route].robots, build.environment)}`)) {
         throw new Error(`${route} must have one route graph, one language alternate, and indexable metadata`);
       }
@@ -210,22 +186,6 @@ async function main() {
     }
     console.log("  OK All public routes have consistent metadata; FAQ answers exist in page HTML");
 
-    // 5.7 Check home and about prerendered files for disclosure
-    const homeHtml = await fs.readFile(homeHtmlPath, "utf8");
-    if (!homeHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college")) {
-      console.error("  ❌ Prerendered Home (/) missing non-affiliation disclosure");
-      passed = false;
-    } else {
-      console.log("  ✓ Prerendered Home (/) contains non-affiliation disclosure");
-    }
-
-    const aboutHtml = await fs.readFile(aboutHtmlPath, "utf8");
-    if (!aboutHtml.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college")) {
-      console.error("  ❌ Prerendered About (/about) missing non-affiliation disclosure");
-      passed = false;
-    } else {
-      console.log("  ✓ Prerendered About (/about) contains non-affiliation disclosure");
-    }
   } catch (err) {
     console.error(`  ❌ Failed verifying prerendered HTML files (run npm run build first): ${err.message}`);
     passed = false;
@@ -281,20 +241,13 @@ async function main() {
     } else {
       console.log("  ✓ llms.txt contains canonical definition");
     }
-    if (!llms.toLowerCase().includes("not affiliated with or endorsed by davao del sur state college")) {
-      console.error("  ❌ llms.txt missing non-affiliation disclosure");
-      passed = false;
-    } else {
-      console.log("  ✓ llms.txt contains non-affiliation disclosure");
-    }
-
     const llmsFullPath = path.join(publicDir, "llms-full.txt");
     const llmsFull = await fs.readFile(llmsFullPath, "utf8");
-    if (!llmsFull.includes(CANONICAL_DEFINITION) || !llmsFull.includes(OFFICIAL_COLLEGE_URL)) {
-      console.error("  ❌ llms-full.txt missing canonical definition or official college URL");
+    if (!llmsFull.includes(CANONICAL_DEFINITION) || !llmsFull.includes("Community Guidelines")) {
+      console.error("  ❌ llms-full.txt missing canonical definition or community guidelines");
       passed = false;
     } else {
-      console.log("  ✓ llms-full.txt contains canonical definition and official college URL");
+      console.log("  ✓ llms-full.txt contains canonical definition and community guidelines");
     }
   } catch (err) {
     console.error(`  ❌ Failed verifying crawler/AI orientation files: ${err.message}`);
@@ -306,7 +259,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log("\n✅ All Brand, SEO, Local SEO, Schema & AEO checks PASSED!");
+  console.log("\n✅ All Brand, SEO, Global SEO, Schema & AEO checks PASSED!");
 }
 
 main().catch((err) => {

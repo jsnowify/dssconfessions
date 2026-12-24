@@ -1,3 +1,4 @@
+import { CardSkeleton } from "./Skeletons";
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
 import Select from "./Select";
@@ -51,14 +52,14 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 135
   const share = async () => {
     if (!ready) return;
     try {
-      const file = new File([image.blob], "dssconfessions.png", {
+      const file = new File([image.blob], "say-it-loud.png", {
         type: "image/png",
       });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
         say("Share sheet opened.");
       } else {
-        downloadBlob(image.blob, "dssconfessions.png");
+        downloadBlob(image.blob, "say-it-loud.png");
         say("Image downloaded. Share the saved PNG.");
       }
     } catch (e) {
@@ -103,7 +104,10 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 135
           alt="Confession share card preview"
         />
       ) : (
-        <p role="status">Preparing your image…</p>
+        <div role="status" aria-label="Preparing share image" className="share-image share-placeholder"
+          style={{ aspectRatio: "1080 / " + height, width: "min(100%, " + (52 * 1080 / height) + "dvh)" }}>
+          <CardSkeleton />
+        </div>
       )}
       <div className="feature-actions mt-5">
         <button
@@ -119,7 +123,7 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 135
           className="btn btn-paper px-4"
           disabled={!ready}
           onClick={() => {
-            downloadBlob(image.blob, `dssconfessions-${height}.png`);
+            downloadBlob(image.blob, `say-it-loud-${height}.png`);
             say("PNG downloaded.");
           }}
         >

@@ -71,6 +71,7 @@ function createApp({
     "http://127.0.0.1:5173",
     "http://127.0.0.1:4173",
     "https://dssconfessions.vercel.app",
+    ...(env.VITE_SITE_URL ? [new URL(env.VITE_SITE_URL).origin] : []),
     ...(env.CLIENT_URL ? [env.CLIENT_URL] : []),
     ...(env.ALLOWED_ORIGIN ? [env.ALLOWED_ORIGIN] : []),
     ...(env.VERCEL_URL ? [`https://${env.VERCEL_URL}`] : []),
@@ -288,7 +289,7 @@ function createApp({
     readLimiter,
     webhook,
   });
-  mountOg(app, { getDatabase, readLimiter });
+  mountOg(app, { getDatabase, readLimiter, siteUrl: env.VITE_SITE_URL });
 
   app.use((req, res) => res.status(404).json({ error: "API route not found" }));
   app.use((error, req, res, next) => {

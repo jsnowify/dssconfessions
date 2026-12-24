@@ -1,3 +1,4 @@
+import { DetailsSkeleton, PlayerFrame } from "../components/ui/Skeletons";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import { recipientLabel, getSpecialRecipientRole } from "../utils/confession-labels";
 import { useState } from "react";
@@ -15,19 +16,7 @@ const DetailsView = ({
 }) => {
   const [isSaveOpen, setIsSaveOpen] = useState(false);
 
-  if (isLoading) {
-    return (
-      <div className="details-view min-h-screen flex flex-col items-center justify-center px-4 text-center">
-        <h1 className="sr-only">Confession</h1>
-        <div className="w-8 h-8 border-2 border-(--ink) border-t-(--mustard) rounded-full animate-spin mb-4" />
-        <p className="text-sm font-bold uppercase tracking-wider text-(--text-soft)">
-          Loading confession...
-        </p>
-      </div>
-    );
-  }
-
-  if (error || !selectedConfession) {
+  if (!isLoading && (error || !selectedConfession)) {
     return (
       <div className="details-view min-h-screen flex flex-col items-center justify-center px-4 text-center">
         <h1 className="text-4xl md:text-5xl font-script font-bold mb-3 text-(--ink)">
@@ -49,7 +38,7 @@ const DetailsView = ({
   }
 
   const trackId =
-    selectedConfession.spotify_url?.split("/track/")[1]?.split("?")[0];
+    selectedConfession?.spotify_url?.split("/track/")[1]?.split("?")[0];
   const specialRole = getSpecialRecipientRole(selectedConfession?.recipient_to);
 
   return (
@@ -66,6 +55,7 @@ const DetailsView = ({
           </button>
           <button
             type="button"
+            disabled={isLoading}
             onClick={() => setIsSaveOpen(true)}
             className="md:hidden btn btn-paper px-5 py-2.5 text-button font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
           >
@@ -80,6 +70,7 @@ const DetailsView = ({
         <div className="hidden md:flex md:justify-self-end">
           <button
             type="button"
+            disabled={isLoading}
             onClick={() => setIsSaveOpen(true)}
             className="btn btn-paper px-5 py-2.5 text-button font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
           >
@@ -88,74 +79,77 @@ const DetailsView = ({
         </div>
       </div>
 
-      {/* Recipient Title (keeping handwriting font) */}
-      <div className="text-center mb-8 z-10 px-4 max-w-full">
-        <h1 className="text-5xl md:text-7xl font-handwritten text-(--ink) wrap-break-word">
-          Hello, {recipientLabel(selectedConfession)}
-        </h1>
-        {specialRole && (
-          <div className="mt-3 flex justify-center">
-            <span
-              className={`special-role-tag special-role-tag--lg ${specialRole.className}`}
-              title={specialRole.title}
-            >
-              <span aria-hidden="true">{specialRole.icon}</span>
-              <span>{specialRole.label}</span>
-            </span>
+      {isLoading ? <DetailsSkeleton /> : (
+        <>
+          <div className="text-center mb-8 z-10 px-4 max-w-full">
+            <h1 className="text-5xl md:text-7xl font-handwritten text-(--ink) wrap-break-word">
+              Hello, {recipientLabel(selectedConfession)}
+            </h1>
+            {specialRole && (
+              <div className="mt-3 flex justify-center">
+                <span
+                  className={`special-role-tag special-role-tag--lg ${specialRole.className}`}
+                  title={specialRole.title}
+                >
+                  <span aria-hidden="true">{specialRole.icon}</span>
+                  <span>{specialRole.label}</span>
+                </span>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      <div className="detail-card-wrap">
-        <ConfessionCard
-          data={selectedConfession}
-          full
-          onClick={() =>
-            document.querySelector('iframe[title="Spotify Player"]')?.focus()
-          }
-        />
-      </div>
+          <div className="detail-card-wrap">
+            <ConfessionCard
+              data={selectedConfession}
+              full
+              onClick={() =>
+                document.querySelector('iframe[title="Spotify Player"]')?.focus()
+              }
+            />
+          </div>
 
-      {/* Spotify Embed Player */}
-      {trackId ? (
-        <div className="w-full max-w-112.5 shadow-[6px_6px_0_var(--ink)] rounded-xl border-2 border-(--ink) overflow-hidden bg-(--surface) z-10 mb-8">
-          <iframe
-            src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`}
-            width="100%"
-            height="380"
-            frameBorder="0"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            title="Spotify Player"
+          {/* Spotify Embed Player */}
+          {trackId ? (
+            <div className="w-full max-w-112.5 shadow-[6px_6px_0_var(--ink)] rounded-xl border-2 border-(--ink) overflow-hidden bg-(--surface) z-10 mb-8">
+              <PlayerFrame
+                src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`}
+                width="100%"
+                height="380"
+                frameBorder="0"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                title="Spotify Player"
+              />
+            </div>
+          ) : (
+            <div className="w-full max-w-112.5 p-6 bg-(--sleeve) border-2 border-(--ink) rounded-xl text-center mb-8 z-10 shadow-[4px_4px_0_var(--ink)]">
+              <p className="font-bold text-sm text-(--ink)">
+                {selectedConfession.song_name}
+              </p>
+              <p className="text-meta text-(--ink-soft)">
+                {selectedConfession.artist_name}
+              </p>
+            </div>
+          )}
+
+          {/* Metadata */}
+          <p className="mt-6 text-meta font-bold text-(--ink-soft) uppercase tracking-wider z-10 text-center">
+            SENT VIA SAY IT LOUD • FROM:{" "}
+            {selectedConfession.sender_from || "ANONYMOUS"}
+          </p>
+          <ConfessionFeatures
+            key={selectedConfession.id}
+            data={selectedConfession}
+            onDeleted={onDeleted}
           />
-        </div>
-      ) : (
-        <div className="w-full max-w-112.5 p-6 bg-(--sleeve) border-2 border-(--ink) rounded-xl text-center mb-8 z-10 shadow-[4px_4px_0_var(--ink)]">
-          <p className="font-bold text-sm text-(--ink)">
-            {selectedConfession.song_name}
-          </p>
-          <p className="text-meta text-(--ink-soft)">
-            {selectedConfession.artist_name}
-          </p>
-        </div>
-      )}
-
-      {/* Metadata */}
-      <p className="mt-6 text-meta font-bold text-(--ink-soft) uppercase tracking-wider z-10 text-center">
-        SENT VIA DSSCONFESSIONS • FROM:{" "}
-        {selectedConfession.sender_from || "ANONYMOUS"}
-      </p>
-      <ConfessionFeatures
-        key={selectedConfession.id}
-        data={selectedConfession}
-        onDeleted={onDeleted}
-      />
-      {isSaveOpen && (
-        <ShareDialog
-          data={selectedConfession}
-          initialHeight={1920}
-          onClose={() => setIsSaveOpen(false)}
-        />
+          {isSaveOpen && (
+            <ShareDialog
+              data={selectedConfession}
+              initialHeight={1920}
+              onClose={() => setIsSaveOpen(false)}
+            />
+          )}
+        </>
       )}
     </div>
   );

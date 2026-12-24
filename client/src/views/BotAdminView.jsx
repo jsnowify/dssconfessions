@@ -1,3 +1,4 @@
+import { Placeholder } from "../components/ui/Skeletons";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { api } from "../hooks";
 import Select from "../components/ui/Select";
@@ -506,6 +507,7 @@ export default function BotAdminView({ initialTab = "moderation" }) {
   const [tab, setTab] = useState(initialTab);
   const [credential, setCredential] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [dashboard, setDashboard] = useState(null);
   const [moderation, setModeration] = useState({ confessions: [], replies: [] });
   const [modFilter, setModFilter] = useState("all");
@@ -607,10 +609,13 @@ export default function BotAdminView({ initialTab = "moderation" }) {
       .then(() => {
         if (!active) return;
         setIsAuthenticated(true);
-        refreshAll().catch(() => {});
+        return refreshAll().catch(() => {});
       })
       .catch(() => {
         // Not logged in or expired; stay on password prompt
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
       });
     return () => {
       active = false;
@@ -795,9 +800,9 @@ export default function BotAdminView({ initialTab = "moderation" }) {
   return (
     <div className="bot-admin">
       <header className="bot-admin__intro">
-        <h1>DSSC Admin Dashboard</h1>
+        <h1>Say It Loud Admin Dashboard</h1>
         <p>
-          Moderate reported student confessions & song replies, and manage
+          Moderate reported confessions & song replies, and manage
           mixtape storytellers.
         </p>
       </header>
@@ -806,7 +811,13 @@ export default function BotAdminView({ initialTab = "moderation" }) {
         {busy ? "Working…" : notice}
       </p>
 
-      {!isAuthenticated && !dashboard ? (
+      {checkingSession ? (
+        <div className="bot-editor bot-login space-y-4" role="status" aria-label="Loading dashboard" aria-busy="true">
+          <Placeholder className="w-36 h-6" />
+          <Placeholder className="h-14" />
+          <Placeholder className="w-24 h-11" />
+        </div>
+      ) : !isAuthenticated && !dashboard ? (
         <form
           className="bot-editor bot-login"
           onSubmit={(event) => {

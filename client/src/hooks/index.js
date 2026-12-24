@@ -26,9 +26,6 @@ export const useConfessions = ({ enabled = true } = {}) => {
   const [feed, setFeed] = useState([]);
   const [isFeedLoading, setIsFeedLoading] = useState(true);
   const [feedError, setFeedError] = useState(null);
-  const [hasMore, setHasMore] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [loadMoreError, setLoadMoreError] = useState(null);
   const [refreshSequence, setRefreshSequence] = useState(0);
   const loadedSequence = useRef(null);
   const [pendingPost, setPendingPost] = useState(null);
@@ -37,7 +34,6 @@ export const useConfessions = ({ enabled = true } = {}) => {
   const fetchFeed = useCallback(() => {
     setIsFeedLoading(true);
     setFeedError(null);
-    setLoadMoreError(null);
     setRefreshSequence((sequence) => sequence + 1);
   }, []);
 
@@ -55,7 +51,6 @@ export const useConfessions = ({ enabled = true } = {}) => {
         if (controller.signal.aborted) return;
         if (!Array.isArray(res.data)) throw new Error("Invalid feed response");
         setFeed(res.data);
-        setHasMore(res.data.length >= 20);
         setPendingPost(null);
         dismissedPost.current = null;
         loadedSequence.current = refreshSequence;
@@ -144,37 +139,6 @@ export const useConfessions = ({ enabled = true } = {}) => {
     return res.data;
   }, []);
 
-  const loadMoreFeed = useCallback(async () => {
-    if (isLoadingMore || !hasMore || feed.length === 0) return;
-    const lastItem = feed[feed.length - 1];
-    if (!lastItem?.created_at) return;
-
-    setIsLoadingMore(true);
-    setLoadMoreError(null);
-    try {
-      const res = await api.get("/api/confessions", {
-        params: {
-          before: lastItem.created_at,
-          limit: 20,
-        },
-      });
-      if (!Array.isArray(res.data)) throw new Error("Invalid feed response");
-      if (res.data.length < 20) {
-        setHasMore(false);
-      }
-      setFeed((prev) => {
-        const existingIds = new Set(prev.map((c) => c.id));
-        const uniqueItems = res.data.filter((c) => !existingIds.has(c.id));
-        return [...prev, ...uniqueItems];
-      });
-    } catch (err) {
-      console.error("Load More Feed Error", err);
-      setLoadMoreError("Could not unpack older confessions. Tap to retry.");
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [isLoadingMore, hasMore, feed]);
-
   const searchConfessions = useCallback(async (query, optionsOrSignal) => {
     if (!query || !query.trim()) return [];
     let signal = undefined;
@@ -209,11 +173,7 @@ export const useConfessions = ({ enabled = true } = {}) => {
     feed,
     isFeedLoading,
     feedError,
-    hasMore,
-    isLoadingMore,
-    loadMoreError,
     fetchFeed,
-    loadMoreFeed,
     submitConfession,
     searchConfessions,
     hasNewPosts: Boolean(pendingPost),

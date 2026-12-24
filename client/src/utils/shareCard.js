@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_URL } from "../seo/identity";
 import { cardPastel } from "./pastel";
 import { normalizeWhitespace } from "./confession-spacing.mjs";
 import { roundRect } from "./canvas";
@@ -44,7 +45,7 @@ function wrap(ctx, text, width) {
 }
 
 async function artwork(url) {
-  if (!url || !/^https:\/\//.test(url)) return null;
+  if (url !== "/logo-mark.svg" && !/^https:\/\//.test(url)) return null;
   return new Promise((resolve) => {
     const image = new Image();
     const finish = (value) => {
@@ -114,14 +115,15 @@ export async function createShareCard(data, height = 1350) {
   const weight = token("--fw-bold");
   const normal = token("--fw-normal");
   const sample = `${recipientLabel(data) || ""} ${data.content || ""} ${data.song_name || ""} ${data.artist_name || ""} ${data.sender_from || ""}`;
-  const [, image] = await Promise.all([
+  const [, image, logo] = await Promise.all([
     Promise.allSettled([
-      document.fonts.load(`${weight} ${sizes.brand}px ${fonts.script}`, `DSSConfessions ${sample}`),
+      document.fonts.load(`${weight} ${sizes.brand}px ${fonts.script}`, `Say It Loud ${sample}`),
       document.fonts.load(`${normal} ${sizes.message}px ${fonts.message}`, sample),
       document.fonts.load(`${weight} ${sizes.body}px ${fonts.ui}`, sample),
       document.fonts.load(`${normal} ${sizes.small}px ${fonts.ui}`, sample),
     ]),
     artwork(data.album_art),
+    artwork("/logo-mark.svg"),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -182,9 +184,9 @@ export async function createShareCard(data, height = 1350) {
   const top = height === 1920 ? 114 : 88;
   const bottom = h - (height === 1920 ? 96 : 54);
   const songY = bottom - 110;
-  vinyl(39, top - 47, 18);
-  text("DSSConfessions", 66, top - 43, sizes.brand, fonts.script, true);
-  text("Untold words, sent through the song.", 22, top - 17, sizes.meta, fonts.ui, false, "--ink-soft");
+  if (logo) ctx.drawImage(logo, 21, top - 62, 36, 36 * logo.naturalHeight / logo.naturalWidth);
+  text("Say It Loud", 66, top - 43, sizes.brand, fonts.script, true);
+  text("Some things are easier to say with a song.", 22, top - 17, sizes.meta, fonts.ui, false, "--ink-soft");
 
   fill(24, top + 4, 316, bottom - top, 18, color("--ink"));
   fill(20, top, 316, bottom - top, 18, color(cardPastel(data.id).slice(4, -1)), true);
@@ -233,8 +235,8 @@ export async function createShareCard(data, height = 1350) {
   text(fit(ctx, `From: ${data.sender_from?.trim() || "Anonymous"}`, 276), 38, bottom - 18, sizes.meta, fonts.ui);
 
   ctx.textAlign = "center";
-  text(truncated ? "Read the full confession on DSSConfessions" : "A little courage. A song. A confession.", 180, bottom + 28, sizes.meta, fonts.ui, false, "--ink-soft");
-  text("dssconfessions.vercel.app", 180, bottom + 46, sizes.meta, fonts.ui, true);
+  text(truncated ? "Read the full confession on Say It Loud" : "A little courage. A song. A confession.", 180, bottom + 28, sizes.meta, fonts.ui, false, "--ink-soft");
+  text(new URL(import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).host, 180, bottom + 46, sizes.meta, fonts.ui, true);
 
   return new Promise((resolve, reject) => canvas.toBlob(
     (blob) => blob ? resolve(blob) : reject(new Error("Could not create share image.")),

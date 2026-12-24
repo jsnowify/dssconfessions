@@ -1,3 +1,4 @@
+import { Artwork } from "./Skeletons";
 import React, { useEffect, useRef, useState } from "react";
 import Vinyl from "./Vinyl";
 import Doodle from "./Doodle";
@@ -135,7 +136,7 @@ export const ConfessionCard = React.memo(
                     <Vinyl size="32px" />
                   </span>
                   {data?.album_art && failedImage !== data.album_art ? (
-                    <img
+                    <Artwork
                       src={data.album_art}
                       width={44}
                       height={44}

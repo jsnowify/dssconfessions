@@ -35,7 +35,7 @@ const Navbar = ({ view, setView, isMenuOpen, setIsMenuOpen }) => {
             setView("home");
             setIsMenuOpen(false);
           }}
-          aria-label="dssconfessions home"
+          aria-label="Say It Loud home"
           className="site-logo no-underline flex items-center"
         >
           <Logo variant="header" />

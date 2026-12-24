@@ -1,4 +1,7 @@
-import Doodle from "./components/ui/Doodle";
+import { RouteSkeleton } from "./components/ui/Skeletons";
+import { ROUTES_CONFIG } from "./seo/routes";
+import PageLink from "./components/ui/PageLink";
+import "./views/editorial.css";
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Navbar from "./components/layout/Navbar";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
@@ -9,6 +12,7 @@ import Toast from "./components/ui/Toast";
 import MixtapeScrubber from "./components/ui/MixtapeScrubber";
 import Logo from "./components/ui/Logo";
 import NewConfessionsNotice from "./components/ui/NewConfessionsNotice";
+import RebrandNotice from "./components/ui/RebrandNotice";
 import { useSeo } from "./seo/useSeo";
 import { routeViews } from "./route-views";
 import { parseCurrentLocation } from "./utils/routing";
@@ -32,7 +36,7 @@ export default function App({ initialViews = {} }) {
   const initialRouteRef = useRef(parseCurrentLocation());
   const [view, setView] = useState(initialRouteRef.current.view);
   const [selectedConfession, setSelectedConfession] = useState(null);
-  const [isConfessionLoading, setIsConfessionLoading] = useState(false);
+  const [isConfessionLoading, setIsConfessionLoading] = useState(view === "details");
   const [confessionError, setConfessionError] = useState(null);
   const [fromView, setFromView] = useState("home");
   const [browseQuery, setBrowseQuery] = useState(initialRouteRef.current.query);
@@ -52,11 +56,7 @@ export default function App({ initialViews = {} }) {
     feed,
     isFeedLoading,
     feedError,
-    hasMore,
-    isLoadingMore,
-    loadMoreError,
     fetchFeed,
-    loadMoreFeed,
     submitConfession,
     searchConfessions,
     hasNewPosts,
@@ -298,11 +298,7 @@ export default function App({ initialViews = {} }) {
       <main className={`flex-1 ${view === "details" ? "" : "pt-28 pb-20"}`}>
         <ErrorBoundary key={view}>
           <Suspense
-            fallback={
-              <p role="status" className="px-6 py-12 text-center">
-                Loading page…
-              </p>
-            }
+            fallback={<RouteSkeleton view={view} heading={ROUTES_CONFIG[window.location.pathname]?.h1} />}
           >
             {view === "bot-admin" && (
               <BotAdminView
@@ -318,10 +314,6 @@ export default function App({ initialViews = {} }) {
                 onRetry={fetchFeed}
                 onSelectConfession={handleSelectConfession}
                 setView={handleNavigate}
-                hasMore={hasMore}
-                isLoadingMore={isLoadingMore}
-                loadMoreError={loadMoreError}
-                onLoadMore={loadMoreFeed}
               />
             )}
             {view === "browse" && (
@@ -374,205 +366,37 @@ export default function App({ initialViews = {} }) {
       </main>
 
       {/* Footer */}
-      <footer className="site-footer pt-12 pb-28 px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft) text-xs font-sans">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-left">
-          {/* Brand Col */}
-          <div className="md:col-span-1">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavigate("home");
-              }}
-              aria-label="dssconfessions home"
-              className="site-logo block mb-3 no-underline"
-            >
+      <footer className="site-footer pt-10 sm:pt-12 pb-28 px-5 sm:px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft)">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 sm:gap-12">
+          <div>
+            <PageLink href="/" view="home" setView={handleNavigate} className="site-logo">
               <Logo variant="footer" />
-            </a>
-            <p className="text-meta leading-relaxed text-(--ink-soft) normal-case">
-              Some things are easier to say with a song.
-            </p>
+            </PageLink>
+            <p className="text-meta mt-1.5">© 2026 Say It Loud</p>
           </div>
-
-          {/* Navigation Links */}
-          <div>
-            <h4 className="font-bold text-(--ink) uppercase tracking-wider text-overline mb-3">
-              Explore
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("home");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  Home
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/browse"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("browse");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  Browse Confessions
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/confess"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("submit");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  Post a Confession
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/about"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("about");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  About the Project
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/dssc-confessions"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("dssc-landing");
-                  }}
-                  className="hover:underline hover:text-(--ink) font-bold text-(--ink)"
-                >
-                  DSSC Confessions
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Help & Privacy */}
-          <div>
-            <h4 className="font-bold text-(--ink) uppercase tracking-wider text-overline mb-3">
-              Help &amp; Privacy
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="/faq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("faq");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  FAQ &amp; How It Works
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/privacy"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("privacy");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  Privacy Policy &amp; Zero-IP
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Guides */}
-          <div>
-            <h4 className="font-bold text-(--ink) uppercase tracking-wider text-overline mb-3">
-              Guides
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="/guides/how-to-send-an-anonymous-song-confession"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("guide-how-to-send");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  How to Send a Confession
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/guides/how-to-choose-a-song-for-your-confession"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("guide-choose-song");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  How to Choose a Song
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/guides/is-it-safe-to-send-an-anonymous-confession"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate("guide-is-it-safe");
-                  }}
-                  className="hover:underline hover:text-(--ink)"
-                >
-                  Is It Safe?
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Footer Bottom Bar with Clear Visual Hierarchy */}
-        <div className="max-w-5xl mx-auto w-full pt-8 mt-6 border-t-2 border-(--ink)">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-(--surface) border-2 border-(--ink) shadow-[3px_3px_0_var(--ink)]">
-            {/* Left: Playful doodles charm capsule */}
-            <div className="footer-doodles flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-(--bg-wash) border border-(--ink)/20 shadow-[1px_1px_0_var(--ink)]">
-              <Doodle />
-              <Doodle kind="note" />
-              <Doodle kind="heart" />
-            </div>
-
-            {/* Right: Copyright Badge Capsule */}
-            <div className="px-3.5 py-1.5 rounded-full bg-(--bg-wash) border-2 border-(--ink) shadow-[2px_2px_0_var(--ink)] font-mono text-meta font-bold text-(--ink) uppercase tracking-wider select-none">
-              DSSC CONFESSIONS © 2026
-            </div>
-          </div>
-
-          {/* Institutional Independence Notice */}
-          <div className="mt-4 text-center">
-            <p className="text-meta text-(--ink-soft) font-sans max-w-2xl mx-auto leading-relaxed">
-              Independent student project, not affiliated with or endorsed by{" "}
-              <span className="text-(--ink) font-medium">Davao del Sur State College</span>.
-              {" "}Looking for official student or employee records?{" "}
-              <a
-                href="https://portal.dssc.edu.ph/"
-                target="_blank"
-                rel="noreferrer"
-                className="text-(--ink) font-bold underline hover:text-(--primary) transition-colors"
-              >
-                Visit DSSC Portal (portal.dssc.edu.ph)
-              </a>
-            </p>
+          <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
+            {[
+              ["Explore", [["Home", "/", "home"], ["Browse", "/browse", "browse"], ["Send a Message", "/confess", "submit"], ["About", "/about", "about"]]],
+              ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/dssc-confessions", "dssc-landing"], ["Privacy Policy", "/privacy", "privacy"]]],
+            ].map(([heading, links]) => (
+              <nav key={heading} aria-label={heading}>
+                <h2 className="text-overline font-bold uppercase text-(--ink) mb-2.5">{heading}</h2>
+                <ul className="space-y-1">
+                  {links.map(([label, href, target]) => (
+                    <li key={href}>
+                      <PageLink
+                        href={href}
+                        view={target}
+                        setView={handleNavigate}
+                        className="text-body-sm py-1 sm:py-0.5 hover:text-(--ink) hover:underline transition-colors"
+                      >
+                        {label}
+                      </PageLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
       </footer>
@@ -586,6 +410,14 @@ export default function App({ initialViews = {} }) {
         />
       )}
       <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
+      <RebrandNotice
+        hidden={
+          view === "bot-admin" ||
+          (view === "home" && hasNewPosts) ||
+          isMenuOpen ||
+          Boolean(deleteReceipt)
+        }
+      />
       {view === "home" && hasNewPosts && !isMenuOpen && !deleteReceipt && (
         <NewConfessionsNotice onRefresh={fetchFeed} onLater={dismissNewPosts} />
       )}

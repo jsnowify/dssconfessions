@@ -1,3 +1,4 @@
+import { Artwork, SongResultsSkeleton } from "../components/ui/Skeletons";
 import { useRef, useState } from "react";
 import { normalizeMessageField, normalizeWhitespace } from "../utils/confession-spacing.mjs";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
@@ -175,7 +176,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
             <textarea
               id="confession-content"
               className="w-full bg-(--sleeve) border-2 border-(--ink) p-4 rounded-xl min-h-44 max-h-90 font-sans text-input text-(--ink) placeholder:text-(--ink-soft)/60 placeholder:font-normal outline-none resize-none shadow-[4px_4px_0_var(--ink)] focus-visible:outline-none no-scrollbar"
-              placeholder="Pour out what you never said..."
+              placeholder="What would you like to say?"
               maxLength={3000}
               value={formData.content}
               onPaste={(e) => {
@@ -225,7 +226,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
               <div className="selected-song flex items-center justify-between p-3 bg-(--sleeve) border-2 border-(--ink) rounded-xl shadow-[4px_4px_0_var(--ink)]">
                 <div className="flex items-center gap-3 min-w-0">
                   {selectedSong?.album?.images?.[0]?.url ? (
-                    <img
+                    <Artwork
                       src={selectedSong.album.images[0].url}
                       className="w-12 h-12 rounded-lg border border-(--ink) object-cover shrink-0"
                       alt=""
@@ -264,11 +265,6 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                     value={songSearch}
                     onChange={(e) => setSongSearch(e.target.value)}
                   />
-                  {isSearching && (
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                      <div className="w-5 h-5 border-2 border-(--ink-soft) border-t-(--ink) rounded-full animate-spin" />
-                    </div>
-                  )}
                 </div>
 
                 {showDropdown && (
@@ -280,10 +276,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                         {minChars - songSearch.trim().length === 1 ? "" : "s"})
                       </div>
                     ) : isSearching ? (
-                      <div className="p-4 flex items-center justify-center gap-3 text-meta font-bold text-(--ink-soft)">
-                        <div className="w-4 h-4 border-2 border-(--ink-soft) border-t-(--ink) rounded-full animate-spin" />
-                        Searching for "{songSearch}"...
-                      </div>
+                      <SongResultsSkeleton />
                     ) : searchError ? (
                       <div className="p-4 flex flex-col items-center gap-2 text-center">
                         <span className="text-meta font-bold text-(--accent-ink)">
@@ -310,7 +303,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                           className="song-option p-3 cursor-pointer flex gap-3 items-center border-b border-(--ink)/15 text-meta font-bold "
                         >
                           {s.album?.images?.[0]?.url ? (
-                            <img
+                            <Artwork
                               src={s.album.images[0].url}
                               className="w-10 h-10 rounded border border-(--ink) object-cover"
                               alt=""

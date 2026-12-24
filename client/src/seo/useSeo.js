@@ -6,8 +6,6 @@ import {
   SITE_NAME,
   DEFAULT_LANG,
   DEFAULT_LOCALE,
-  GEO_REGION,
-  GEO_PLACENAME,
 } from "./routes";
 
 function setMetaTag(selector, attribute, value) {
@@ -61,7 +59,7 @@ function setJsonLd(data) {
 
 export function useSeo({ view, query = "", confessionId = null }) {
   useEffect(() => {
-    const siteUrl = import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL;
+    const siteUrl = new URL(import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).origin;
 
     // Static route data must not survive navigation to another page or private post.
     document.head.querySelector('script[id="prerendered-jsonld"]')?.remove();
@@ -81,9 +79,6 @@ export function useSeo({ view, query = "", confessionId = null }) {
       setMetaTag('meta[name="msvalidate.01"]', "content", bingVerification);
     }
 
-    // Set geographic metadata
-    setMetaTag('meta[name="geo.region"]', "content", GEO_REGION);
-    setMetaTag('meta[name="geo.placename"]', "content", GEO_PLACENAME);
     setMetaTag('meta[property="og:locale"]', "content", DEFAULT_LOCALE);
 
     // 1. Confession deep link: strictly private, noindex
@@ -95,7 +90,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
     }
     if (view === "details" || confessionId) {
       document.title = `Confession | ${SITE_NAME}`;
-      setMetaTag('meta[name="description"]', "content", "A community story and song on DSSC Confessions.");
+      setMetaTag('meta[name="description"]', "content", "A community story and song on Say It Loud.");
       setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
       setCanonical(`${siteUrl}/confession/${confessionId || ""}`);
       setMetaTag('meta[property="og:title"]', "content", `Confession | ${SITE_NAME}`);
@@ -156,7 +151,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
     setMetaTag('meta[name="description"]', "content", config.description);
     setMetaTag('meta[name="robots"]', "content", robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
     setCanonical(canonicalUrl);
-    setHreflang("en-PH", canonicalUrl);
+    setHreflang(DEFAULT_LANG, canonicalUrl);
     setHreflang("x-default", canonicalUrl);
 
     // Open Graph

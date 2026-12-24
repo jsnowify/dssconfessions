@@ -26,14 +26,14 @@ export default function DeleteKeyReceipt({ deleteKey, onSaved }) {
   const download = () => {
     const blob = new Blob(
       [
-        `dssconfessions delete key\n${deleteKey}\n\nKeep this private. We cannot recover it.\n`,
+        `Say It Loud delete key\n${deleteKey}\n\nKeep this private. We cannot recover it.\n`,
       ],
       { type: "text/plain" },
     );
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "dssconfessions-delete-key.txt";
+    anchor.download = "say-it-loud-delete-key.txt";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatus("Delete key downloaded.");
