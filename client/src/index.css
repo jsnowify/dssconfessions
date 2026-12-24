@@ -2025,70 +2025,92 @@ body:has(dialog[open]) .new-confessions { visibility: hidden; }
 /* First-visit rebrand notice card */
 .rebrand-notice {
   position: fixed;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(100px, calc(88px + env(safe-area-inset-bottom)));
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 46;
-  width: min(390px, calc(100vw - 32px));
+  width: min(392px, calc(100vw - 32px));
+  padding: 18px 20px 20px;
   border: var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 22px 22px 22px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--butter) 34%, var(--surface)) 0%, var(--surface) 44%);
   color: var(--ink);
   box-shadow: 5px 5px 0 var(--ink);
-  overflow: hidden;
 }
-.rebrand-notice__head {
+.rebrand-notice__top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px 12px 18px;
-  background: var(--sky);
-  border-bottom: var(--border);
+  margin-bottom: 12px;
+}
+.rebrand-notice__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.rebrand-notice__disc {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
 }
 .rebrand-notice__title {
   margin: 0;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-message-hand);
+  line-height: 1.05;
   color: var(--ink);
 }
 .rebrand-notice__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   min-width: 44px;
   min-height: 44px;
-  margin: -6px -6px -6px 0;
-  border-radius: var(--radius-sm);
+  margin: -8px -10px 0 0;
+  border-radius: 50%;
   font-size: var(--fs-h3);
   line-height: 1;
-  color: var(--ink);
+  color: var(--ink-soft);
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 .rebrand-notice__close:hover {
-  background: var(--surface);
+  background: var(--bg-wash);
+  color: var(--ink);
 }
 .rebrand-notice__body {
-  padding: 16px 18px 18px;
+  padding-left: 2px;
 }
 .rebrand-notice__body p {
   margin: 0 0 10px;
   font-size: var(--fs-body-sm);
-  line-height: var(--lh-body);
+  line-height: var(--lh-relaxed);
+  color: var(--ink-soft);
+}
+.rebrand-notice__body .rebrand-notice__lead {
+  font-weight: var(--fw-semibold);
   color: var(--ink);
 }
-.rebrand-notice__body p:last-of-type {
-  color: var(--ink-soft);
-  margin-bottom: 14px;
+.rebrand-notice__body p:last-child {
+  margin-bottom: 0;
 }
 .rebrand-notice__actions {
   display: flex;
   justify-content: flex-end;
+  margin-top: 16px;
 }
 .rebrand-notice__cta {
   min-height: 44px;
-  padding: 8px 20px;
+  padding: 8px 22px;
   font-size: var(--fs-button-sm);
+}
+@media (max-width: 1023px) {
+  .rebrand-notice {
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(96px, calc(84px + env(safe-area-inset-bottom)));
+  }
 }
 @media (max-width: 639px) {
   .rebrand-notice {
@@ -2097,17 +2119,12 @@ body:has(dialog[open]) .new-confessions { visibility: hidden; }
     transform: translateX(-50%);
     bottom: max(92px, calc(82px + env(safe-area-inset-bottom)));
     width: calc(100vw - 32px);
-  }
-  .rebrand-notice__head {
-    padding: 10px 12px 10px 16px;
-  }
-  .rebrand-notice__body {
-    padding: 14px 16px 16px;
+    padding: 16px 18px 18px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .rebrand-notice {
-    animation: rebrand-pop 220ms var(--ease-bounce);
+    animation: rebrand-pop 240ms var(--ease-bounce);
   }
 }
 @keyframes rebrand-pop {
@@ -2118,7 +2135,7 @@ body:has(dialog[open]) .new-confessions { visibility: hidden; }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
   .rebrand-notice {
-    animation: rebrand-pop-mobile 220ms var(--ease-bounce);
+    animation: rebrand-pop-mobile 240ms var(--ease-bounce);
   }
 }
 @keyframes rebrand-pop-mobile {

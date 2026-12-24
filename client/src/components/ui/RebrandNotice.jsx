@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LogoMark } from "./Logo";
+import Vinyl from "./Vinyl";
 
 const STORAGE_KEY = "sayitloud_rebrand_notice_seen";
 
@@ -49,11 +49,17 @@ export default function RebrandNotice({ hidden = false }) {
       className="rebrand-notice"
       aria-labelledby="rebrand-notice-title"
     >
-      <div className="rebrand-notice__head">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <LogoMark size={24} decorative={true} />
-          <h2 id="rebrand-notice-title" className="rebrand-notice__title">
-            DSSConfessions is now Say It Loud
+      <div className="rebrand-notice__top">
+        <div className="rebrand-notice__brand">
+          <span className="rebrand-notice__disc" aria-hidden="true">
+            <Vinyl size="36px" label="var(--butter)" />
+          </span>
+          <h2
+            id="rebrand-notice-title"
+            className="rebrand-notice__title font-script font-bold"
+          >
+            DSSConfessions is now{" "}
+            <span className="whitespace-nowrap">Say It Loud</span>
           </h2>
         </div>
         <button
@@ -66,7 +72,7 @@ export default function RebrandNotice({ hidden = false }) {
         </button>
       </div>
       <div className="rebrand-notice__body">
-        <p>
+        <p className="rebrand-notice__lead">
           Starting December 24, 2026, DSSConfessions has a new name: Say It Loud.
         </p>
         <p>
@@ -75,15 +81,15 @@ export default function RebrandNotice({ hidden = false }) {
           songs are still here, and anyone can still post anonymously. The new
           name just makes room for everyone.
         </p>
-        <div className="rebrand-notice__actions">
-          <button
-            type="button"
-            className="btn btn-primary rebrand-notice__cta"
-            onClick={dismiss}
-          >
-            Got it
-          </button>
-        </div>
+      </div>
+      <div className="rebrand-notice__actions">
+        <button
+          type="button"
+          className="btn btn-primary rebrand-notice__cta"
+          onClick={dismiss}
+        >
+          Got it
+        </button>
       </div>
     </aside>
   );
