@@ -331,6 +331,7 @@ test("anonymous features against real Postgres schema and HTTP routes", async (t
       assert.ok(!og.body.includes("Private Recipient"));
       assert.ok(!og.body.includes("Secret body"));
       assert.ok(notifications.length >= 1);
+      assert.ok(notifications.some(item => item.content.includes("https://sayit-loud.vercel.app/confession/")));
       assert.ok(!JSON.stringify(notifications).includes("Private Recipient"));
       assert.ok(!JSON.stringify(notifications).includes("Secret body"));
       assert.equal(
@@ -756,7 +757,7 @@ test("anonymous features against real Postgres schema and HTTP routes", async (t
   );
 
   await t.test(
-    "OG escapes untrusted names, omits message and anonymizes even nonurgent reports",
+    "OG omits names and messages before and after reports",
     async () => {
       await reset();
       const row = await post();
@@ -766,7 +767,9 @@ test("anonymous features against real Postgres schema and HTTP routes", async (t
       );
       const preview = await request(`/api/og/confessions/${row.id}`);
       assert.equal((await request(`/confession/${row.id}`)).status, 200);
-      assert.match(preview.body, /&lt;script&gt;&quot; &amp; Recipient/);
+      assert.doesNotMatch(preview.body, /Recipient|dssconfessions\.vercel/);
+      assert.ok(preview.body.includes("https://sayit-loud.vercel.app/og-default.png"));
+      assert.equal(preview.headers.get("x-robots-tag"), "noindex, nofollow");
       assert.ok(!preview.body.includes("Secret body"));
       assert.match(preview.body, /_spa=1/);
       const crawler = await fetch(`${origin}/confession/${row.id}`, {
@@ -774,6 +777,7 @@ test("anonymous features against real Postgres schema and HTTP routes", async (t
       });
       const crawlerHtml = await crawler.text();
       assert.match(crawlerHtml, /og:title/);
+      assert.doesNotMatch(crawlerHtml, /Recipient/);
       assert.ok(!crawlerHtml.includes('http-equiv="refresh"'));
       assert.ok(!crawlerHtml.includes("Secret body"));
       await request("/api/reports", {

@@ -1,6 +1,14 @@
 import { ROUTES_CONFIG, DEFAULT_SITE_URL } from "../client/src/seo/routes.js";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 
+// Allow historical attribution in visible prose, never in discovery metadata.
+export function checkPublishedOrigin(file, content) {
+  const metadata = /\.html$/i.test(file)
+    ? (content.match(/<(?:link|meta)\b[^>]*>|<script\b[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || []).join("\n")
+    : content;
+  if (/dssconfessions\.vercel\.app/i.test(metadata)) throw new Error("Old origin in " + file);
+}
+
 export function canonicalOrigin(value = DEFAULT_SITE_URL) {
   const url = new URL(value);
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||

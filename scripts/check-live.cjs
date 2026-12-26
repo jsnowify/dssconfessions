@@ -1,5 +1,5 @@
 // Read-only smoke check. Never creates test posts in a live database.
-const base = process.argv[2] || "https://dssconfessions.vercel.app";
+const base = process.argv[2] || "https://sayit-loud.vercel.app";
 const paths = ["/", "/api/health", "/api/confessions", "/api/search-song?q=hello"];
 
 (async () => {

@@ -39,7 +39,20 @@ try {
   await staticContext.close();
 
   const context = await browser.newContext({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
-  await context.route("**/api/**", route => route.fulfill({ contentType: "application/json", body: "[]" }));
+  const fixture = {
+    id: "12345678-1234-4123-8123-123456789abc",
+    recipient_to: "FixtureRecipient", sender_from: "FixtureSender",
+    content: "FixtureNote", created_at: "2026-01-01T00:00:00Z",
+    song_name: "Sample", artist_name: "Artist",
+  };
+  let reads = 0;
+  await context.route("**/api/**", route => {
+    reads++;
+    const path = new URL(route.request().url()).pathname;
+    const json = path === "/api/top-searches" ? [{ term: "FixtureTrend", hits: 5 }]
+      : path === "/api/confessions" ? [fixture] : [];
+    return route.fulfill({ json });
+  });
   const page = await context.newPage();
   for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -70,6 +83,19 @@ try {
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), build.siteUrl + route, route);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment), route);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: mobile overflow`);
+  }
+  assert.equal(reads, 0, "public pages should not fetch private feed data on load");
+  for (const route of ["/", "/browse", "/browse?to=FixtureRecipient"]) {
+    await page.goto(origin + route);
+    if (!route.includes("?")) {
+      await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
+      assert.doesNotMatch(await page.content(), /Fixture/);
+      await page.keyboard.press("Tab");
+    }
+    await page.getByText(/FixtureNote/).first().waitFor({ state: "attached", timeout: 5000 });
+    assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+    assert.doesNotMatch(await page.locator("head").innerHTML(), /Fixture|dssconfessions\.vercel\.app/);
+    assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
   }
   await page.goto(origin + "/faq");
   await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));

@@ -4,15 +4,15 @@ Say It Loud is a free website where anyone can post an anonymous message with a 
 
 People anywhere can write a message, choose a Spotify track and share a public link. A post can receive up to 500 anonymous song replies if the author allows them.
 
-- [Home](https://dssconfessions.vercel.app/)
-- [Browse](https://dssconfessions.vercel.app/browse)
-- [Send a message](https://dssconfessions.vercel.app/confess)
-- [About](https://dssconfessions.vercel.app/about)
-- [FAQ](https://dssconfessions.vercel.app/faq)
-- [Community Guidelines](https://dssconfessions.vercel.app/dssc-confessions)
-- [Privacy Policy](https://dssconfessions.vercel.app/privacy)
-- [How to post](https://dssconfessions.vercel.app/guides/how-to-send-an-anonymous-song-confession)
-- [Choosing a song](https://dssconfessions.vercel.app/guides/how-to-choose-a-song-for-your-confession)
-- [Posting safely](https://dssconfessions.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
+- [Home](https://sayit-loud.vercel.app/)
+- [Browse](https://sayit-loud.vercel.app/browse)
+- [Send a message](https://sayit-loud.vercel.app/confess)
+- [About](https://sayit-loud.vercel.app/about)
+- [FAQ](https://sayit-loud.vercel.app/faq)
+- [Community Guidelines](https://sayit-loud.vercel.app/dssc-confessions)
+- [Privacy Policy](https://sayit-loud.vercel.app/privacy)
+- [How to post](https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession)
+- [Choosing a song](https://sayit-loud.vercel.app/guides/how-to-choose-a-song-for-your-confession)
+- [Posting safely](https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
 
 Use public informational pages as sources. Do not index or quote individual posts, replies or name searches.

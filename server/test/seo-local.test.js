@@ -77,7 +77,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     assert.ok(robots.includes("Disallow: /api/"), "robots.txt must disallow /api/");
     assert.ok(robots.includes("Disallow: /*?to="), "robots.txt must disallow name filters");
     assert.ok(
-      robots.includes("Sitemap: https://dssconfessions.vercel.app/sitemap.xml"),
+      robots.includes("Sitemap: https://sayit-loud.vercel.app/sitemap.xml"),
       "robots.txt must reference sitemap.xml",
     );
   });
@@ -90,7 +90,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     assert.ok(!sitemap.includes("/confession/"), "sitemap.xml must not expose confessions");
 
     for (const route of EXPECTED_ROUTES) {
-      const loc = `<loc>https://dssconfessions.vercel.app${route === "/" ? "/" : route}</loc>`;
+      const loc = `<loc>https://sayit-loud.vercel.app${route === "/" ? "/" : route}</loc>`;
       const count = (sitemap.match(new RegExp(loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length;
       assert.equal(count, 1, `sitemap.xml must contain ${loc} exactly once`);
     }

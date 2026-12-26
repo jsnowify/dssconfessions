@@ -236,7 +236,7 @@ export async function createShareCard(data, height = 1350) {
 
   ctx.textAlign = "center";
   text(truncated ? "Read the full confession on Say It Loud" : "A little courage. A song. A confession.", 180, bottom + 28, sizes.meta, fonts.ui, false, "--ink-soft");
-  text(new URL(import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).host, 180, bottom + 46, sizes.meta, fonts.ui, true);
+  text(new URL(DEFAULT_SITE_URL).host, 180, bottom + 46, sizes.meta, fonts.ui, true);
 
   return new Promise((resolve, reject) => canvas.toBlob(
     (blob) => blob ? resolve(blob) : reject(new Error("Could not create share image.")),

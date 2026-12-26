@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { robotsForEnvironment } from "./indexing";
 import {
   ROUTES_CONFIG,
@@ -57,9 +57,9 @@ function setJsonLd(data) {
   script.textContent = JSON.stringify(data);
 }
 
-export function useSeo({ view, query = "", confessionId = null }) {
-  useEffect(() => {
-    const siteUrl = new URL(import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).origin;
+export function useSeo({ view, feedActive, query = "", confessionId = null }) {
+  useLayoutEffect(() => {
+    const siteUrl = DEFAULT_SITE_URL;
 
     // Static route data must not survive navigation to another page or private post.
     document.head.querySelector('script[id="prerendered-jsonld"]')?.remove();
@@ -89,13 +89,15 @@ export function useSeo({ view, query = "", confessionId = null }) {
       return;
     }
     if (view === "details" || confessionId) {
+      const detailUrl = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(confessionId)
+        ? siteUrl + "/confession/" + confessionId : siteUrl + "/";
       document.title = `Confession | ${SITE_NAME}`;
       setMetaTag('meta[name="description"]', "content", "A community story and song on Say It Loud.");
       setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
-      setCanonical(`${siteUrl}/confession/${confessionId || ""}`);
+      setCanonical(detailUrl);
       setMetaTag('meta[property="og:title"]', "content", `Confession | ${SITE_NAME}`);
       setMetaTag('meta[property="og:description"]', "content", "Listen to an untold story paired with a song.");
-      setMetaTag('meta[property="og:url"]', "content", `${siteUrl}/confession/${confessionId || ""}`);
+      setMetaTag('meta[property="og:url"]', "content", detailUrl);
       setMetaTag('meta[property="og:type"]', "content", "website");
       setMetaTag('meta[name="twitter:card"]', "content", "summary");
       setMetaTag('meta[name="twitter:title"]', "content", `Confession | ${SITE_NAME}`);
@@ -104,19 +106,6 @@ export function useSeo({ view, query = "", confessionId = null }) {
       // Remove structured data for user content
       const oldScript = document.head.querySelector('script[id="dynamic-jsonld"]');
       if (oldScript) oldScript.remove();
-      return;
-    }
-
-    // 2. Browse with search query: noindex, follow (canonical to /browse)
-    if (view === "browse" && query.trim()) {
-      document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
-      document.title = `Search "${query}" | Browse ${SITE_NAME}`;
-      setMetaTag('meta[name="description"]', "content", `Search results for recipient "${query}" on ${SITE_NAME}.`);
-      setMetaTag('meta[name="robots"]', "content", "noindex, follow");
-      setCanonical(`${siteUrl}/browse`);
-      setMetaTag('meta[property="og:title"]', "content", `Search "${query}" | ${SITE_NAME}`);
-      setMetaTag('meta[property="og:description"]', "content", `Confession search results for "${query}".`);
-      setMetaTag('meta[property="og:url"]', "content", `${siteUrl}/browse`);
       return;
     }
 
@@ -147,9 +136,11 @@ export function useSeo({ view, query = "", confessionId = null }) {
     const config = ROUTES_CONFIG[routePath] || ROUTES_CONFIG["/"];
     const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
 
+    const privateFeed = (view === "home" && feedActive) ||
+      (view === "browse" && (feedActive || query.trim()));
     document.title = config.title;
     setMetaTag('meta[name="description"]', "content", config.description);
-    setMetaTag('meta[name="robots"]', "content", robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
+    setMetaTag('meta[name="robots"]', "content", privateFeed ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
     setCanonical(canonicalUrl);
     setHreflang(DEFAULT_LANG, canonicalUrl);
     setHreflang("x-default", canonicalUrl);
@@ -171,8 +162,10 @@ export function useSeo({ view, query = "", confessionId = null }) {
     setMetaTag('meta[name="twitter:image"]', "content", `${siteUrl}/og-default.png`);
 
     // Dynamic JSON-LD structured data
-    if (typeof config.getJsonLd === "function") {
+    if (privateFeed) {
+      document.getElementById("dynamic-jsonld")?.remove();
+    } else if (typeof config.getJsonLd === "function") {
       setJsonLd(config.getJsonLd(siteUrl));
     }
-  }, [view, query, confessionId]);
+  }, [view, query, confessionId, feedActive]);
 }

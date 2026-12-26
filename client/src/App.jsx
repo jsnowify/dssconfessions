@@ -45,11 +45,30 @@ export default function App({ initialViews = {} }) {
   const [notice, setNotice] = useState("");
   const closeNotice = useCallback(() => setNotice(""), []);
 
+  // Public landing HTML stays free of personal content until a visitor
+  // interacts. Keep activation across SPA navigation for Back/Forward.
+  const [interacted, setInteracted] = useState(false);
+  useEffect(() => {
+    if (interacted) return;
+    const controller = new AbortController();
+    const activate = (event) => {
+      if (event.isTrusted) setInteracted(true);
+    };
+    for (const type of ["pointerdown", "pointermove", "wheel", "keydown", "click", "input"]) {
+      window.addEventListener(type, activate, {
+        capture: true, passive: true, signal: controller.signal,
+      });
+    }
+    return () => controller.abort();
+  }, [interacted]);
+  const feedActive = interacted || (view === "browse" && Boolean(browseQuery.trim()));
+
   useSeo({
+    feedActive,
     view,
     query: browseQuery,
     confessionId:
-      selectedConfession?.id || initialRouteRef.current.confessionId || null,
+      view === "details" ? selectedConfession?.id || parseCurrentLocation().confessionId : null,
   });
 
   const {
@@ -61,7 +80,7 @@ export default function App({ initialViews = {} }) {
     searchConfessions,
     hasNewPosts,
     dismissNewPosts,
-  } = useConfessions({ enabled: view === "home" });
+  } = useConfessions({ enabled: view === "home" && feedActive });
 
   const loadConfessionDetails = useCallback(async (id, signal) => {
     setIsConfessionLoading(true);
@@ -309,6 +328,7 @@ export default function App({ initialViews = {} }) {
             {view === "home" && (
               <HomeView
                 feed={feed}
+                onActivate={feedActive ? null : () => setInteracted(true)}
                 isFeedLoading={isFeedLoading}
                 feedError={feedError}
                 onRetry={fetchFeed}
@@ -321,6 +341,8 @@ export default function App({ initialViews = {} }) {
                 onSelectConfession={handleSelectConfession}
                 searchConfessions={searchConfessions}
                 initialQuery={browseQuery}
+                feedActive={feedActive}
+                onActivate={() => setInteracted(true)}
               />
             )}
             {view === "submit" && (

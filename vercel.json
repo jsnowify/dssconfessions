@@ -18,6 +18,52 @@
       "maxDuration": 45
     }
   },
+  "redirects": [
+    {
+      "source": "/submit",
+      "has": [
+        {
+          "type": "host",
+          "value": "dssconfessions.vercel.app"
+        }
+      ],
+      "destination": "https://sayit-loud.vercel.app/confess",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/how-to-send-an-anonymous-confession",
+      "has": [
+        {
+          "type": "host",
+          "value": "dssconfessions.vercel.app"
+        }
+      ],
+      "destination": "https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession",
+      "statusCode": 301
+    },
+    {
+      "source": "/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dssconfessions.vercel.app"
+        }
+      ],
+      "destination": "https://sayit-loud.vercel.app/api/:path*",
+      "statusCode": 308
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dssconfessions.vercel.app"
+        }
+      ],
+      "destination": "https://sayit-loud.vercel.app/:path*",
+      "statusCode": 301
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -96,6 +142,7 @@
     }
   ],
   "headers": [
+    { "source": "/api/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
       "source": "/admin/:path*",
       "headers": [

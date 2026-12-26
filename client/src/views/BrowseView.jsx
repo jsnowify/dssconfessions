@@ -25,6 +25,8 @@ const BrowseView = ({
   onSelectConfession,
   searchConfessions,
   initialQuery = "",
+  feedActive,
+  onActivate,
 }) => {
   const isCachedSearch = Boolean(
     initialQuery &&
@@ -61,6 +63,7 @@ const BrowseView = ({
 
   // Trending searches loader
   useEffect(() => {
+    if (!feedActive) return;
     const controller = new AbortController();
     const loadTrends = async () => {
       try {
@@ -72,7 +75,7 @@ const BrowseView = ({
     };
     void loadTrends();
     return () => controller.abort();
-  }, []);
+  }, [feedActive]);
 
   // Initial archive loader (runs when not searching)
   const loadInitialArchive = useCallback(async (signal) => {
@@ -105,11 +108,11 @@ const BrowseView = ({
 
   useEffect(() => {
     const controller = new AbortController();
-    if (!initialQuery) {
+    if (feedActive && !initialQuery) {
       void loadInitialArchive(controller.signal);
     }
     return () => controller.abort();
-  }, [initialQuery, loadInitialArchive]);
+  }, [feedActive, initialQuery, loadInitialArchive]);
 
   const executeSearch = useCallback(
     async (queryToUse) => {
@@ -291,7 +294,7 @@ const BrowseView = ({
   };
 
   return (
-    <div className="browse-view max-w-6xl mx-auto px-6 text-center">
+    <div className="browse-view max-w-6xl mx-auto px-6 text-center" data-nosnippet={feedActive ? "" : undefined}>
       <h1 className="browse-title text-5xl md:text-6xl font-script mb-8 font-bold">
         Browse
       </h1>
@@ -343,7 +346,7 @@ const BrowseView = ({
       </p>
 
       {/* Top Charts Trending Chips (visible when not searching) */}
-      {!hasSearched && !isLoading && topSearches?.length !== 0 ? (
+      {feedActive && !hasSearched && !isLoading && topSearches?.length !== 0 ? (
         <section
           aria-label="Trending searches"
           className="mb-10 max-w-2xl mx-auto"
@@ -416,7 +419,11 @@ const BrowseView = ({
       </div>
 
       <div className="browse-results">
-        {isLoading ? (
+        {!feedActive ? (
+          <button type="button" className="btn btn-paper px-6 py-3" onClick={onActivate}>
+            Show confessions
+          </button>
+        ) : isLoading ? (
           <CardBoardSkeleton search />
         ) : searchError ? (
           <div role="alert" className="col-span-full py-16">

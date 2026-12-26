@@ -9,6 +9,7 @@ import ReaderFontToggle from "../components/ui/ReaderFontToggle";
 
 const HomeView = ({
   feed,
+  onActivate,
   isFeedLoading,
   feedError,
   onRetry,
@@ -61,14 +62,15 @@ const HomeView = ({
           </div>
         </div>
         <div
-          className={`hero-cluster ${feed.length || isFeedLoading ? "hero-cluster--cards" : ""}`}
+          className={`hero-cluster ${!onActivate && (feed.length || isFeedLoading) ? "hero-cluster--cards" : ""}`}
+          data-nosnippet=""
           role="group"
           aria-label="Latest confessions"
-          aria-busy={isFeedLoading}
+          aria-busy={!onActivate && isFeedLoading}
         >
           <Doodle className="hero-star" />
           <Doodle kind="note" className="hero-note" />
-          {isFeedLoading && !feed.length ? (
+          {!onActivate && isFeedLoading && !feed.length ? (
             [3, 5, 4].map(lines => (
               <div className="hero-tile" key={lines}><CardSkeleton lines={lines} /></div>
             ))
@@ -128,7 +130,7 @@ const HomeView = ({
           />
         </div>
       </section>
-      <section className="fresh-feed">
+      <section className="fresh-feed" data-nosnippet="">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10 max-w-6xl mx-auto px-4">
           <div className="text-center sm:text-left">
             <h2 className="feed-title text-4xl md:text-5xl font-script font-bold mb-2">
@@ -142,7 +144,11 @@ const HomeView = ({
             <ReaderFontToggle variant="list" />
           </div>
         </div>
-        {isFeedLoading && !feed.length ? (
+        {onActivate ? (
+          <button type="button" className="btn btn-paper px-6 py-3" onClick={onActivate}>
+            Show latest confessions
+          </button>
+        ) : isFeedLoading && !feed.length ? (
           <CardBoardSkeleton marquee />
         ) : feedError && !feed.length ? (
           <div role="alert" className="state-panel">

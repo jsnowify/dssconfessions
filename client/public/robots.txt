@@ -31,5 +31,5 @@ Disallow: /*?confession=
 Disallow: /*?*&confession=
 
 # Reference XML Sitemap
-Sitemap: https://dssconfessions.vercel.app/sitemap.xml
+Sitemap: https://sayit-loud.vercel.app/sitemap.xml
 

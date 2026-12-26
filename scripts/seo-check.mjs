@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
-import { sitemapXml } from "./seo-assets.mjs";
+
+import { checkPublishedOrigin, sitemapXml } from "./seo-assets.mjs";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 import {
   ROUTES_CONFIG,
@@ -43,6 +43,11 @@ async function main() {
   console.log("🔍 Running Comprehensive SEO, Brand, Global SEO & AEO Verification (seo:check)...");
   let passed = true;
   const build = JSON.parse(await fs.readFile(path.join(distDir, "seo-build.json"), "utf8"));
+  if (build.siteUrl !== "https://sayit-loud.vercel.app") throw new Error("Unexpected canonical origin: " + build.siteUrl);
+  for (const file of await fs.readdir(distDir, { recursive: true })) {
+    if (!/\.html$|(^|[\\/])(sitemap\.xml|robots\.txt|llms(-full)?\.txt)$/i.test(file)) continue;
+    checkPublishedOrigin(file, await fs.readFile(path.join(distDir, file), "utf8"));
+  }
   const titles = new Set();
   const descriptions = new Set();
 
@@ -56,7 +61,12 @@ async function main() {
         console.error(`  ❌ ${asset.file} exceeds size limit (${stat.size} > ${asset.maxSize} bytes)`);
         passed = false;
       } else if (asset.type === "png" && asset.width && asset.height) {
-        const meta = await sharp(filePath).metadata();
+        // Vercel installs only the client and server packages. Read the PNG IHDR directly.
+        const png = await fs.readFile(filePath);
+        if (png.toString("hex", 0, 8) !== "89504e470d0a1a0a" || png.toString("ascii", 12, 16) !== "IHDR") {
+          throw new Error("Invalid PNG header");
+        }
+        const meta = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
         if (meta.width !== asset.width || meta.height !== asset.height) {
           console.error(
             `  ❌ ${asset.file} dimension mismatch: expected ${asset.width}x${asset.height}, got ${meta.width}x${meta.height}`,
@@ -195,7 +205,7 @@ async function main() {
   console.log("\n[5/5] Verifying robots.txt, sitemap.xml, llms.txt, and llms-full.txt...");
   try {
     // 6.1 robots.txt
-    const robotsPath = path.join(publicDir, "robots.txt");
+    const robotsPath = path.join(distDir, "robots.txt");
     const robots = await fs.readFile(robotsPath, "utf8");
     if (!robots.includes("Disallow: /confession/") || !robots.includes("Disallow: /api/")) {
       console.error("  ❌ robots.txt must disallow /confession/ and /api/");
@@ -204,7 +214,7 @@ async function main() {
       console.log("  ✓ robots.txt correctly disallows /confession/ and /api/");
     }
 
-    if (!robots.includes("Sitemap: https://dssconfessions.vercel.app/sitemap.xml")) {
+    if (!robots.includes("Sitemap: https://sayit-loud.vercel.app/sitemap.xml")) {
       console.error("  ❌ robots.txt missing Sitemap declaration");
       passed = false;
     } else {
@@ -233,7 +243,7 @@ async function main() {
     console.log("  OK Generated sitemap matches the build environment and canonical routes");
 
     // 6.3 llms.txt and llms-full.txt
-    const llmsPath = path.join(publicDir, "llms.txt");
+    const llmsPath = path.join(distDir, "llms.txt");
     const llms = await fs.readFile(llmsPath, "utf8");
     if (!llms.includes(CANONICAL_DEFINITION)) {
       console.error("  ❌ llms.txt missing canonical definition");
@@ -241,7 +251,7 @@ async function main() {
     } else {
       console.log("  ✓ llms.txt contains canonical definition");
     }
-    const llmsFullPath = path.join(publicDir, "llms-full.txt");
+    const llmsFullPath = path.join(distDir, "llms-full.txt");
     const llmsFull = await fs.readFile(llmsFullPath, "utf8");
     if (!llmsFull.includes(CANONICAL_DEFINITION) || !llmsFull.includes("Community Guidelines")) {
       console.error("  ❌ llms-full.txt missing canonical definition or community guidelines");

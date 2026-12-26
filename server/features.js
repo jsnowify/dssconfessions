@@ -380,7 +380,7 @@ function mountFeatures(
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                content: `Moderation review: ${reason}; ${targetType}; confession ${data.confession_id}; https://dssconfessions.vercel.app/confession/${data.confession_id}`,
+                content: `Moderation review: ${reason}; ${targetType}; confession ${data.confession_id}; https://sayit-loud.vercel.app/confession/${data.confession_id}`,
                 allowed_mentions: { parse: [] },
               }),
               signal: AbortSignal.timeout(4000),

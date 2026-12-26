@@ -6,6 +6,36 @@ const { pathToFileURL } = require("node:url");
 const root = path.resolve(__dirname, "../..");
 const moduleAt = relative => import(pathToFileURL(path.join(root, relative)).href);
 
+test("build rejects legacy metadata anywhere in the document and crawler assets", async () => {
+  const { checkPublishedOrigin } = await moduleAt("scripts/seo-assets.mjs");
+  const old = "https://dssconfessions.vercel.app";
+  for (const tag of [
+    `<link rel="canonical" href="${old}/about">`,
+    `<meta property="og:image" content="${old}/og-default.png">`,
+    `<meta name="twitter:image" content="${old}/og-default.png">`,
+    `<script type="application/ld+json">{"publisher":{"@id":"${old}/#organization"}}</script>`,
+  ]) {
+    assert.throws(() => checkPublishedOrigin("about/index.html", tag), /Old origin/);
+  }
+  for (const file of ["sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt"]) {
+    assert.throws(() => checkPublishedOrigin(file, `<loc>${old}/</loc>`), /Old origin/);
+  }
+  checkPublishedOrigin("index.html", `<p>Originally at ${old}</p>`);
+});
+
+test("old host aliases and API take priority over the general page redirect", () => {
+  const { redirects } = require("../../vercel.json");
+  const oldRules = redirects.filter(rule =>
+    rule.has?.some(condition => condition.type === "host" && condition.value === "dssconfessions.vercel.app"));
+  assert.deepEqual(oldRules.map(({ source, destination, statusCode }) =>
+    [source, destination, statusCode]), [
+    ["/submit", "https://sayit-loud.vercel.app/confess", 301],
+    ["/guides/how-to-send-an-anonymous-confession", "https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession", 301],
+    ["/api/:path*", "https://sayit-loud.vercel.app/api/:path*", 308],
+    ["/:path*", "https://sayit-loud.vercel.app/:path*", 301],
+  ]);
+});
+
 test("sitemap follows current route configuration and excludes noindex pages and previews", async () => {
   const { sitemapXml, canonicalOrigin } = await moduleAt("scripts/seo-assets.mjs");
   const { ROUTES_CONFIG } = await moduleAt("client/src/seo/routes.js");

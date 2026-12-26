@@ -290,7 +290,7 @@ function createApp({
     readLimiter,
     webhook,
   });
-  mountOg(app, { getDatabase, readLimiter, siteUrl: env.VITE_SITE_URL });
+  mountOg(app, { readLimiter });
 
   app.use((req, res) => res.status(404).json({ error: "API route not found" }));
   app.use((error, req, res, next) => {
