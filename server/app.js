@@ -71,6 +71,7 @@ function createApp({
     "http://127.0.0.1:5173",
     "http://127.0.0.1:4173",
     "https://dssconfessions.vercel.app",
+    "https://sayit-loud.vercel.app",
     ...(env.VITE_SITE_URL ? [new URL(env.VITE_SITE_URL).origin] : []),
     ...(env.CLIENT_URL ? [env.CLIENT_URL] : []),
     ...(env.ALLOWED_ORIGIN ? [env.ALLOWED_ORIGIN] : []),
