@@ -14,7 +14,7 @@ const types = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://local");
-    const privatePage = url.pathname === "/feedback" || [ "to", "search", "id", "confession" ].some(key => url.searchParams.has(key))
+    const privatePage = [ "to", "search", "id", "confession" ].some(key => url.searchParams.has(key))
       || /^\/(admin|confessions?)(\/|$)/.test(url.pathname);
     const pathname = privatePage ? "/private.html" : decodeURIComponent(url.pathname);
     const filePath = path.resolve(dist, `.${pathname}`);
@@ -235,69 +235,6 @@ try {
   await page.waitForFunction(() => document.title.includes("Community Guidelines"));
   assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment));
-  await page.locator('footer a[href="/feedback"]').click();
-  await page.waitForURL("**/feedback");
-  await page.getByRole("heading", { name: "What would you like to share?" }).waitFor();
-  assert.equal(await robotsMeta.getAttribute("content"), "noindex, nofollow");
-  assert.equal(await page.locator('meta[name="keywords"]').count(), 0);
-  const direct = await page.reload();
-  assert.match(await direct.text(), /name="robots" content="noindex, nofollow"/);
-  assert.doesNotMatch(await readFile(path.join(dist, "sitemap.xml"), "utf8"), /\/feedback/);
-  const form = page.locator("main form");
-  const choose = name => page.locator("main").getByRole("button", { name }).click();
-  await choose(/Experience/);
-  await choose("Submit");
-  assert.equal(await form.locator(":invalid[type=radio]").count(), 5);
-  assert.ok(await form.locator("#error-rating").isVisible());
-  await page.getByRole("radio", { name: "1 star" }).focus();
-  await page.keyboard.press("ArrowRight");
-  assert.ok(await page.getByRole("radio", { name: "2 stars" }).isChecked());
-  assert.ok(await form.locator(".feedback-star:has(:focus-visible)").count());
-  assert.equal(await form.locator("#error-rating").count(), 0);
-  await choose("Back");
-  assert.ok(await page.locator('.feedback-choice[aria-pressed="true"]').isVisible());
-  await choose(/Report a problem/);
-  const link = form.locator("[name=link]");
-  for (const problem of ["A post about me", "Inappropriate content", "Bug"]) {
-    await form.locator("select").selectOption(problem);
-    assert.equal(await link.evaluate(el => el.required), problem !== "Bug");
-    assert.equal(await form.getByText(/For moderator action/).isVisible(), problem !== "Bug");
-    if (problem === "A post about me") {
-      await choose("Submit");
-      assert.ok(await form.locator("#error-link").isVisible());
-      assert.ok(await form.locator("#error-message").isVisible());
-    }
-  }
-  await choose("Back");
-  await choose(/Suggestion/);
-  const message = form.locator("[name=message]");
-  await message.fill("Fixture draft");
-  await form.locator("select").selectOption("Design");
-  await form.locator('input[type=email]').fill("reader@example.org");
-  assert.equal(await message.getAttribute("maxlength"), "2000");
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  const send = form.locator('button[type="submit"]');
-  let release;
-  const pending = new Promise(resolve => { release = resolve; });
-  await page.route("**/api/feedback", async route => {
-    await pending;
-    await route.fulfill({ status: 503, json: {} });
-  });
-  await send.click();
-  try {
-    await form.getByRole("button", { name: "Sending…" }).waitFor();
-    assert.ok(await send.isDisabled());
-  } finally {
-    release();
-  }
-  await form.getByRole("alert").waitFor();
-  await choose("Back");
-  await choose(/Suggestion/);
-  assert.equal(await message.inputValue(), "Fixture draft");
-  await page.route("**/api/feedback", route => route.fulfill({ json: { ok: true } }));
-  await send.click();
-  await page.getByText("Thanks for speaking up!").waitFor();
-  assert.equal(await form.count(), 0);
   assert.deepEqual(errors, []);
   console.log(`SEO browser checks passed: ${INDEXABLE_ROUTES.length} pages, with/without JavaScript, automatic feeds, blocked APIs and retry at 360px and 1440px, FAQ, keyboard navigation, metadata (${build.environment || "local production validation"}).`);
 } finally {

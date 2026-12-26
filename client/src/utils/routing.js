@@ -7,7 +7,6 @@ export function parseCurrentLocation(location = window.location) {
   const pathname =
     location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
   const searchParams = new URLSearchParams(location.search);
-  if (pathname === "/feedback") return { view: "feedback", query: "", confessionId: null };
   if (
     pathname === "/admin" ||
     pathname === "/admin/bots" ||

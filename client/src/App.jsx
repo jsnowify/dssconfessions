@@ -19,25 +19,13 @@ import { parseCurrentLocation } from "./utils/routing";
 import { useHydrated } from "./hooks/useHydrated";
 
 const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
-function FooterFeedback({ setView }) {
-  return (
-    <PageLink href="/feedback" view="feedback" setView={setView}
-      className="btn mt-4 gap-2 px-4 text-button-sm font-bold">
-      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="var(--butter)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <rect x="2" y="5" width="20" height="15" rx="3" />
-        <path d="m3 7 9 7 9-7" />
-      </svg>
-      Send feedback
-    </PageLink>
-  );
-}
 
 function ClientOverlays({ view, isMenuOpen, hideNotice }) {
   if (!useHydrated()) return null;
   return (
     <>
       <Suspense fallback={null}>
-        {view !== "feedback" && <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />}
+        <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
       </Suspense>
       <RebrandNotice hidden={hideNotice} />
     </>
@@ -51,7 +39,6 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const DetailsView = initialViews["details"] || routeViews["details"];
   const FaqView = initialViews["faq"] || routeViews["faq"];
   const PrivacyView = initialViews["privacy"] || routeViews["privacy"];
-  const FeedbackView = initialViews.feedback || routeViews.feedback;
   const DsscLandingView =
     initialViews["dssc-landing"] || routeViews["dssc-landing"];
   const HowToSendGuide =
@@ -254,8 +241,6 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         targetUrl = "/faq";
       } else if (targetView === "privacy") {
         targetUrl = "/privacy";
-      } else if (targetView === "feedback") {
-        targetUrl = "/feedback";
       } else if (targetView === "guide-how-to-send") {
         targetUrl = "/guides/how-to-send-an-anonymous-song-confession";
       } else if (targetView === "guide-choose-song") {
@@ -373,7 +358,6 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
             )}
             {view === "faq" && <FaqView setView={handleNavigate} />}
             {view === "privacy" && <PrivacyView setView={handleNavigate} />}
-            {view === "feedback" && <FeedbackView setView={handleNavigate} />}
             {view === "guide-how-to-send" && (
               <HowToSendGuide setView={handleNavigate} />
             )}
@@ -405,12 +389,11 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       {/* Footer */}
       <footer className="site-footer pt-10 sm:pt-12 pb-28 px-5 sm:px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft)">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 sm:gap-12">
-          <div className="min-w-0 sm:flex-1">
+          <div>
             <PageLink href="/" view="home" setView={handleNavigate} className="site-logo">
               <Logo variant="footer" />
             </PageLink>
             <p className="text-meta mt-1.5">© 2026 Say It Loud</p>
-            <FooterFeedback setView={handleNavigate} />
           </div>
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
             {[
@@ -452,7 +435,6 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         isMenuOpen={isMenuOpen}
         hideNotice={
           view === "bot-admin" ||
-          view === "feedback" ||
           (view === "home" && hasNewPosts) ||
           isMenuOpen ||
           Boolean(deleteReceipt)

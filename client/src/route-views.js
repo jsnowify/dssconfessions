@@ -10,7 +10,6 @@ const loaders = {
   details: () => import("./views/DetailsView"),
   faq: () => import("./views/FaqView"),
   privacy: () => import("./views/PrivacyView"),
-  feedback: () => import("./views/FeedbackView"),
   "dssc-landing": () => import("./views/DsscLandingView"),
   "guide-how-to-send": () => import("./views/guides/HowToSendGuide"),
   "guide-choose-song": () => import("./views/guides/HowToChooseSongGuide"),
