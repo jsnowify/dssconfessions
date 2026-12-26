@@ -16,7 +16,8 @@ export default function PrivacyView() {
       <p>When you post, you get a Delete Key. We store a hash of the key to check your request. Keep your copy private. We can’t recover it for you.</p>
       <p>Open your post and choose Delete this confession to use your key. Removing a post can’t erase screenshots or copies that other people have saved.</p>
       <h2>Feedback by email</h2>
-      <p>When you send feedback, Resend delivers your message and feedback type to our inbox. If you include an email address, we use it to reply. We don’t publish your feedback, log it or save it in our database. The email may remain in our inbox and be processed by Resend.</p>
+      <p>When you send feedback, Resend emails your answers, including any rating or link you provide, to our team. If you include an email address, we use it to reply. We don’t publish your feedback, log it or save it in our database. The email may remain in our inbox and be processed by Resend.</p>
+      <p>Feedback goes to our inbox. For moderator review, use the Report button on the post.</p>
       <h2>Other services</h2>
       <p>Spotify provides music search, album artwork and the embedded player. When your browser connects to Spotify or our hosting provider, they may process connection data under their own policies.</p>
       <h2>Questions or removal requests</h2>

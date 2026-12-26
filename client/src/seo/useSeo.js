@@ -83,6 +83,21 @@ export function useSeo({ view, query = "", confessionId = null }) {
     setMetaTag('meta[property="og:locale"]', "content", DEFAULT_LOCALE);
 
     // 1. Confession deep link: strictly private, noindex
+    if (view === "feedback") {
+      document.title = `Send feedback | ${SITE_NAME}`;
+      const description = "Share your experience, suggest an idea or report a problem with Say It Loud.";
+      setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+      setMetaTag('meta[name="description"]', "content", description);
+      setCanonical(siteUrl + "/feedback");
+      setMetaTag('meta[property="og:url"]', "content", siteUrl + "/feedback");
+      setMetaTag('meta[property="og:title"]', "content", document.title);
+      setMetaTag('meta[property="og:description"]', "content", description);
+      setMetaTag('meta[name="twitter:title"]', "content", document.title);
+      setMetaTag('meta[name="twitter:description"]', "content", description);
+      document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
+      document.head.querySelectorAll('link[hreflang]').forEach(link => link.remove());
+      return;
+    }
     if (view === "bot-admin") {
       document.title = `Bot administration | ${SITE_NAME}`;
       setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");

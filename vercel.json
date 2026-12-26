@@ -76,6 +76,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/feedback", "destination": "/private.html" },
     {
       "source": "/api/:path*",
       "destination": "/api/index"
@@ -167,6 +168,7 @@
     }
   ],
   "headers": [
+    { "source": "/feedback", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/", "has": [{ "type": "query", "key": "to" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/", "has": [{ "type": "query", "key": "search" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/", "has": [{ "type": "query", "key": "id" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },

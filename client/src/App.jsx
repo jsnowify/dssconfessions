@@ -19,26 +19,16 @@ import { parseCurrentLocation } from "./utils/routing";
 import { useHydrated } from "./hooks/useHydrated";
 
 const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
-const FeedbackForm = lazy(() => import("./components/ui/FeedbackForm"));
-
-function FooterFeedback() {
-  const [open, setOpen] = useState(false);
-  const [started, setStarted] = useState(false);
+function FooterFeedback({ setView }) {
   return (
-    <div className="mt-4">
-      <button type="button" className="btn inline-flex items-center gap-2 px-4 text-button-sm font-bold"
-        aria-expanded={open} aria-controls="footer-feedback"
-        onClick={() => { setStarted(true); setOpen(!open); }}>
-        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="var(--butter)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          <rect x="2" y="5" width="20" height="15" rx="3" />
-          <path d="m3 7 9 7 9-7" />
-        </svg>
-        Send feedback <span aria-hidden="true">{open ? "−" : "+"}</span>
-      </button>
-      <div id="footer-feedback" hidden={!open}>
-        {started && <Suspense fallback={<p role="status">Loading form…</p>}><FeedbackForm /></Suspense>}
-      </div>
-    </div>
+    <PageLink href="/feedback" view="feedback" setView={setView}
+      className="btn mt-4 gap-2 px-4 text-button-sm font-bold">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="var(--butter)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <rect x="2" y="5" width="20" height="15" rx="3" />
+        <path d="m3 7 9 7 9-7" />
+      </svg>
+      Send feedback
+    </PageLink>
   );
 }
 
@@ -47,7 +37,7 @@ function ClientOverlays({ view, isMenuOpen, hideNotice }) {
   return (
     <>
       <Suspense fallback={null}>
-        <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
+        {view !== "feedback" && <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />}
       </Suspense>
       <RebrandNotice hidden={hideNotice} />
     </>
@@ -61,6 +51,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const DetailsView = initialViews["details"] || routeViews["details"];
   const FaqView = initialViews["faq"] || routeViews["faq"];
   const PrivacyView = initialViews["privacy"] || routeViews["privacy"];
+  const FeedbackView = initialViews.feedback || routeViews.feedback;
   const DsscLandingView =
     initialViews["dssc-landing"] || routeViews["dssc-landing"];
   const HowToSendGuide =
@@ -263,6 +254,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         targetUrl = "/faq";
       } else if (targetView === "privacy") {
         targetUrl = "/privacy";
+      } else if (targetView === "feedback") {
+        targetUrl = "/feedback";
       } else if (targetView === "guide-how-to-send") {
         targetUrl = "/guides/how-to-send-an-anonymous-song-confession";
       } else if (targetView === "guide-choose-song") {
@@ -380,6 +373,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
             )}
             {view === "faq" && <FaqView setView={handleNavigate} />}
             {view === "privacy" && <PrivacyView setView={handleNavigate} />}
+            {view === "feedback" && <FeedbackView setView={handleNavigate} />}
             {view === "guide-how-to-send" && (
               <HowToSendGuide setView={handleNavigate} />
             )}
@@ -416,7 +410,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
               <Logo variant="footer" />
             </PageLink>
             <p className="text-meta mt-1.5">© 2026 Say It Loud</p>
-            <FooterFeedback />
+            <FooterFeedback setView={handleNavigate} />
           </div>
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
             {[
@@ -458,6 +452,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         isMenuOpen={isMenuOpen}
         hideNotice={
           view === "bot-admin" ||
+          view === "feedback" ||
           (view === "home" && hasNewPosts) ||
           isMenuOpen ||
           Boolean(deleteReceipt)

@@ -97,6 +97,8 @@ function createApp({
       allowedHeaders: ["Content-Type", "Authorization", "X-Bot-Admin"],
     }),
   );
+  // Two free-text answers may each contain 2,000 multibyte characters.
+  app.use("/api/feedback", express.json({ limit: "32kb" }));
   app.use(express.json({ limit: "10kb" }));
   mountFeedback(app, { env, getDatabase, resendFetch });
 
