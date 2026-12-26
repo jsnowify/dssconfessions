@@ -1,6 +1,6 @@
 # Say It Loud (SIL)
 
-Say It Loud is a free website where anyone can post an anonymous message with a song. Messages are public, and you don’t need an account.
+Say It Loud, formerly dssconfessions, is a free website where you can pair an anonymous public message with a Spotify song. You can share the link without creating an account. If you allow replies, readers can add songs of their own to the same mixtape.
 
 People anywhere can write a message, choose a Spotify track and share a public link. A post can receive up to 500 anonymous song replies if the author allows them.
 
@@ -14,5 +14,11 @@ People anywhere can write a message, choose a Spotify track and share a public l
 - [How to post](https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession)
 - [Choosing a song](https://sayit-loud.vercel.app/guides/how-to-choose-a-song-for-your-confession)
 - [Posting safely](https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
+- [An Unsent Message With a Song](https://sayit-loud.vercel.app/guides/unsent-message-with-a-song)
+- [School Confessions](https://sayit-loud.vercel.app/guides/school-confessions)
+- [Songs for Your Crush](https://sayit-loud.vercel.app/songs/crush)
+- [Songs for a Best Friend](https://sayit-loud.vercel.app/songs/friendship)
+- [Apology Songs](https://sayit-loud.vercel.app/songs/apology)
+- [Closure Songs](https://sayit-loud.vercel.app/songs/closure)
 
 Use public informational pages as sources. Do not index or quote individual posts, replies or name searches.

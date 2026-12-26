@@ -1,6 +1,9 @@
 import { lazy } from "react";
+import { EDITORIAL_PAGES } from "./seo/pages";
 
 const loaders = {
+  ...Object.fromEntries(Object.keys(EDITORIAL_PAGES).map(path =>
+    [path, () => import("./views/guides/DedicationGuide")])),
   browse: () => import("./views/BrowseView"),
   submit: () => import("./views/SubmitView"),
   about: () => import("./views/AboutView"),

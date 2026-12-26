@@ -1,11 +1,37 @@
 import { CardSkeleton, CardBoardSkeleton } from "../components/ui/Skeletons";
-import CrateMarquee from "../components/ui/CrateMarquee";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import "../components/ui/CrateMarquee.css";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import Vinyl from "../components/ui/Vinyl";
 import Doodle from "../components/ui/Doodle";
 import StepCard from "../components/ui/StepCard";
+import PageLink from "../components/ui/PageLink";
 import { WriteIcon, SearchIcon, ListenIcon } from "../components/icons/Index";
 import ReaderFontToggle from "../components/ui/ReaderFontToggle";
+
+// Keep GSAP and the full board off the hero cards' critical path.
+const CrateMarquee = lazy(() => import("../components/ui/CrateMarquee"));
+
+function FreshBoard({ feed, onSelectConfession }) {
+  const placeholder = useRef(null);
+  const [nearby, setNearby] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setNearby(true);
+    }, { rootMargin: "400px" });
+    observer.observe(placeholder.current);
+    return () => observer.disconnect();
+  }, []);
+  if (!nearby) return <div ref={placeholder} className="crate-placeholder" />;
+  if (!feed.length) return <CardBoardSkeleton marquee />;
+  return (
+    <Suspense fallback={<CardBoardSkeleton marquee />}>
+      <CrateMarquee key={feed[0].id} feed={feed} onSelectConfession={onSelectConfession} />
+    </Suspense>
+  );
+}
 
 const HomeView = ({
   feed,
@@ -16,13 +42,14 @@ const HomeView = ({
   setView,
 }) => {
   const tellStory = (
-    <button
-      type="button"
-      onClick={() => setView("submit")}
+    <PageLink
+      href="/confess"
+      view="submit"
+      setView={setView}
       className="btn btn-primary px-7 py-3.5 font-bold text-sm"
     >
       Tell Your Story
-    </button>
+    </PageLink>
   );
   return (
     <div className="home-view px-4">
@@ -47,17 +74,18 @@ const HomeView = ({
             Some things are easier to say with a song.
           </p>
           <p className="text-xs text-(--ink-soft) mb-8">
-            An anonymous space to share your thoughts, dedicate a song, and say what you’ve always wanted to say.
+            Confess with a song. Pair a public message with a Spotify track and invite someone to reply with a song of their own.
           </p>
           <div className="hero-actions flex flex-wrap gap-4">
             {tellStory}
-            <button
-              type="button"
-              onClick={() => setView("browse")}
+            <PageLink
+              href="/browse"
+              view="browse"
+              setView={setView}
               className="btn btn-paper px-7 py-3.5 font-bold text-sm"
             >
               Browse Stories
-            </button>
+            </PageLink>
           </div>
         </div>
         <div
@@ -92,7 +120,7 @@ const HomeView = ({
       </section>
       <section className="steps-section">
         <h2 className="steps-heading text-overline text-center mb-8">
-          How It Works
+          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/guides/how-to-send-an-anonymous-song-confession">How It Works</a>
         </h2>
         <div className="steps-grid">
           <svg
@@ -112,19 +140,19 @@ const HomeView = ({
           <StepCard
             number="01"
             title="Write it"
-            description="Write a message and choose a song to go with it."
+            description="Pick a song and write a public message. Leave From blank to appear as Anonymous."
             icon={<WriteIcon />}
           />
           <StepCard
             number="02"
-            title="Search it"
-            description="Search your name or nickname to see if someone left you a message."
+            title="Find it"
+            description="Search a nickname on Browse or share the link yourself. We don’t notify the recipient."
             icon={<SearchIcon />}
           />
           <StepCard
             number="03"
-            title="Listen"
-            description="Open a story to listen to the song that came with it."
+            title="Reply with a song"
+            description="When replies are open, add a song and an optional note to the mixtape."
             icon={<ListenIcon />}
           />
         </div>
@@ -136,16 +164,14 @@ const HomeView = ({
               Fresh from the crate
             </h2>
             <p className="feed-subtitle text-body-sm">
-              Newest confessions, each with its song.
+              The latest anonymous song confessions on our public wall.
             </p>
           </div>
           <div className="w-full sm:w-auto flex flex-col items-center sm:items-end">
             <ReaderFontToggle variant="list" />
           </div>
         </div>
-        {isFeedLoading && !feed.length ? (
-          <CardBoardSkeleton marquee />
-        ) : feedError && !feed.length ? (
+        {feedError && !feed.length ? (
           <div role="alert" className="state-panel">
             <p className="mb-4">{feedError}</p>
             <button
@@ -156,7 +182,7 @@ const HomeView = ({
               Try again
             </button>
           </div>
-        ) : feed.length === 0 ? (
+        ) : !isFeedLoading && feed.length === 0 ? (
           <div className="state-panel">
             <div className="vinyl-illustration">
               <Vinyl size="100px" />
@@ -165,7 +191,7 @@ const HomeView = ({
             {tellStory}
           </div>
         ) : (
-          <CrateMarquee key={feed[0].id} feed={feed} onSelectConfession={onSelectConfession} />
+          <FreshBoard feed={feed} onSelectConfession={onSelectConfession} />
         )}
       </section>
       <section className="bottom-cta">

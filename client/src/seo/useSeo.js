@@ -63,6 +63,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
 
     // Static route data must not survive navigation to another page or private post.
     document.head.querySelector('script[id="prerendered-jsonld"]')?.remove();
+    document.head.querySelector('meta[name="keywords"]')?.remove();
 
     // Set document language
     if (typeof document !== "undefined" && document.documentElement) {
@@ -131,12 +132,13 @@ export function useSeo({ view, query = "", confessionId = null }) {
                         ? "/guides/how-to-choose-a-song-for-your-confession"
                         : view === "guide-is-it-safe"
                           ? "/guides/is-it-safe-to-send-an-anonymous-confession"
-                          : window.location.pathname;
+                          : view;
 
     const config = ROUTES_CONFIG[routePath] || ROUTES_CONFIG["/"];
     const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
 
     const privateSearch = view === "browse" && Boolean(query.trim());
+    if (!privateSearch) setMetaTag('meta[name="keywords"]', "content", config.keywords);
     document.title = config.title;
     setMetaTag('meta[name="description"]', "content", config.description);
     setMetaTag('meta[name="robots"]', "content", privateSearch ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));

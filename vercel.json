@@ -89,12 +89,26 @@
           "value": "1"
         }
       ],
-      "destination": "/index.html"
+      "destination": "/private.html"
     },
     {
       "source": "/confession/:id",
       "destination": "/api/index"
     },
+    {"source":"/","has":[{"type":"query","key":"to"}],"destination":"/private.html"},
+    {"source":"/:path*","has":[{"type":"query","key":"to"}],"destination":"/private.html"},
+    {"source":"/","has":[{"type":"query","key":"search"}],"destination":"/private.html"},
+    {"source":"/:path*","has":[{"type":"query","key":"search"}],"destination":"/private.html"},
+    {"source":"/","has":[{"type":"query","key":"id"}],"destination":"/private.html"},
+    {"source":"/:path*","has":[{"type":"query","key":"id"}],"destination":"/private.html"},
+    {"source":"/","has":[{"type":"query","key":"confession"}],"destination":"/private.html"},
+    {"source":"/:path*","has":[{"type":"query","key":"confession"}],"destination":"/private.html"},
+    {"source":"/guides/unsent-message-with-a-song","destination":"/guides/unsent-message-with-a-song/index.html"},
+    {"source":"/guides/school-confessions","destination":"/guides/school-confessions/index.html"},
+    {"source":"/songs/crush","destination":"/songs/crush/index.html"},
+    {"source":"/songs/friendship","destination":"/songs/friendship/index.html"},
+    {"source":"/songs/apology","destination":"/songs/apology/index.html"},
+    {"source":"/songs/closure","destination":"/songs/closure/index.html"},
     {
       "source": "/browse",
       "destination": "/browse/index.html"
@@ -133,11 +147,11 @@
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/private.html"
     },
     {
       "source": "/admin/:tab(bots|reports|moderation)",
-      "destination": "/index.html"
+      "destination": "/private.html"
     },
     {
       "source": "/submit",
@@ -149,10 +163,11 @@
     },
     {
       "source": "/confessions/:id",
-      "destination": "/index.html"
+      "destination": "/private.html"
     }
   ],
   "headers": [
+    { "source": "/private.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/api/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
       "source": "/admin/:path*",

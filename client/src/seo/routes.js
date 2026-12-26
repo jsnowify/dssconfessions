@@ -11,7 +11,9 @@ import {
   DEFAULT_LANG,
   CREATOR_INFO,
 } from "./identity.js";
+import { SEND_STEPS } from "../content/how-to-send.js";
 import { FAQ_ITEMS } from "../content/faq.js";
+import { EDITORIAL_PAGES, PAGE_KEYWORDS } from "./pages.js";
 export * from "./identity.js";
 
 const TOPIC = { "@type": "Thing", name: "Anonymous messages and song dedications" };
@@ -136,9 +138,9 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
 export const ROUTES_CONFIG = {
   "/": {
     path: "/",
-    title: "Say It Loud — Anonymous Confessions & Song Dedications",
+    title: "Say It Loud — Anonymous Song Confessions & Replies",
     description:
-      "Share an anonymous message, dedicate a song, or explore stories from people around the world on Say It Loud.",
+      "Pair a public message with a Spotify song. Share the link and invite anonymous song replies to build a mixtape together. No account needed.",
     robots: "index, follow",
     ogType: "website",
     h1: "say it loud.",
@@ -150,7 +152,7 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
-        name: "Say It Loud — Anonymous Confessions & Song Dedications",
+        name: "Say It Loud — Anonymous Song Confessions & Replies",
         url: `${siteUrl}/`,
         description: CANONICAL_DEFINITION,
         inLanguage: DEFAULT_LANG,
@@ -203,12 +205,12 @@ export const ROUTES_CONFIG = {
   },
   "/browse": {
     path: "/browse",
-    title: "Browse Confessions | Search Stories by Recipient Name",
+    title: "Browse Anonymous Confessions and Song Dedications | Say It Loud",
     description:
-      "Search for a name or nickname to find public confessions and song dedications on Say It Loud.",
+      "Find a song dedicated to you. Search a name or nickname, or browse anonymous confessions and messages paired with songs.",
     robots: "index, follow",
     ogType: "website",
-    h1: "Search Confessions",
+    h1: "Browse Song Dedications",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Browse", item: "/browse" },
@@ -218,7 +220,7 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/browse#webpage`,
-        name: "Browse Confessions | Search Stories by Recipient Name",
+        name: "Browse Anonymous Confessions and Song Dedications | Say It Loud",
         url: `${siteUrl}/browse`,
         description:
           "Search anonymous confessions and Spotify song dedications by recipient name.",
@@ -234,12 +236,12 @@ export const ROUTES_CONFIG = {
   },
   "/confess": {
     path: "/confess",
-    title: "Send a Song Confession | Share an Anonymous Story",
+    title: "Send a Song to Someone Anonymously | Say It Loud",
     description:
-      "Write a message, choose a Spotify song and share your dedication without signing up.",
+      "Send a song with a message for your crush or a friend. Choose a Spotify track, post publicly and share the link without signing up.",
     robots: "index, follow",
     ogType: "website",
-    h1: "Confess Your Story",
+    h1: "Send a Song With a Message",
     breadcrumbs: [
       { name: "Home", item: "/" },
       { name: "Confess", item: "/confess" },
@@ -249,7 +251,7 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/confess#webpage`,
-        name: "Send a Song Confession | Share an Anonymous Story",
+        name: "Send a Song to Someone Anonymously | Say It Loud",
         url: `${siteUrl}/confess`,
         description:
           "Write an anonymous message and pair it with a Spotify song with no sign-up required.",
@@ -267,7 +269,7 @@ export const ROUTES_CONFIG = {
     path: "/about",
     title: "About Say It Loud",
     description:
-      "How a small community project became a place for people around the world to share messages with music.",
+      "Meet Say It Loud, formerly dssconfessions. Learn how public song dedications, anonymous replies and removal requests work.",
     robots: "index, follow",
     ogType: "website",
     h1: "About Say It Loud",
@@ -283,7 +285,7 @@ export const ROUTES_CONFIG = {
         name: "About Say It Loud",
         url: `${siteUrl}/about`,
         description:
-          "How a small community project became a place for people around the world to share messages with music.",
+          "Meet Say It Loud, formerly dssconfessions. Learn how public song dedications, anonymous replies and removal requests work.",
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: TOPIC,
@@ -297,7 +299,7 @@ export const ROUTES_CONFIG = {
   },
   "/faq": {
     path: "/faq",
-    title: "Frequently Asked Questions | Say It Loud",
+    title: "Song Confession FAQ: Notifications and Deletion | Say It Loud",
     description:
       "Learn how to send a message, find a song, delete a post or report a problem on Say It Loud.",
     robots: "index, follow",
@@ -312,13 +314,14 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "@id": `${siteUrl}/faq#webpage`,
-        name: "Frequently Asked Questions | Say It Loud",
+        name: "Song Confession FAQ: Notifications and Deletion | Say It Loud",
         url: `${siteUrl}/faq`,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: TOPIC,
-        mainEntity: FAQ_ITEMS.map(({ question, answer }) => ({
+        mainEntity: FAQ_ITEMS.map(({ question, answer, lang }) => ({
           "@type": "Question",
+          inLanguage: lang || DEFAULT_LANG,
           name: question,
           acceptedAnswer: { "@type": "Answer", text: answer },
         })),
@@ -362,17 +365,16 @@ export const ROUTES_CONFIG = {
   },
   "/guides/how-to-send-an-anonymous-song-confession": {
     path: "/guides/how-to-send-an-anonymous-song-confession",
-    title: "How to Send an Anonymous Song Confession | Guide",
+    title: "How to Send an Anonymous Song to Your Crush | Say It Loud",
     description:
       "Learn how to write a public message, attach a Spotify song and save the key you need to delete your post.",
     robots: "index, follow",
     ogType: "article",
     h1: "How to Send an Anonymous Song Confession",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-24T00:00:00Z",
+    dateModified: "2026-12-26T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
-      { name: "Guides", item: "/guides" },
       {
         name: "How to Send a Confession",
         item: "/guides/how-to-send-an-anonymous-song-confession",
@@ -385,7 +387,7 @@ export const ROUTES_CONFIG = {
         description:
           "How to write a message, attach a song and save your Delete Key.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
+        dateModified: "2026-12-26T00:00:00Z",
       }),
       {
         "@context": "https://schema.org",
@@ -393,41 +395,13 @@ export const ROUTES_CONFIG = {
         name: "How to Send an Anonymous Song Confession on Say It Loud",
         description:
           "Send an anonymous confession paired with a verified Spotify song without creating an account.",
-        totalTime: "PT2M",
         inLanguage: DEFAULT_LANG,
-        step: [
-          {
-            "@type": "HowToStep",
-            position: 1,
-            name: "Choose Your Recipient and Sender Identity",
-            text: "Open the Confess page, enter the recipient's name or nickname in the To field, and leave From blank for Anonymous or enter a playful hint.",
-            url: `${siteUrl}/confess`,
-          },
-          {
-            "@type": "HowToStep",
-            position: 2,
-            name: "Write Your Unspoken Words",
-            text: "Write your message up to 3,000 characters without sharing private contact details.",
-          },
-          {
-            "@type": "HowToStep",
-            position: 3,
-            name: "Pair the Message with a Spotify Soundtrack",
-            text: "Search for a song title or artist in the Spotify search bar and select the track to attach.",
-          },
-          {
-            "@type": "HowToStep",
-            position: 4,
-            name: "Check the Live Preview and Post",
-            text: "Review the card in Live Preview and tap Post Confession to publish.",
-          },
-          {
-            "@type": "HowToStep",
-            position: 5,
-            name: "Save Your Private Delete Key",
-            text: "Save your Delete Key somewhere private. You will need it to remove your post.",
-          },
-        ],
+        step: SEND_STEPS.map(({ name, text }, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name,
+          text,
+        })),
       },
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -440,9 +414,9 @@ export const ROUTES_CONFIG = {
   },
   "/guides/how-to-choose-a-song-for-your-confession": {
     path: "/guides/how-to-choose-a-song-for-your-confession",
-    title: "How to Choose a Song for Your Confession | Song Ideas",
+    title: "How to Choose a Dedication Song | Say It Loud",
     description:
-      "Choose a song for your message using a shared memory, the lyrics or a favorite recording.",
+      "Choose songs to confess your feelings, thank a friend or say goodbye. Compare OPM picks and match the tone of your dedication to the moment.",
     robots: "index, follow",
     ogType: "article",
     h1: "How to Choose a Song for Your Confession",
@@ -450,7 +424,6 @@ export const ROUTES_CONFIG = {
     dateModified: "2026-12-24T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
-      { name: "Guides", item: "/guides" },
       {
         name: "Choose a Song",
         item: "/guides/how-to-choose-a-song-for-your-confession",
@@ -461,7 +434,7 @@ export const ROUTES_CONFIG = {
         path: "/guides/how-to-choose-a-song-for-your-confession",
         headline: "How to Choose a Song for Your Confession",
         description:
-          "Choose a song for your message using a shared memory, the lyrics or a favorite recording.",
+          "Choose songs to confess your feelings, thank a friend or say goodbye. Compare OPM picks and match the tone of your dedication to the moment.",
         datePublished: "2026-10-18T00:00:00Z",
         dateModified: "2026-12-24T00:00:00Z",
       }),
@@ -476,7 +449,7 @@ export const ROUTES_CONFIG = {
   },
   "/guides/is-it-safe-to-send-an-anonymous-confession": {
     path: "/guides/is-it-safe-to-send-an-anonymous-confession",
-    title: "Is It Safe to Send an Anonymous Confession? | Safety Facts",
+    title: "Are Anonymous Confessions Really Anonymous? | Say It Loud",
     description:
       "Learn what readers can see and how to keep private details out of a public song dedication.",
     robots: "index, follow",
@@ -486,7 +459,6 @@ export const ROUTES_CONFIG = {
     dateModified: "2026-12-24T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
-      { name: "Guides", item: "/guides" },
       {
         name: "Safety Guide",
         item: "/guides/is-it-safe-to-send-an-anonymous-confession",
@@ -512,4 +484,21 @@ export const ROUTES_CONFIG = {
   },
 };
 
+for (const [path, { label, h1, description }] of Object.entries(EDITORIAL_PAGES)) {
+  const breadcrumbs = [{ name: "Home", item: "/" }, { name: label, item: path }];
+  ROUTES_CONFIG[path] = {
+    path, h1, description, breadcrumbs,
+    title: h1 + " | Say It Loud",
+    robots: "index, follow",
+    ogType: "article",
+    getJsonLd: siteUrl => [
+      guideArticleNode(siteUrl, { path, headline: h1, description }),
+      breadcrumbList(siteUrl, breadcrumbs),
+    ],
+  };
+}
+
 export const INDEXABLE_ROUTES = Object.keys(ROUTES_CONFIG);
+for (const path of INDEXABLE_ROUTES) {
+  ROUTES_CONFIG[path].keywords = PAGE_KEYWORDS[path].join(", ");
+}

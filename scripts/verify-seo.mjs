@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { INDEXABLE_ROUTES } from "../client/src/seo/routes.js";
+import { INDEXABLE_ROUTES, ROUTES_CONFIG } from "../client/src/seo/routes.js";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 
 const dist = path.resolve(import.meta.dirname, "../client/dist");
@@ -13,7 +13,10 @@ const build = JSON.parse(await readFile(path.join(dist, "seo-build.json"), "utf8
 const types = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".html": "text/html" };
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, "http://local").pathname);
+    const url = new URL(req.url, "http://local");
+    const privatePage = [ "to", "search", "id", "confession" ].some(key => url.searchParams.has(key))
+      || /^\/(admin|confessions?)(\/|$)/.test(url.pathname);
+    const pathname = privatePage ? "/private.html" : decodeURIComponent(url.pathname);
     const filePath = path.resolve(dist, `.${pathname}`);
     if (!filePath.startsWith(dist + path.sep) && filePath !== dist) throw new Error("Outside build");
     const file = (await stat(filePath)).isDirectory() ? path.join(filePath, "index.html") : filePath;
@@ -24,6 +27,16 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
+// Compare public copy and destinations, excluding only live feed content.
+function publicContent() {
+  const copy = document.querySelector(".site-shell").cloneNode(true);
+  copy.querySelectorAll("aside, svg, .hero-cluster, .card-skeleton, .crate-placeholder, .crate-marquee, .browse-results, [aria-label='Trending searches']").forEach(node => node.remove());
+  return {
+    text: copy.textContent.replace(/\s+/g, " ").trim(),
+    links: [...copy.querySelectorAll("a")].map(link => link.getAttribute("href")),
+  };
+}
+const snapshots = new Map();
 try {
   browser = await chromium.launch({ headless: true });
   const staticContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } });
@@ -31,12 +44,16 @@ try {
   for (const route of INDEXABLE_ROUTES) {
     const response = await staticPage.goto(origin + route);
     assert.equal(response.status(), 200, route);
+    snapshots.set(route, await staticPage.evaluate(publicContent));
+    assert.equal(await staticPage.locator('meta[name="keywords"]').getAttribute("content"), ROUTES_CONFIG[route].keywords);
     assert.equal(await staticPage.locator("h1").count(), 1, route);
     assert.ok(await staticPage.getByRole("navigation", { name: "Main navigation", exact: true }).isVisible(), route);
     assert.ok(await staticPage.locator('a[href="/confess"]').count(), route);
     assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: static mobile overflow`);
   }
   await staticContext.close();
+  const linked = new Set([...snapshots.values()].flatMap(({ links }) => links));
+  for (const route of INDEXABLE_ROUTES) assert.ok(linked.has(route), "Missing internal link to " + route);
 
   const context = await browser.newContext({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
   const fixture = {
@@ -48,16 +65,34 @@ try {
   const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
   assert.match(robots, /^Disallow: \/api\/\s*$/m);
   const reads = new Set();
+  let feedRequests = 0;
   let blocked = false;
   await context.route("**/api/**", route => {
     const path = new URL(route.request().url()).pathname;
+    if (path === "/api/confessions") feedRequests++;
     reads.add(path);
     if (blocked) return route.abort("blockedbyclient");
     const json = path === "/api/top-searches" ? [{ term: "FixtureTrend", hits: 5 }]
       : path === "/api/confessions" ? [fixture] : [];
-    return route.fulfill({ json });
+    return route.fulfill({ json, headers: { "Cache-Control": "no-store" } });
   });
   const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", msg => {
+    if (/hydration|Minified React error/i.test(msg.text())) errors.push(msg.text());
+  });
+  await page.addInitScript(() => {
+    window.originalHeading = null;
+    const observer = new MutationObserver(() => {
+      const heading = document.querySelector("main h1");
+      if (heading) {
+        window.originalHeading = heading;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
   for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(origin + "/");
@@ -75,11 +110,13 @@ try {
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), build.siteUrl + "/og-default.png");
   }
   await page.setViewportSize({ width: 360, height: 800 });
-  const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
   for (const route of INDEXABLE_ROUTES) {
     await page.goto(origin + route);
     await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
+    await page.locator('aside[aria-label*="scrubber"]').waitFor({ state: "attached" });
+    assert.deepEqual(await page.evaluate(publicContent), snapshots.get(route), route);
+    assert.equal(await page.locator('meta[name="keywords"]').getAttribute("content"), ROUTES_CONFIG[route].keywords);
+    assert.ok(await page.evaluate(() => window.originalHeading === document.querySelector("main h1")), route + " replaced prerendered heading");
     assert.equal(await page.locator('body img[src*="favicon"], nav.site-header a.site-logo img').count(), 0, route);
     assert.equal(await page.locator('footer img.logo-mark').getAttribute("src"), "/logo.svg", route);
     assert.equal(await page.locator("h1").count(), 1, route);
@@ -94,11 +131,15 @@ try {
     assert.doesNotMatch(await page.locator("head").innerHTML(), /Fixture|dssconfessions\.vercel\.app/);
   };
   for (const route of ["/", "/browse", "/browse?to=FixtureRecipient"]) {
+    feedRequests = 0;
     const response = await page.goto(origin + route);
-    assert.doesNotMatch(await response.text(), /Fixture|class="read-text|class="record-card/);
+    assert.doesNotMatch(await response.text(), /Fixture|class="read-text|<article class="record-card/);
     await page.getByText(/FixtureNote/).first().waitFor({ state: "attached", timeout: 5000 });
+    assert.equal(feedRequests, 1, route + " should fetch the first page only once");
     await assertCleanHead();
     const search = route.includes("?");
+    if (search) assert.doesNotMatch(await response.text(), /name="keywords"/i);
+    assert.equal(await page.locator('meta[name="keywords"]').count(), search ? 0 : 1);
     assert.equal(await robotsMeta.getAttribute("content"), search ? "noindex, nofollow" : publicRobots);
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), search ? 0 : 1);
     if (route === "/browse") await page.getByText(/FixtureTrend/).first().waitFor();
@@ -108,16 +149,30 @@ try {
       return copy.textContent;
     });
     assert.doesNotMatch(publicText, /Fixture/);
+    if (route === "/") {
+      await page.locator(".fresh-feed").scrollIntoViewIfNeeded();
+      await page.locator(".crate-marquee .read-text").first().waitFor({ state: "attached", timeout: 5000 });
+    }
     if (route === "/browse") {
       const input = page.locator("#browse-search-input");
       await input.fill("FixtureRecipient");
       await input.press("Enter");
       await page.locator(".result-count").waitFor();
+      assert.equal(await page.locator('meta[name="keywords"]').count(), 0);
       assert.equal(await robotsMeta.getAttribute("content"), "noindex, nofollow");
       await assertCleanHead();
       await page.getByLabel("Clear search text").click();
+      assert.equal(await page.locator('meta[name="keywords"]').getAttribute("content"), ROUTES_CONFIG["/browse"].keywords);
       assert.equal(await robotsMeta.getAttribute("content"), publicRobots);
     }
+  }
+  for (const route of ["/admin", "/confession/" + fixture.id + "?_spa=1", "/?search=FixtureRecipient"]) {
+    const response = await page.goto(origin + route);
+    assert.doesNotMatch(await response.text(), /name="keywords"|Fixture/);
+    await page.locator(".site-shell").waitFor({ state: "attached", timeout: 5000 });
+    assert.equal(await page.locator('meta[name="keywords"]').count(), 0, route);
+    assert.match(await robotsMeta.getAttribute("content"), /noindex/, route);
+    await assertCleanHead();
   }
   blocked = true;
   for (const width of [360, 1440]) {
@@ -148,6 +203,12 @@ try {
   }
   blocked = false;
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.evaluate(() => localStorage.setItem("reader-font", "inter"));
+  await page.goto(origin + "/");
+  await page.locator('[role="radio"][aria-checked="true"]').filter({ hasText: "Easy read" }).waitFor();
+  await page.goto(origin + "/faq#how-to-report-confession");
+  await page.locator("#faq-panel-how-to-report-confession").waitFor();
+  assert.ok((await page.locator("#faq-panel-how-to-report-confession").innerText()).includes("Submit report"));
   await page.goto(origin + "/faq");
   await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
   const panel = page.locator("#faq-panel-how-many-song-replies");

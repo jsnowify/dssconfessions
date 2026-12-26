@@ -4,10 +4,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { canonicalOrigin, sitemapXml, urlInventoryCsv } from "./seo-assets.mjs";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
+import { EDITORIAL_PAGES } from "../client/src/seo/pages.js";
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
-  CANONICAL_DEFINITION,
 } from "../client/src/seo/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +15,8 @@ const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "client", "dist");
 const publicDir = path.join(rootDir, "client", "public");
 const routeModules = {
+  ...Object.fromEntries(Object.keys(EDITORIAL_PAGES).map(path =>
+    [path, "src/views/guides/DedicationGuide.jsx"])),
   "/browse": "src/views/BrowseView.jsx",
   "/confess": "src/views/SubmitView.jsx",
   "/about": "src/views/AboutView.jsx",
@@ -40,48 +42,7 @@ function escapeHtml(str) {
 const clientRequire = createRequire(path.join(rootDir, "client/package.json"));
 const { createServer } = await import(pathToFileURL(clientRequire.resolve("vite")).href);
 const React = clientRequire("react");
-const { renderToStaticMarkup } = clientRequire("react-dom/server");
-const informationalRoutes = new Set([
-  "/dssc-confessions", "/about", "/faq", "/privacy",
-  ...Object.keys(routeModules).filter(route => route.startsWith("/guides/")),
-]);
-
-async function getPrerenderBody(route, config, renderer) {
-  const navigation = `<nav aria-label="Main navigation" class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap gap-4 text-nav">
-    <a class="btn btn-paper" href="/">Home</a>
-    <a class="btn btn-paper" href="/dssc-confessions">Community Guidelines</a>
-    <a class="btn btn-paper" href="/browse">Browse</a>
-    <a class="btn btn-paper" href="/confess">Confess</a>
-    <a class="btn btn-paper" href="/about">About</a>
-    <a class="btn btn-paper" href="/faq">FAQ</a>
-  </nav>`;
-  if (informationalRoutes.has(route)) {
-    const { default: View } = await renderer.ssrLoadModule(`/${routeModules[route]}`);
-    return `${navigation}<main>${renderToStaticMarkup(React.createElement(View))}</main>`;
-  }
-
-  // Interactive feed/search/composer routes deliberately contain no user data.
-  return `${navigation}
-    <main class="max-w-4xl mx-auto px-6 py-8">
-      <h1 class="text-h1 font-script">${escapeHtml(config.h1)}</h1>
-      <p class="text-body-lg">${escapeHtml(config.description)}</p>
-      <section class="my-8">
-        <h2 class="text-h2">Some things are easier to say with a song.</h2>
-        <p class="text-body">${escapeHtml(CANONICAL_DEFINITION)}</p>
-        <nav aria-label="Explore Say It Loud" class="flex flex-wrap gap-4 my-6">
-          <a class="btn btn-paper" href="/dssc-confessions">Community Guidelines</a>
-          <a class="btn btn-paper" href="/confess">Send a song confession</a>
-          <a class="btn btn-paper" href="/browse">Browse confessions</a>
-          <a class="btn btn-paper" href="/faq">Questions and answers</a>
-          <a class="btn btn-paper" href="/privacy">Privacy and deletion</a>
-          <a class="btn btn-paper" href="/guides/how-to-send-an-anonymous-song-confession">How to send a confession</a>
-          <a class="btn btn-paper" href="/guides/how-to-choose-a-song-for-your-confession">How to choose a song</a>
-          <a class="btn btn-paper" href="/guides/is-it-safe-to-send-an-anonymous-confession">Posting safely</a>
-        </nav>
-      </section>
-    </main>
-  `;
-}
+const { renderToString } = clientRequire("react-dom/server");
 
 async function prerender() {
   console.log("⚡ Starting Say It Loud Prerender & Static Generation...");
@@ -98,6 +59,13 @@ async function prerender() {
   const siteUrl = canonicalOrigin(process.env.VITE_SITE_URL || DEFAULT_SITE_URL);
   const environment = process.env.VERCEL_ENV || "";
   const pages = {};
+  // Query, admin and post rewrites need an unindexed shell before JS starts.
+  const privateShell = templateHtml
+    .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
+    .replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, nofollow" />')
+    .replace(/<title>.*?<\/title>/, "<title>Say It Loud</title>");
+  await fs.writeFile(path.join(distDir, "private.html"), privateShell);
   const manifest = JSON.parse(await fs.readFile(path.join(distDir, ".vite/manifest.json"), "utf8"));
 
   const renderer = await createServer({
@@ -106,12 +74,37 @@ async function prerender() {
     appType: "custom",
   });
   try {
+    const { default: App } = await renderer.ssrLoadModule("/src/App.jsx");
+    const { parseCurrentLocation } = await renderer.ssrLoadModule("/src/utils/routing.js");
     for (const [route, config] of Object.entries(ROUTES_CONFIG)) {
       const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
-      const bodyContent = await getPrerenderBody(route, config, renderer);
+      const initialRoute = parseCurrentLocation(new URL(canonicalUrl));
+      const initialViews = {};
+      if (routeModules[route]) {
+        const module = await renderer.ssrLoadModule("/" + routeModules[route]);
+        initialViews[initialRoute.view] = module.default;
+      }
+      // Effects never run here. Only public content and empty loading states ship.
+      const bodyContent = renderToString(React.createElement(App, { initialRoute, initialViews }));
+      if (bodyContent.includes("<!--$!-->")) throw new Error("SSR fallback on " + route);
 
       let html = templateHtml.replaceAll(DEFAULT_SITE_URL, siteUrl);
+      html = html.replace("</head>", `<meta name="keywords" content="${escapeHtml(config.keywords)}" />\n  </head>`);
+      // The Home shell is also served for some private rewrites. Only hint
+      // the same-origin initial read on a clean Home visit, never a deep link.
+      if (route === "/" && !process.env.VITE_API_BASE_URL) {
+        html = html.replace("</head>", `<script>
+      if (location.pathname === "/" && !location.search) {
+        const hint = document.createElement("link");
+        hint.rel = "preload";
+        hint.as = "fetch";
+        hint.crossOrigin = "anonymous";
+        hint.href = "/api/confessions?limit=20";
+        document.head.appendChild(hint);
+      }
+    </script></head>`);
+      }
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
       const preloads = new Set();
@@ -183,7 +176,7 @@ async function prerender() {
       // 6. Inject prerendered body into <div id="root"></div>
       html = html.replace(
         '<div id="root"></div>',
-        `<div id="root">${bodyContent}</div>`,
+        () => `<div id="root" data-view="${initialRoute.view}">${bodyContent}</div>`,
       );
 
       const h1 = bodyContent.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1].replace(/<[^>]+>/g, "").trim();

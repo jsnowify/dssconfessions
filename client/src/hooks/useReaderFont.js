@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useHydrated } from "./useHydrated";
 
 const STORAGE_KEY = "reader-font";
 const EVENT_NAME = "dss:reader-font-change";
@@ -81,6 +82,7 @@ export function useReaderFont() {
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: val }));
   }, []);
 
-  return [readerFont, setReaderFont];
+  const hydrated = useHydrated();
+  return [hydrated ? readerFont : "hand", setReaderFont];
 }
 

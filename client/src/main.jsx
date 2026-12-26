@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { preloadInitialView } from './route-views'
@@ -12,11 +12,20 @@ applyReaderFontToDocument(getInitialReaderFont())
 async function mount() {
   // Keep the prerendered page visible until its own code is ready. Mounting a
   // lazy fallback first would erase the page and cause a second layout shift.
-  const initialViews = await preloadInitialView(parseCurrentLocation().view)
-  createRoot(document.getElementById('root')).render(
+  const initialRoute = parseCurrentLocation()
+  const initialViews = await preloadInitialView(initialRoute.view)
+  const root = document.getElementById('root')
+  const app = (
     <StrictMode>
-      <App initialViews={initialViews} />
-    </StrictMode>,
+      <App initialViews={initialViews} initialRoute={initialRoute} />
+    </StrictMode>
   )
+  // Detail, search and admin rewrites may receive another route's HTML.
+  if (root.dataset.view === initialRoute.view && !initialRoute.query &&
+      (initialRoute.view === 'home' || initialViews[initialRoute.view])) {
+    hydrateRoot(root, app)
+  } else {
+    createRoot(root).render(app)
+  }
 }
 void mount()

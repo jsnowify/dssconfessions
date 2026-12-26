@@ -33,14 +33,20 @@ export const FAQ_ITEMS = [
     answer: "Search for a title or artist in the song field. Select a Spotify track to attach it to your message.",
   },
   {
+    id: "find-a-dedication",
+    lang: "fil",
+    question: "May nag-send ba ng song sa akin?",
+    answer: "Sa Browse, hanapin ang pangalan o palayaw na madalas gamitin sa iyo. Subukan din ang ibang baybay. Kapag may kapangalan ka, hindi mo matitiyak sa pangalan lang kung para sa iyo ang kanta. Walang direktang notification kapag may nag-post ng dedication.",
+  },
+  {
     id: "how-to-find-confessions",
-    question: "How will someone find my message?",
-    answer: "They can search for their name on Browse, or you can share the post link. Say It Loud doesn’t notify them directly.",
+    question: "Does sending a song notify the recipient?",
+    answer: "No. Say It Loud publishes your message on a public page. Someone can find it by searching for a nickname on Browse, or you can open the post and choose Share, then Copy link. Check for identifying details before you publish.",
   },
   {
     id: "how-to-delete-confession",
-    question: "Can I delete my confession?",
-    answer: "Yes. Open your confession, choose Delete this confession and enter the Delete Key you received when you posted.",
+    question: "How do I delete a confession?",
+    answer: "Open your post, choose Delete this confession and enter the Delete Key you saved when you posted. Keep the key private. Deleting the post removes it from the site, but it cannot erase screenshots or copies that other people saved.",
   },
   {
     id: "lost-key",
@@ -49,8 +55,8 @@ export const FAQ_ITEMS = [
   },
   {
     id: "how-to-report-confession",
-    question: "How do I report inappropriate content?",
-    answer: "Open the confession and choose Report. Select a reason and submit it. If the message is about you, you can ask to have it removed.",
+    question: "How do I remove a confession about me?",
+    answer: "Open the confession and choose Report. Select “This is about me and I want it removed” and choose Submit report. A moderator can review the request. Removal isn’t guaranteed. If you wrote the post, choose Delete this confession and enter your Delete Key.",
   },
   {
     id: "data",
@@ -65,11 +71,11 @@ export const FAQ_ITEMS = [
   {
     id: "how-many-song-replies",
     question: "Can I reply with a song?",
-    answer: "If the author allows replies, you can add a track and a short note. Each confession accepts up to 500 anonymous song replies.",
+    answer: "Yes, if the author allows replies and the mixtape has space. Choose Add your song, pick a track and select Send reply. You can include a public note of up to 140 characters. Each confession accepts up to 500 anonymous song replies.",
   },
   {
     id: "who-made-dssconfessions",
     question: "Who made Say It Loud?",
-    answer: "Joshua “Snowi” Cambronero created Say It Loud as a small community project inspired by SendTheSong.",
+    answer: "Joshua “Snowi” Cambronero created Say It Loud as a small community project.",
   },
 ];

@@ -23,6 +23,12 @@ const EXPECTED_ROUTES = [
   "/about",
   "/faq",
   "/privacy",
+  "/guides/unsent-message-with-a-song",
+  "/guides/school-confessions",
+  "/songs/crush",
+  "/songs/friendship",
+  "/songs/apology",
+  "/songs/closure",
   "/guides/how-to-send-an-anonymous-song-confession",
   "/guides/how-to-choose-a-song-for-your-confession",
   "/guides/is-it-safe-to-send-an-anonymous-confession",
@@ -31,14 +37,14 @@ const EXPECTED_ROUTES = [
 test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
   await t.test("routes.js defines valid global SEO and canonical constants", () => {
     assert.ok(fs.existsSync(routesJsPath), "routes.js must exist");
-    const content = fs.readFileSync(routesJsPath, "utf8") + fs.readFileSync(path.join(rootDir, "client/src/seo/identity.js"), "utf8");
+    const content = fs.readFileSync(path.join(rootDir, "client/src/seo/pages.js"), "utf8") + fs.readFileSync(routesJsPath, "utf8") + fs.readFileSync(path.join(rootDir, "client/src/seo/identity.js"), "utf8");
 
     assert.ok(content.includes('SITE_NAME = "Say It Loud"'), "SITE_NAME must be Say It Loud");
     assert.ok(content.includes('DEFAULT_LANG = "en"'), "DEFAULT_LANG must be en");
     assert.ok(content.includes('DEFAULT_LOCALE = "en_US"'), "DEFAULT_LOCALE must be en_US");
     assert.ok(content.includes('areaServed: "Worldwide"'));
 
-    // Verify all 10 indexable routes are listed in routes.js
+    // Verify all 16 indexable routes are listed in routes.js
     for (const route of EXPECTED_ROUTES) {
       assert.ok(content.includes(`"${route}"`), `routes.js must configure route ${route}`);
     }
@@ -82,7 +88,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     );
   });
 
-  await t.test("sitemap.xml has all 10 indexable routes, 0 confession URLs", () => {
+  await t.test("sitemap.xml has all 16 indexable routes, 0 confession URLs", () => {
     const sitemapPath = path.join(publicDir, "sitemap.xml");
     assert.ok(fs.existsSync(sitemapPath), "sitemap.xml must exist");
     const sitemap = fs.readFileSync(sitemapPath, "utf8");

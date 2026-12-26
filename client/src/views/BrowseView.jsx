@@ -303,7 +303,7 @@ const BrowseView = ({
   return (
     <div className="browse-view max-w-6xl mx-auto px-6 text-center">
       <h1 className="browse-title text-5xl md:text-6xl font-script mb-8 font-bold">
-        Browse
+        Browse Song Dedications
       </h1>
       <label
         htmlFor="browse-search-input"
@@ -349,7 +349,7 @@ const BrowseView = ({
         </button>
       </div>
       <p className="browse-helper">
-        Search for a name or nickname to find a message.
+        Search a name or nickname to find a song dedicated to you.
       </p>
 
       {/* Top Charts Trending Chips (visible when not searching) */}

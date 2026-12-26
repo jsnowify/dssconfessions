@@ -1,23 +1,38 @@
 import { RouteSkeleton } from "./components/ui/Skeletons";
 import { ROUTES_CONFIG } from "./seo/routes";
+import { EDITORIAL_PAGES } from "./seo/pages";
 import PageLink from "./components/ui/PageLink";
 import "./views/editorial.css";
-import { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { lazy, useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Navbar from "./components/layout/Navbar";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import HomeView from "./views/HomeView";
 import { useConfessions, fetchConfessionById } from "./hooks";
 import DeleteKeyReceipt from "./components/ui/DeleteKeyReceipt";
 import Toast from "./components/ui/Toast";
-import MixtapeScrubber from "./components/ui/MixtapeScrubber";
 import Logo from "./components/ui/Logo";
 import NewConfessionsNotice from "./components/ui/NewConfessionsNotice";
 import RebrandNotice from "./components/ui/RebrandNotice";
 import { useSeo } from "./seo/useSeo";
 import { routeViews } from "./route-views";
 import { parseCurrentLocation } from "./utils/routing";
+import { useHydrated } from "./hooks/useHydrated";
 
-export default function App({ initialViews = {} }) {
+const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
+
+function ClientOverlays({ view, isMenuOpen, hideNotice }) {
+  if (!useHydrated()) return null;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
+      </Suspense>
+      <RebrandNotice hidden={hideNotice} />
+    </>
+  );
+}
+
+export default function App({ initialViews = {}, initialRoute = parseCurrentLocation() }) {
   const BrowseView = initialViews["browse"] || routeViews["browse"];
   const SubmitView = initialViews["submit"] || routeViews["submit"];
   const AboutView = initialViews["about"] || routeViews["about"];
@@ -33,8 +48,10 @@ export default function App({ initialViews = {} }) {
   const IsItSafeGuide =
     initialViews["guide-is-it-safe"] || routeViews["guide-is-it-safe"];
   const BotAdminView = initialViews["bot-admin"] || routeViews["bot-admin"];
-  const initialRouteRef = useRef(parseCurrentLocation());
+  const initialRouteRef = useRef(initialRoute);
   const [view, setView] = useState(initialRouteRef.current.view);
+  const EditorialView = Object.hasOwn(EDITORIAL_PAGES, view)
+    ? initialViews[view] || routeViews[view] : null;
   const [selectedConfession, setSelectedConfession] = useState(null);
   const [isConfessionLoading, setIsConfessionLoading] = useState(view === "details");
   const [confessionError, setConfessionError] = useState(null);
@@ -120,7 +137,7 @@ export default function App({ initialViews = {} }) {
       window.history.replaceState(
         { view: init.view, query: init.query, fromView: "home", scrollY: 0 },
         "",
-        targetUrl,
+        targetUrl + window.location.hash,
       );
     }
     return () => {
@@ -230,6 +247,8 @@ export default function App({ initialViews = {} }) {
         targetUrl = "/guides/how-to-choose-a-song-for-your-confession";
       } else if (targetView === "guide-is-it-safe") {
         targetUrl = "/guides/is-it-safe-to-send-an-anonymous-confession";
+      } else if (Object.hasOwn(EDITORIAL_PAGES, targetView)) {
+        targetUrl = targetView;
       } else if (targetView === "bot-admin") {
         targetUrl = options.tab === "bots" ? "/admin/bots" : "/admin";
       }
@@ -298,7 +317,7 @@ export default function App({ initialViews = {} }) {
       <main className={`flex-1 ${view === "details" ? "" : "pt-28 pb-20"}`}>
         <ErrorBoundary key={view}>
           <Suspense
-            fallback={<RouteSkeleton view={view} heading={ROUTES_CONFIG[window.location.pathname]?.h1} />}
+            fallback={<RouteSkeleton view={view} heading={ROUTES_CONFIG[globalThis.location?.pathname]?.h1} />}
           >
             {view === "bot-admin" && (
               <BotAdminView
@@ -333,6 +352,7 @@ export default function App({ initialViews = {} }) {
               />
             )}
             {view === "about" && <AboutView />}
+            {EditorialView && <EditorialView path={view} />}
             {view === "dssc-landing" && (
               <DsscLandingView setView={handleNavigate} />
             )}
@@ -410,9 +430,10 @@ export default function App({ initialViews = {} }) {
           }}
         />
       )}
-      <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
-      <RebrandNotice
-        hidden={
+      <ClientOverlays
+        view={view}
+        isMenuOpen={isMenuOpen}
+        hideNotice={
           view === "bot-admin" ||
           (view === "home" && hasNewPosts) ||
           isMenuOpen ||

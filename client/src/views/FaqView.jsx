@@ -46,10 +46,10 @@ export default function FaqView() {
       <p className="text-body-lg text-(--ink-soft) geo-answer-box">
         Quick answers on posting anonymously, song dedications, privacy, and replies.
       </p>
-      {FAQ_ITEMS.map(({ id, question, answer }) => {
+      {FAQ_ITEMS.map(({ id, question, answer, lang }) => {
         const open = openItems.has(id);
         return (
-          <section key={id} id={id} className="faq-row">
+          <section key={id} id={id} className="faq-row" lang={lang}>
             <h2>
               <button type="button" id={"faq-btn-" + id}
                 aria-expanded={open} aria-controls={"faq-panel-" + id}
@@ -66,6 +66,8 @@ export default function FaqView() {
       })}
       <h2>Guides</h2>
       <ul>
+        <li><a className="inline-flex items-center min-h-11" href="/guides/unsent-message-with-a-song">Writing an unsent message with a song</a></li>
+        <li><a className="inline-flex items-center min-h-11" href="/guides/school-confessions">School confessions and privacy</a></li>
         <li><a className="inline-flex items-center min-h-11" href="/guides/how-to-send-an-anonymous-song-confession">How to send a message</a></li>
         <li><a className="inline-flex items-center min-h-11" href="/guides/how-to-choose-a-song-for-your-confession">Choosing a song</a></li>
         <li><a className="inline-flex items-center min-h-11" href="/guides/is-it-safe-to-send-an-anonymous-confession">Posting safely</a></li>

@@ -2,7 +2,6 @@ import { memo, useLayoutEffect, useRef, useState } from "react";
 import { fetchArchiveConfessions } from "../../hooks";
 import { gsap } from "gsap";
 import { ConfessionCard } from "./ConfessionCard";
-import "./CrateMarquee.css";
 
 // Move the real cards around a ring. No clones, duplicate tab stops or extra
 // playback/poke state. CSS translate leaves the existing card rotations intact.

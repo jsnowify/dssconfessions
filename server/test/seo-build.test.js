@@ -6,6 +6,22 @@ const { pathToFileURL } = require("node:url");
 const root = path.resolve(__dirname, "../..");
 const moduleAt = relative => import(pathToFileURL(path.join(root, relative)).href);
 
+test("published answers and guide schema match the posting and reply controls", async () => {
+  const { MAX_REPLIES_PER_CONFESSION } = require("../config/features");
+  const { FAQ_ITEMS } = await moduleAt("client/src/content/faq.js");
+  const { SEND_STEPS } = await moduleAt("client/src/content/how-to-send.js");
+  const { ROUTES_CONFIG, DEFAULT_SITE_URL } = await moduleAt("client/src/seo/routes.js");
+  const answer = id => FAQ_ITEMS.find(item => item.id === id).answer;
+  assert.ok(answer("what-is-dssconfessions").includes("formerly dssconfessions"));
+  assert.ok(answer("how-many-song-replies").includes(`up to ${MAX_REPLIES_PER_CONFESSION} anonymous song replies`));
+  const controls = fs.readFileSync(path.join(root, "client/src/components/ui/ConfessionFeatures.jsx"), "utf8");
+  const removal = controls.match(/\["names_me", "([^"]+)"\]/)[1];
+  assert.ok(answer("how-to-report-confession").includes(removal));
+  const guide = ROUTES_CONFIG["/guides/how-to-send-an-anonymous-song-confession"];
+  const howTo = guide.getJsonLd(DEFAULT_SITE_URL).find(node => node["@type"] === "HowTo");
+  assert.deepEqual(howTo.step.map(({ name, text }) => ({ name, text })), SEND_STEPS);
+});
+
 test("build rejects legacy metadata anywhere in the document and crawler assets", async () => {
   const { checkPublishedOrigin } = await moduleAt("scripts/seo-assets.mjs");
   const old = "https://dssconfessions.vercel.app";
@@ -95,8 +111,15 @@ test("Vercel routes preserve public pages and aliases without a homepage catch-a
     assert.ok(config.rewrites.some(rule => rule.source === alias), alias);
   }
   for (const key of ["to", "search", "id", "confession"]) {
+    for (const source of ["/", "/:path*"]) {
+      assert.ok(config.rewrites.some(rule => rule.source === source && rule.destination === "/private.html" &&
+        rule.has?.some(condition => condition.type === "query" && condition.key === key)));
+    }
     assert.ok(config.headers.some(rule => rule.has?.some(condition => condition.type === "query" && condition.key === key) &&
       rule.headers.some(header => header.key === "X-Robots-Tag" && header.value.includes("noindex"))), key);
+  }
+  for (const source of ["/admin", "/admin/:tab(bots|reports|moderation)", "/confessions/:id", "/confession/:id"]) {
+    assert.ok(config.rewrites.some(rule => rule.source === source && rule.destination === "/private.html"));
   }
   assert.ok(!config.rewrites.some(rule => /\.\*|:path\*/.test(rule.source) && rule.destination === "/index.html"));
   assert.ok(config.rewrites.some(rule => rule.source === "/api/:path*" && rule.destination === "/api/index"));

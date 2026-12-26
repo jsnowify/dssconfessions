@@ -1,7 +1,7 @@
 export const SITE_NAME = "Say It Loud";
-export const SITE_ALTERNATE_NAMES = ["SIL"];
+export const SITE_ALTERNATE_NAMES = ["SIL", "dssconfessions"];
 export const CANONICAL_DEFINITION =
-  "Say It Loud is a free website where anyone can post an anonymous message with a song. Messages are public, and you don’t need an account.";
+  "Say It Loud, formerly dssconfessions, is a free website where you can pair an anonymous public message with a Spotify song. You can share the link without creating an account. If you allow replies, readers can add songs of their own to the same mixtape.";
 
 export const DEFAULT_SITE_URL = "https://sayit-loud.vercel.app";
 export const DEFAULT_LANG = "en";

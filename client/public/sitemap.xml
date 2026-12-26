@@ -50,4 +50,10 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url><loc>https://sayit-loud.vercel.app/guides/unsent-message-with-a-song</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/school-confessions</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/crush</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/friendship</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/apology</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/closure</loc></url>
 </urlset>

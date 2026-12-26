@@ -91,11 +91,11 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
         <div className="form-crate space-y-6">
           <div className="form-intro">
             <h1 className="text-5xl md:text-6xl font-script font-bold text-(--ink) mb-2">
-              Confess
+              Send a Song With a Message
             </h1>
             <p className="text-(--ink-soft) text-body-sm">
-              Leave your untold thoughts here. We'll attach your chosen
-              soundtrack.
+              To send a song anonymously, leave From blank. Your dedication will be public.
+              {" "}<a className="underline" href="/guides/how-to-send-an-anonymous-song-confession">How it works</a>
             </p>
           </div>
 
@@ -229,7 +229,9 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                     <Artwork
                       src={selectedSong.album.images[0].url}
                       className="w-12 h-12 rounded-lg border border-(--ink) object-cover shrink-0"
-                      alt=""
+                      alt={selectedSong.album.name
+                        ? `Album cover for your song dedication, ${selectedSong.album.name}`
+                        : "Album cover for your song dedication"}
                     />
                   ) : (
                     <div className="w-12 h-12 rounded-lg border border-(--ink) bg-(--mustard) flex items-center justify-center shrink-0">

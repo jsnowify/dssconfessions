@@ -73,13 +73,11 @@ export default function RebrandNotice({ hidden = false }) {
       </div>
       <div className="rebrand-notice__body">
         <p className="rebrand-notice__lead">
-          Starting December 24, 2026, DSSConfessions has a new name: Say It Loud.
+          Same idea, new name.
         </p>
         <p>
-          It began as a small school page, and over time people from other places
-          started leaving messages here too. Nothing else changed. Old posts and
-          songs are still here, and anyone can still post anonymously. The new
-          name just makes room for everyone.
+          You can still post a public message without signing up. Pair it with
+          a song and invite people to reply with a track of their own.
         </p>
       </div>
       <div className="rebrand-notice__actions">

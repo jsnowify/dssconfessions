@@ -1,10 +1,12 @@
+import { EDITORIAL_PAGES } from "../seo/pages.js";
+
 /**
  * Parses current window pathname and search query into a structured route.
  */
-export function parseCurrentLocation() {
+export function parseCurrentLocation(location = window.location) {
   const pathname =
-    window.location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
-  const searchParams = new URLSearchParams(window.location.search);
+    location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const searchParams = new URLSearchParams(location.search);
   if (
     pathname === "/admin" ||
     pathname === "/admin/bots" ||
@@ -65,6 +67,9 @@ export function parseCurrentLocation() {
   }
 
   // 7. Guides
+  if (Object.hasOwn(EDITORIAL_PAGES, pathname)) {
+    return { view: pathname, query: "", confessionId: null };
+  }
   if (
     pathname === "/guides/how-to-send-an-anonymous-song-confession" ||
     pathname === "/guides/how-to-send-an-anonymous-confession"

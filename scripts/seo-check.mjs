@@ -50,6 +50,12 @@ async function main() {
   }
   const titles = new Set();
   const descriptions = new Set();
+  const keywordSets = new Set();
+  const privateShell = await fs.readFile(path.join(distDir, "private.html"), "utf8");
+  if (/name="keywords"|application\/ld\+json/i.test(privateShell) ||
+      !privateShell.includes('name="robots" content="noindex, nofollow"')) {
+    throw new Error("Private routes require a noindex shell without keywords or structured data");
+  }
 
   // 1. Verify Brand Assets
   console.log("\n[1/5] Verifying Brand Assets...");
@@ -171,6 +177,15 @@ async function main() {
     // Require one consistent metadata graph and complete public page content.
     for (const route of INDEXABLE_ROUTES) {
       const html = await fs.readFile(path.join(distDir, route === "/" ? "" : route.slice(1), "index.html"), "utf8");
+      const tags = [...html.matchAll(/<meta\s+name="keywords"\s+content="([^"]+)"/gi)];
+      const terms = tags[0]?.[1].split(",").map(term => term.trim().toLowerCase()) || [];
+      const key = [...terms].sort().join(",");
+      if (tags.length !== 1 || tags[0][1] !== ROUTES_CONFIG[route].keywords ||
+          terms.length < 5 || terms.length > 8 || terms.includes("") ||
+          new Set(terms).size !== terms.length || keywordSets.has(key)) {
+        throw new Error(route + " needs one unique keyword set with 5 to 8 distinct terms");
+      }
+      keywordSets.add(key);
       if (/davao del sur|portal\.dssc|PH-DAS|student portal/i.test(html)) throw new Error(route + " contains obsolete local targeting");
       const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
       const alternates = [...html.matchAll(/hreflang="en"/g)];

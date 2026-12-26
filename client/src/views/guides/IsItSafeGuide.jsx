@@ -2,7 +2,10 @@ export default function IsItSafeGuide() {
   return (
     <article className="editorial">
       <h1 className="font-script font-bold">Is It Safe to Send an Anonymous Confession?</h1>
-      <p className="text-body-lg geo-answer-box">You can leave your name off a confession, but the message itself can give you away.</p>
+      <h2>Are anonymous confessions really anonymous?</h2>
+      <p className="text-body-lg geo-answer-box">Leaving From blank hides your name on the card. Your story, song choice or nickname can still identify you to a reader. Posts and song replies are public, and anyone can copy them. Keep anything that needs to stay between two people off the wall.</p>
+      <h2>Is this confession site safe for a school story?</h2>
+      <p>Start with the <a href="/guides/school-confessions">guide to anonymous school confessions</a>. If classmates could recognize someone who hasn’t agreed to be named, keep the note private.</p>
       <h2>Read it as a stranger would</h2>
       <p>A nickname, a date and a specific place together might identify someone. Remove details that could embarrass them or reveal where they live.</p>
       <h2>Plan for a public audience</h2>
