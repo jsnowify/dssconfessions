@@ -14,7 +14,7 @@ function TrackCopy() {
   );
 }
 
-export function CardSkeleton({ lines = 4 }) {
+export function CardSkeleton({ lines = 4, hero = false }) {
   return (
     <div className="record-card card-skeleton" aria-hidden="true">
       <div className="record-card__face">
@@ -23,6 +23,8 @@ export function CardSkeleton({ lines = 4 }) {
           <Placeholder className="w-1/4 h-3" />
         </div>
         <div className="record-message">
+          {/* Only this text node can be filled by the Home bootstrap before hydration. */}
+          {hero && <p className="hero-excerpt read-text whitespace-pre-line line-clamp-5" suppressHydrationWarning>{" "}</p>}
           {Array.from({ length: lines }, (_, i) => (
             <div className="skeleton-line" key={i}>
               <Placeholder className={i === lines - 1 ? "w-3/5 h-1/2" : "w-full h-1/2"} />

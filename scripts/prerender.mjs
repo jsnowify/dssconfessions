@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { canonicalOrigin, sitemapXml, urlInventoryCsv } from "./seo-assets.mjs";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 import { EDITORIAL_PAGES } from "../client/src/seo/pages.js";
+import { normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs";
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
@@ -91,19 +92,31 @@ async function prerender() {
 
       let html = templateHtml.replaceAll(DEFAULT_SITE_URL, siteUrl);
       html = html.replace("</head>", `<meta name="keywords" content="${escapeHtml(config.keywords)}" />\n  </head>`);
-      // The Home shell is also served for some private rewrites. Only hint
-      // the same-origin initial read on a clean Home visit, never a deep link.
+      // Start the same-origin request before blocking stylesheets. Paint plain
+      // text in the existing nosnippet slots while React loads, never in HTML.
       if (route === "/" && !process.env.VITE_API_BASE_URL) {
-        html = html.replace("</head>", `<script>
-      if (location.pathname === "/" && !location.search) {
-        const hint = document.createElement("link");
-        hint.rel = "preload";
-        hint.as = "fetch";
-        hint.crossOrigin = "anonymous";
-        hint.href = "/api/confessions?limit=20";
-        document.head.appendChild(hint);
+        html = html.replace("<head>", `<head><script>
+      if (location.pathname === "/" && !location.search && window.AbortSignal?.timeout) {
+        document.homeFeed = fetch("/api/confessions?limit=20", { signal: AbortSignal.timeout(35000) })
+          .then(response => response.ok ? response.json() : null)
+          .catch(() => null);
       }
-    </script></head>`);
+    </script>`);
+        html = html.replace("</body>", `<script>
+      if (document.homeFeed) {
+        const slots = document.querySelectorAll(".hero-cluster[data-nosnippet] .hero-excerpt");
+        const normalize = ${normalizeWhitespace.toString()};
+        document.homeFeed.then(rows => {
+          if (!Array.isArray(rows)) return;
+          slots.forEach((node, i) => {
+            const text = rows[i]?.content;
+            if (!node.isConnected || typeof text !== "string" || !text.trim()) return;
+            node.textContent = '"' + normalize(text).trim() + '"';
+            node.dataset.ready = "";
+          });
+        });
+      }
+    </script></body>`);
       }
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.

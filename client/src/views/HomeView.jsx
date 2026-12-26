@@ -99,7 +99,7 @@ const HomeView = ({
           <Doodle kind="note" className="hero-note" />
           {isFeedLoading && !feed.length ? (
             [3, 5, 4].map(lines => (
-              <div className="hero-tile" key={lines}><CardSkeleton lines={lines} /></div>
+              <div className="hero-tile" key={lines}><CardSkeleton hero lines={lines} /></div>
             ))
           ) : feed.length ? (
             feed.slice(0, 3).map((c) => (

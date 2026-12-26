@@ -10,6 +10,10 @@
 .hero-tile:nth-of-type(2) .card-skeleton {
   --tile: color-mix(in srgb, var(--mint) 38%, var(--surface));
 }
+.hero-excerpt:not([data-ready]),
+.hero-excerpt[data-ready] ~ .skeleton-line {
+  display: none;
+}
 .skeleton-line {
   height: calc(var(--fs-message) * var(--lh-message, var(--lh-heading)));
   display: flex;

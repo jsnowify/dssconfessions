@@ -76,6 +76,19 @@ try {
       : path === "/api/confessions" ? [fixture] : [];
     return route.fulfill({ json, headers: { "Cache-Control": "no-store" } });
   });
+  // Check early text before hydration, including HTML-like input.
+  const early = await context.newPage();
+  await early.route("**/assets/*.js", route => route.abort());
+  await early.route("**/api/confessions?limit=20", route =>
+    route.fulfill({ json: [{ ...fixture, content: "<b>FixtureNote</b>" }] }));
+  await early.goto(origin + "/");
+  const excerpt = early.locator(".hero-cluster[data-nosnippet] .hero-excerpt[data-ready]");
+  await excerpt.waitFor({ timeout: 5000 });
+  assert.equal(await excerpt.textContent(), '"<b>FixtureNote</b>"');
+  assert.equal(await excerpt.locator("*").count(), 0);
+  assert.doesNotMatch(await early.locator("head").innerHTML(), /Fixture/);
+  assert.doesNotMatch(await early.locator("body").innerText(), /FixtureRecipient|FixtureSender/);
+  await early.close();
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));

@@ -42,11 +42,14 @@ export const useConfessions = ({ enabled = true } = {}) => {
     // A successful post/delete invalidates it even while Home is unmounted.
     if (!enabled || loadedSequence.current === refreshSequence) return;
     const controller = new AbortController();
-    api
-      .get("/api/confessions", {
+    const initial = document.homeFeed;
+    delete document.homeFeed;
+    const request = initial ? initial.then(data => ({ data })) :
+      api.get("/api/confessions", {
         params: { limit: 20 },
         signal: controller.signal,
-      })
+      });
+    request
       .then((res) => {
         if (controller.signal.aborted) return;
         if (!Array.isArray(res.data)) throw new Error("Invalid feed response");
