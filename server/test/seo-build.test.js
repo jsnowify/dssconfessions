@@ -101,6 +101,22 @@ test("preview noindex persists independently of page-level index directives", as
   assert.equal(robotsForEnvironment("noindex, nofollow", "production"), "noindex, nofollow");
 });
 
+test("Homepage robots headers match private keys independently, including empty values", () => {
+  const rules = require("../../vercel.json").headers.filter(rule =>
+    rule.source === "/" && rule.headers.some(h => h.key.toLowerCase() === "x-robots-tag"));
+  const keys = ["to", "search", "id", "confession"];
+  assert.equal(rules.length, keys.length);
+  for (const key of keys) {
+    const rule = rules.find(r => r.has?.[0]?.key === key);
+    assert.deepEqual(rule?.has, [{ type: "query", key }]);
+    assert.deepEqual(rule.headers, [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]);
+  }
+  for (const query of ["", "utm_source=test"]) {
+    const params = new URLSearchParams(query);
+    assert.ok(!rules.some(rule => params.has(rule.has[0].key)));
+  }
+});
+
 test("Vercel routes preserve public pages and aliases without a homepage catch-all", async () => {
   const { INDEXABLE_ROUTES } = await moduleAt("client/src/seo/routes.js");
   const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));

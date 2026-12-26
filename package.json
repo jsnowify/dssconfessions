@@ -18,6 +18,7 @@
     "verify:bots": "node scripts/verify-bots.cjs",
     "verify:updates": "node scripts/verify-story-updates.cjs",
     "check:live": "node scripts/check-live.cjs",
+    "check:robots": "node scripts/check-home-robots.mjs",
     "brand:build": "node scripts/build-brand-assets.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "seo:verify": "node scripts/verify-seo.mjs"
