@@ -5,6 +5,7 @@ const cors = require("cors");
 const axios = require("axios");
 const { getSpotifyToken } = require("./utils/spotify");
 const { createLimiter } = require("./utils/rate-limit");
+const { mountFeedback } = require("./services/feedback");
 const { parseFeedQuery, recipientPattern, createFeedLimiter } = require("./utils/confession-feed");
 const { createSearchTracker } = require("./utils/search-trends");
 const { isDeleteKeyConfigured } = require("./utils/delete-key");
@@ -32,6 +33,7 @@ function createApp({
   background,
   webhook,
   botAi,
+  resendFetch,
 } = {}) {
   const app = express();
   app.disable("x-powered-by");
@@ -96,6 +98,7 @@ function createApp({
     }),
   );
   app.use(express.json({ limit: "10kb" }));
+  mountFeedback(app, { env, getDatabase, resendFetch });
 
   const postLimiter = createLimiter({
     env,

@@ -235,6 +235,39 @@ try {
   await page.waitForFunction(() => document.title.includes("Community Guidelines"));
   assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment));
+  const toggle = page.getByRole("button", { name: "Send feedback", exact: true });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.click();
+  const form = page.locator("#footer-feedback form");
+  const message = form.locator("textarea");
+  await message.fill("Fixture draft");
+  await form.locator("select").selectOption("Bug");
+  await form.locator('input[type=email]').fill("reader@example.org");
+  assert.equal(await message.getAttribute("maxlength"), "2000");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const send = form.getByRole("button");
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/api/feedback", async route => {
+    await pending;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await send.click();
+  try {
+    await form.getByRole("button", { name: "Sending…" }).waitFor();
+    assert.ok(await send.isDisabled());
+  } finally {
+    release();
+  }
+  await form.getByRole("alert").waitFor();
+  await toggle.click();
+  await toggle.click();
+  assert.equal(await message.inputValue(), "Fixture draft");
+  await page.route("**/api/feedback", route => route.fulfill({ json: { ok: true } }));
+  await send.click();
+  await page.getByText("Thanks! Your feedback was sent.").waitFor();
+  await page.getByRole("button", { name: "Send another" }).click();
+  assert.equal(await message.inputValue(), "");
   assert.deepEqual(errors, []);
   console.log(`SEO browser checks passed: ${INDEXABLE_ROUTES.length} pages, with/without JavaScript, automatic feeds, blocked APIs and retry at 360px and 1440px, FAQ, keyboard navigation, metadata (${build.environment || "local production validation"}).`);
 } finally {
