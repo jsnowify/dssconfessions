@@ -19,28 +19,6 @@ import { parseCurrentLocation } from "./utils/routing";
 import { useHydrated } from "./hooks/useHydrated";
 
 const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
-const FeedbackForm = lazy(() => import("./components/ui/FeedbackForm"));
-
-function FooterFeedback() {
-  const [open, setOpen] = useState(false);
-  const [started, setStarted] = useState(false);
-  return (
-    <div className="mt-4">
-      <button type="button" className="btn inline-flex items-center gap-2 px-4 text-button-sm font-bold"
-        aria-expanded={open} aria-controls="footer-feedback"
-        onClick={() => { setStarted(true); setOpen(!open); }}>
-        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="var(--butter)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-          <rect x="2" y="5" width="20" height="15" rx="3" />
-          <path d="m3 7 9 7 9-7" />
-        </svg>
-        Send feedback <span aria-hidden="true">{open ? "−" : "+"}</span>
-      </button>
-      <div id="footer-feedback" hidden={!open}>
-        {started && <Suspense fallback={<p role="status">Loading form…</p>}><FeedbackForm /></Suspense>}
-      </div>
-    </div>
-  );
-}
 
 function ClientOverlays({ view, isMenuOpen, hideNotice }) {
   if (!useHydrated()) return null;
@@ -411,12 +389,11 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       {/* Footer */}
       <footer className="site-footer pt-10 sm:pt-12 pb-28 px-5 sm:px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft)">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 sm:gap-12">
-          <div className="min-w-0 sm:flex-1">
+          <div>
             <PageLink href="/" view="home" setView={handleNavigate} className="site-logo">
               <Logo variant="footer" />
             </PageLink>
             <p className="text-meta mt-1.5">© 2026 Say It Loud</p>
-            <FooterFeedback />
           </div>
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
             {[
