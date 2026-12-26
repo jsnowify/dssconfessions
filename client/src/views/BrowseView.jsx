@@ -25,8 +25,7 @@ const BrowseView = ({
   onSelectConfession,
   searchConfessions,
   initialQuery = "",
-  feedActive,
-  onActivate,
+  onQueryChange,
 }) => {
   const isCachedSearch = Boolean(
     initialQuery &&
@@ -63,7 +62,6 @@ const BrowseView = ({
 
   // Trending searches loader
   useEffect(() => {
-    if (!feedActive) return;
     const controller = new AbortController();
     const loadTrends = async () => {
       try {
@@ -75,7 +73,7 @@ const BrowseView = ({
     };
     void loadTrends();
     return () => controller.abort();
-  }, [feedActive]);
+  }, []);
 
   // Initial archive loader (runs when not searching)
   const loadInitialArchive = useCallback(async (signal) => {
@@ -108,11 +106,11 @@ const BrowseView = ({
 
   useEffect(() => {
     const controller = new AbortController();
-    if (feedActive && !initialQuery) {
+    if (!initialQuery) {
       void loadInitialArchive(controller.signal);
     }
     return () => controller.abort();
-  }, [feedActive, initialQuery, loadInitialArchive]);
+  }, [initialQuery, loadInitialArchive]);
 
   const executeSearch = useCallback(
     async (queryToUse) => {
@@ -259,6 +257,7 @@ const BrowseView = ({
     setIsLoading(false);
     setSearchError(null);
     setSearchQuery("");
+    onQueryChange("");
     setHasSearched(false);
     setSearchResults([]);
     setSearchHasMore(false);
@@ -270,10 +269,7 @@ const BrowseView = ({
         "/browse",
       );
     }
-    if (!cachedArchive.loaded || cachedArchive.items.length === 0) {
-      void loadInitialArchive();
-    }
-  }, [loadInitialArchive]);
+  }, [onQueryChange]);
 
   // Run search if an initial query was passed (from URL or back nav) and not cached
   useEffect(() => {
@@ -288,13 +284,24 @@ const BrowseView = ({
     };
   }, [initialQuery, isCachedSearch, executeSearch]);
 
+  // Keep the route and its robots directive in sync with in-page searches.
+  const submitSearch = (value) => {
+    const term = value.trim().slice(0, 50);
+    if (!term) return;
+    if (term === initialQuery) void executeSearch(term);
+    else {
+      cachedSearch = { query: "", results: [], hasMore: false };
+      onQueryChange(term);
+    }
+  };
+
   const handleChipClick = (name) => {
     setSearchQuery(name);
-    executeSearch(name);
+    submitSearch(name);
   };
 
   return (
-    <div className="browse-view max-w-6xl mx-auto px-6 text-center" data-nosnippet={feedActive ? "" : undefined}>
+    <div className="browse-view max-w-6xl mx-auto px-6 text-center">
       <h1 className="browse-title text-5xl md:text-6xl font-script mb-8 font-bold">
         Browse
       </h1>
@@ -305,7 +312,7 @@ const BrowseView = ({
         Recipient name
       </label>
       <div className="browse-search max-w-2xl mx-auto">
-        <div className="browse-input relative flex-1 min-w-0">
+        <div className="browse-input relative flex-1 min-w-0" data-nosnippet="">
           <span aria-hidden="true">
             <SearchIcon />
           </span>
@@ -317,7 +324,7 @@ const BrowseView = ({
             maxLength={50}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && executeSearch(searchQuery)}
+            onKeyDown={(e) => e.key === "Enter" && submitSearch(searchQuery)}
           />
           {searchQuery ? (
             <button
@@ -332,7 +339,7 @@ const BrowseView = ({
         </div>
         <button
           type="button"
-          onClick={() => executeSearch(searchQuery)}
+          onClick={() => submitSearch(searchQuery)}
           disabled={isLoading}
           aria-busy={isLoading}
           className="btn btn-ink h-14 px-8 font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2 shrink-0"
@@ -346,8 +353,9 @@ const BrowseView = ({
       </p>
 
       {/* Top Charts Trending Chips (visible when not searching) */}
-      {feedActive && !hasSearched && !isLoading && topSearches?.length !== 0 ? (
+      {!hasSearched && !isLoading && topSearches?.length !== 0 ? (
         <section
+          data-nosnippet=""
           aria-label="Trending searches"
           className="mb-10 max-w-2xl mx-auto"
         >
@@ -385,7 +393,7 @@ const BrowseView = ({
               <p className="result-count m-0 text-xl font-bold">
                 {searchResults.length}{" "}
                 {searchResults.length === 1 ? "confession" : "confessions"} for{" "}
-                <span className="font-bold underline decoration-2">
+                <span data-nosnippet="" className="font-bold underline decoration-2">
                   {searchQuery}
                 </span>
               </p>
@@ -418,12 +426,8 @@ const BrowseView = ({
         </div>
       </div>
 
-      <div className="browse-results">
-        {!feedActive ? (
-          <button type="button" className="btn btn-paper px-6 py-3" onClick={onActivate}>
-            Show confessions
-          </button>
-        ) : isLoading ? (
+      <div className="browse-results" data-nosnippet="">
+        {isLoading ? (
           <CardBoardSkeleton search />
         ) : searchError ? (
           <div role="alert" className="col-span-full py-16">
@@ -523,8 +527,8 @@ const BrowseView = ({
         ) : isArchiveLoading && archiveItems.length === 0 ? (
           <CardBoardSkeleton />
         ) : archiveError ? (
-          <div role="alert" className="col-span-full py-16">
-            <p className="error-on-dark font-medium mb-4">{archiveError}</p>
+          <div role="alert" className="state-panel">
+            <p className="mb-4">{archiveError}</p>
             <button
               type="button"
               onClick={() => loadInitialArchive()}

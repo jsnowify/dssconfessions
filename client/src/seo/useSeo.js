@@ -57,7 +57,7 @@ function setJsonLd(data) {
   script.textContent = JSON.stringify(data);
 }
 
-export function useSeo({ view, feedActive, query = "", confessionId = null }) {
+export function useSeo({ view, query = "", confessionId = null }) {
   useLayoutEffect(() => {
     const siteUrl = DEFAULT_SITE_URL;
 
@@ -136,11 +136,10 @@ export function useSeo({ view, feedActive, query = "", confessionId = null }) {
     const config = ROUTES_CONFIG[routePath] || ROUTES_CONFIG["/"];
     const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
 
-    const privateFeed = (view === "home" && feedActive) ||
-      (view === "browse" && (feedActive || query.trim()));
+    const privateSearch = view === "browse" && Boolean(query.trim());
     document.title = config.title;
     setMetaTag('meta[name="description"]', "content", config.description);
-    setMetaTag('meta[name="robots"]', "content", privateFeed ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
+    setMetaTag('meta[name="robots"]', "content", privateSearch ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
     setCanonical(canonicalUrl);
     setHreflang(DEFAULT_LANG, canonicalUrl);
     setHreflang("x-default", canonicalUrl);
@@ -162,10 +161,10 @@ export function useSeo({ view, feedActive, query = "", confessionId = null }) {
     setMetaTag('meta[name="twitter:image"]', "content", `${siteUrl}/og-default.png`);
 
     // Dynamic JSON-LD structured data
-    if (privateFeed) {
+    if (privateSearch) {
       document.getElementById("dynamic-jsonld")?.remove();
     } else if (typeof config.getJsonLd === "function") {
       setJsonLd(config.getJsonLd(siteUrl));
     }
-  }, [view, query, confessionId, feedActive]);
+  }, [view, query, confessionId]);
 }

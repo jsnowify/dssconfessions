@@ -45,10 +45,14 @@ try {
     content: "FixtureNote", created_at: "2026-01-01T00:00:00Z",
     song_name: "Sample", artist_name: "Artist",
   };
-  let reads = 0;
+  const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
+  assert.match(robots, /^Disallow: \/api\/\s*$/m);
+  const reads = new Set();
+  let blocked = false;
   await context.route("**/api/**", route => {
-    reads++;
     const path = new URL(route.request().url()).pathname;
+    reads.add(path);
+    if (blocked) return route.abort("blockedbyclient");
     const json = path === "/api/top-searches" ? [{ term: "FixtureTrend", hits: 5 }]
       : path === "/api/confessions" ? [fixture] : [];
     return route.fulfill({ json });
@@ -84,19 +88,66 @@ try {
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment), route);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: mobile overflow`);
   }
-  assert.equal(reads, 0, "public pages should not fetch private feed data on load");
-  for (const route of ["/", "/browse", "/browse?to=FixtureRecipient"]) {
-    await page.goto(origin + route);
-    if (!route.includes("?")) {
-      await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
-      assert.doesNotMatch(await page.content(), /Fixture/);
-      await page.keyboard.press("Tab");
-    }
-    await page.getByText(/FixtureNote/).first().waitFor({ state: "attached", timeout: 5000 });
-    assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+  const publicRobots = robotsForEnvironment("index, follow", build.environment);
+  const robotsMeta = page.locator('meta[name="robots"]');
+  const assertCleanHead = async () => {
     assert.doesNotMatch(await page.locator("head").innerHTML(), /Fixture|dssconfessions\.vercel\.app/);
-    assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
+  };
+  for (const route of ["/", "/browse", "/browse?to=FixtureRecipient"]) {
+    const response = await page.goto(origin + route);
+    assert.doesNotMatch(await response.text(), /Fixture|class="read-text|class="record-card/);
+    await page.getByText(/FixtureNote/).first().waitFor({ state: "attached", timeout: 5000 });
+    await assertCleanHead();
+    const search = route.includes("?");
+    assert.equal(await robotsMeta.getAttribute("content"), search ? "noindex, nofollow" : publicRobots);
+    assert.equal(await page.locator('script[type="application/ld+json"]').count(), search ? 0 : 1);
+    if (route === "/browse") await page.getByText(/FixtureTrend/).first().waitFor();
+    const publicText = await page.evaluate(() => {
+      const copy = document.body.cloneNode(true);
+      copy.querySelectorAll("[data-nosnippet]").forEach(node => node.remove());
+      return copy.textContent;
+    });
+    assert.doesNotMatch(publicText, /Fixture/);
+    if (route === "/browse") {
+      const input = page.locator("#browse-search-input");
+      await input.fill("FixtureRecipient");
+      await input.press("Enter");
+      await page.locator(".result-count").waitFor();
+      assert.equal(await robotsMeta.getAttribute("content"), "noindex, nofollow");
+      await assertCleanHead();
+      await page.getByLabel("Clear search text").click();
+      assert.equal(await robotsMeta.getAttribute("content"), publicRobots);
+    }
   }
+  blocked = true;
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const route of ["/", "/browse"]) {
+      reads.clear();
+      await page.goto(origin + route);
+      const panel = page.locator(".state-panel[role=alert]");
+      await panel.waitFor({ timeout: 5000 });
+      const notice = page.getByRole("button", { name: "Got it", exact: true });
+      if (await notice.isVisible()) await notice.click();
+      await page.locator('[aria-label="Trending searches"]').waitFor({ state: "detached" });
+      assert.deepEqual([...reads].sort(), route === "/" ? ["/api/confessions"] : ["/api/confessions", "/api/top-searches"]);
+      assert.doesNotMatch(await page.content(), /Fixture|Show (latest )?confessions/);
+      assert.equal(await page.locator(".card-skeleton, .read-text").count(), 0);
+      assert.equal(await robotsMeta.getAttribute("content"), publicRobots);
+      await assertCleanHead();
+      assert.ok(await panel.getByRole("button", { name: /try again/i }).isVisible());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (process.env.FEED_SCREENSHOTS) {
+        await page.screenshot({ path: path.join(process.env.FEED_SCREENSHOTS, (route === "/" ? "home" : "browse") + width + ".png"), fullPage: true });
+      }
+      blocked = false;
+      await panel.getByRole("button").click();
+      await page.getByText(/FixtureNote/).first().waitFor({ state: "attached", timeout: 5000 });
+      blocked = true;
+    }
+  }
+  blocked = false;
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(origin + "/faq");
   await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
   const panel = page.locator("#faq-panel-how-many-song-replies");
@@ -111,7 +162,7 @@ try {
   assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment));
   assert.deepEqual(errors, []);
-  console.log(`SEO browser checks passed: ${INDEXABLE_ROUTES.length} pages, with/without JavaScript, 360px layout, FAQ, keyboard navigation, metadata (${build.environment || "local production validation"}).`);
+  console.log(`SEO browser checks passed: ${INDEXABLE_ROUTES.length} pages, with/without JavaScript, automatic feeds, blocked APIs and retry at 360px and 1440px, FAQ, keyboard navigation, metadata (${build.environment || "local production validation"}).`);
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
