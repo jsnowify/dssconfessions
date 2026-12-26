@@ -32,8 +32,26 @@ test("old host aliases and API take priority over the general page redirect", ()
     ["/submit", "https://sayit-loud.vercel.app/confess", 301],
     ["/guides/how-to-send-an-anonymous-confession", "https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession", 301],
     ["/api/:path*", "https://sayit-loud.vercel.app/api/:path*", 308],
-    ["/:path*", "https://sayit-loud.vercel.app/:path*", 301],
+    ["/", "https://sayit-loud.vercel.app/", 301],
+    ["/:path((?!googledeb4d018bddb3f5c[.]html$).+)", "https://sayit-loud.vercel.app/:path", 301],
   ]);
+});
+
+test("old homepage redirects directly and Google verification stays a static file", () => {
+  const { redirects } = require("../../vercel.json");
+  const home = redirects.find(rule => rule.source === "/");
+  assert.deepEqual(home.has, [{ type: "host", value: "dssconfessions.vercel.app" }]);
+  assert.equal(home.statusCode, 301);
+  assert.equal(home.destination, "https://sayit-loud.vercel.app/");
+
+  const file = "googledeb4d018bddb3f5c.html";
+  const fallback = redirects.at(-1);
+  const pattern = new RegExp("^/" + fallback.source.slice("/:path".length) + "$");
+  assert.ok(!pattern.test("/" + file));
+  assert.ok(pattern.test("/about"));
+  assert.ok(pattern.test("/guides/" + file));
+  assert.equal(fs.readFileSync(path.join(root, "client/public", file), "utf8").trim(),
+    "google-site-verification: " + file);
 });
 
 test("sitemap follows current route configuration and excludes noindex pages and previews", async () => {

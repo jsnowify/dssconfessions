@@ -53,14 +53,25 @@
       "statusCode": 308
     },
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
           "value": "dssconfessions.vercel.app"
         }
       ],
-      "destination": "https://sayit-loud.vercel.app/:path*",
+      "destination": "https://sayit-loud.vercel.app/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!googledeb4d018bddb3f5c[.]html$).+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "dssconfessions.vercel.app"
+        }
+      ],
+      "destination": "https://sayit-loud.vercel.app/:path",
       "statusCode": 301
     }
   ],
