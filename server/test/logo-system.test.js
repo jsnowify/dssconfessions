@@ -55,4 +55,15 @@ test("Logo System & PWA Manifest Suite", async (t) => {
     const maskable = manifest.icons.filter((i) => i.purpose === "maskable");
     assert.ok(maskable.length >= 2, "must provide maskable icons");
   });
+
+  await t.test("app icons are opaque and versioned", async () => {
+    // Phones paint transparent icons black. Installed apps keep the old icon until its URL changes.
+    const sharp = require("sharp");
+    const { icons } = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    for (const src of [...icons.map((i) => i.src), "/apple-touch-icon.png?v="]) {
+      assert.match(src, /\?v=/);
+      const { isOpaque } = await sharp(path.join(publicDir, src.split("?")[0])).stats();
+      assert.ok(isOpaque, `${src} must be opaque`);
+    }
+  });
 });
