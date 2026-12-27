@@ -1,19 +1,45 @@
 import { CardSkeleton, CardBoardSkeleton } from "../components/ui/Skeletons";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useRef, useState } from "react";
 import "../components/ui/CrateMarquee.css";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import Vinyl from "../components/ui/Vinyl";
 import Doodle from "../components/ui/Doodle";
 import StepCard from "../components/ui/StepCard";
 import PageLink from "../components/ui/PageLink";
+import NotifyButton from "../components/ui/NotifyButton";
 import ReaderFontToggle from "../components/ui/ReaderFontToggle";
 
 // Keep GSAP and the full board off the hero cards' critical path.
-const CrateMarquee = lazy(() => import("../components/ui/CrateMarquee"));
+const loadBoard = () => import("../components/ui/CrateMarquee");
+const CrateMarquee = lazy(loadBoard);
 
 function FreshBoard({ feed, onSelectConfession }) {
   const placeholder = useRef(null);
   const [nearby, setNearby] = useState(false);
+  // Building twenty cards mid-swipe freezes a phone, so build them in the first
+  // quiet moment after loading. Scrolling close to the board still forces it.
+  useEffect(() => {
+    if (nearby || !feed.length) return;
+    let stopped = false;
+    let handle;
+    const idle = window.requestIdleCallback || ((task) => setTimeout(task, 200));
+    const cancel = window.cancelIdleCallback || clearTimeout;
+    const build = () => {
+      if (stopped) return;
+      if (document.documentElement.hasAttribute("data-scrolling")) handle = idle(build);
+      else startTransition(() => setNearby(true));
+    };
+    const start = () => loadBoard().then(() => {
+      if (!stopped) handle = idle(build);
+    }, () => {});
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      stopped = true;
+      cancel(handle);
+      window.removeEventListener("load", start);
+    };
+  }, [nearby, feed.length]);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -143,6 +169,7 @@ const HomeView = ({
             <p className="feed-subtitle text-body-sm">
               The latest anonymous song confessions on our public wall.
             </p>
+            <NotifyButton className="mt-4 max-w-sm mx-auto sm:mx-0" />
           </div>
           <div className="w-full sm:w-auto flex flex-col items-center sm:items-end">
             <ReaderFontToggle variant="list" />

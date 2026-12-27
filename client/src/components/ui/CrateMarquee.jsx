@@ -84,6 +84,8 @@ function mountMarquee(board, feed, setStories) {
   }
 
   function tick(_, elapsed) {
+    // Give the page's own scroll every frame it needs.
+    if (document.documentElement.hasAttribute("data-scrolling")) return;
     for (const column of columns) {
       if (hover?.column === column || pressed?.column === column ||
           focused?.column === column || column.expanded) continue;

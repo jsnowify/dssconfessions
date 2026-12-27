@@ -13,6 +13,7 @@ const { mountBots } = require("./bots/routes");
 const { mountModeration } = require("./admin/moderation");
 const { mountFeatures } = require("./features");
 const { mountOg } = require("./og");
+const { createPush } = require("./push");
 const {
   databaseContext,
   instrumentDatabase,
@@ -31,6 +32,7 @@ function createApp({
   getToken = getSpotifyToken,
   background,
   webhook,
+  pushSend,
   botAi,
 } = {}) {
   const app = express();
@@ -144,10 +146,15 @@ function createApp({
     });
   });
 
+  const push = createPush({ env, getDatabase, background, send: pushSend });
+  push.mount(app);
+
   const submitConfession = createConfessionSubmission({ env, getDatabase, spotify, getToken });
   app.post("/api/confess", postLimiter, async (req, res) => {
     try {
-      return res.json(await submitConfession(req.body));
+      const receipt = await submitConfession(req.body);
+      res.json(receipt);
+      return push.notify("post", receipt.id);
     } catch (error) {
       if (!(error instanceof SubmissionError)) {
         return res.status(503).json({ error: "Saving is unavailable. Please try again shortly." });
@@ -289,6 +296,7 @@ function createApp({
     background,
     readLimiter,
     webhook,
+    notify: push.notify,
   });
   mountOg(app, { readLimiter });
 

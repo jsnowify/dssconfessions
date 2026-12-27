@@ -1880,30 +1880,22 @@ input[type="radio"] {
   animation: scrubber-heartbeat 1.6s ease-in-out infinite;
 }
 
-/* 4. Heart particle float trail (transform & opacity only) */
-@keyframes scrubber-heart-float {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) scale(0.6) rotate(0deg);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(calc(var(--sway, 0px) * 0.4), calc(var(--rise, 36px) * -0.35)) scale(1.05) rotate(calc(var(--rot, 0deg) * 0.5));
-  }
-  70% {
-    opacity: 0.85;
-    transform: translate(var(--sway, 0px), calc(var(--rise, 36px) * -0.8)) scale(0.9) rotate(var(--rot, 0deg));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--sway, 0px) * 1.25), calc(var(--rise, 36px) * -1)) scale(0.7) rotate(calc(var(--rot, 0deg) * 1.25));
-  }
-}
+/* 4. Heart particles: a fixed set of nodes animated from MixtapeScrubber */
 .scrubber-heart-particle {
   position: absolute;
   pointer-events: none;
   user-select: none;
-  animation: scrubber-heart-float var(--dur, 900ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  top: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+html[data-scrolling] :is(
+  .hero-tile, .new-year-sticker, .new-year-disc, .placeholder-shape,
+  .scrubber-idle-bob, .scrubber-idle-spin, .scrubber-heartbeat
+),
+html[data-scrolling] .new-year-sticker::before {
+  animation-play-state: paused;
 }
 
 /* 5. Reduced motion override: disable all idle animations and heart particles */
@@ -1980,7 +1972,7 @@ a:focus-visible .logo-mark .logo-heart,
 .new-confessions__actions { display: flex; gap: 10px; margin-top: 12px; }
 .new-confessions__actions .btn { min-height: 44px; padding: 8px 15px; font-size: var(--fs-button-sm); }
 @media (max-width: 480px) { .new-confessions { right: 16px; padding: 14px; gap: 10px; } }
-body:has(dialog[open]) .new-confessions { visibility: hidden; }
+.new-confessions[inert] { visibility: hidden; }
 
 /* Animated Audio Visualizer Border for Active Reply Track */
 .reply-track--active {

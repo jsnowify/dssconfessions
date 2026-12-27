@@ -59,7 +59,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
         { ...formData, content: normalizeWhitespace(formData.content).trim() },
         selectedSong,
       );
-      onPosted(receipt.deleteKey);
+      onPosted(receipt);
       setFormData({ to: "", from: "", content: "", allowReplies: true });
       resetSong();
       fetchFeed();

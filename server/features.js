@@ -17,6 +17,7 @@ function mountFeatures(
     background = () => {},
     readLimiter,
     webhook = fetch,
+    notify = () => {},
   },
 ) {
   const safe = (handler) => async (req, res) => {
@@ -283,6 +284,7 @@ function mountFeatures(
         const list = Array.isArray(latestRows) ? latestRows : [];
         const count = list.length;
         const max = config.MAX_REPLIES_PER_CONFESSION;
+        notify("reply", req.params.id);
         return res.status(201).json({
           reply: list[list.length - 1],
           meta: {
@@ -311,6 +313,7 @@ function mountFeatures(
 
       const count = data.count;
       const max = data.max || config.MAX_REPLIES_PER_CONFESSION;
+      notify("reply", req.params.id);
       res.status(201).json({
         reply: data.reply,
         meta: {

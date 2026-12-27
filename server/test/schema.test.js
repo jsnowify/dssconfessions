@@ -153,6 +153,9 @@ test("one-file catch-up repairs legacy, partial and current schemas without losi
   const feedMigration = readFileSync(join(__dirname, "../../supabase/migrations/20261020014012_optimized_confession_feed.sql"), "utf8");
   await db.exec(feedMigration);
   await db.exec(feedMigration);
+  const pushMigration = readFileSync(join(__dirname, "../../supabase/migrations/20261227100000_push_notifications.sql"), "utf8");
+  await db.exec(pushMigration);
+  await db.exec(pushMigration);
   assert.deepEqual(
     (
       await db.query(
@@ -169,7 +172,7 @@ test("one-file catch-up repairs legacy, partial and current schemas without losi
   await db.exec("set role service_role");
   const output = [];
   const check = await checkSchema(sqlClient(db), (line) => output.push(line));
-  assert.deepEqual(check, { passed: 54, failed: 0 }, output.join("\n"));
+  assert.deepEqual(check, { passed: 65, failed: 0 }, output.join("\n"));
   assert.ok(!output.join(" ").includes("fixture-only-hash"));
   assert.equal(
     (
@@ -224,7 +227,7 @@ test("checker fails on missing columns/functions and never prints rows or diagno
     },
   };
   const result = await checkSchema(client, (line) => output.push(line));
-  assert.equal(result.failed, 54);
+  assert.equal(result.failed, 65);
   assert.equal(result.passed, 0);
   assert.ok(
     output.some((line) =>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
+import NotifyButton from "./NotifyButton";
 
-export default function DeleteKeyReceipt({ deleteKey, onSaved }) {
+export default function DeleteKeyReceipt({ deleteKey, confessionId, onSaved }) {
   const [status, setStatus] = useState("");
   useEffect(() => {
     const warn = (event) => {
@@ -66,6 +67,7 @@ export default function DeleteKeyReceipt({ deleteKey, onSaved }) {
       <p role="status" className="my-4">
         {status}
       </p>
+      {confessionId && <NotifyButton confessionId={confessionId} className="mb-5" />}
       <button
         type="button"
         className="btn btn-primary w-full py-3"

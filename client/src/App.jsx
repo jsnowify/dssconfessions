@@ -450,7 +450,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       </footer>
       {deleteReceipt && (
         <DeleteKeyReceipt
-          deleteKey={deleteReceipt}
+          deleteKey={deleteReceipt.deleteKey}
+          confessionId={deleteReceipt.id}
           onSaved={() => {
             setDeleteReceipt(null);
             handleNavigate("home");

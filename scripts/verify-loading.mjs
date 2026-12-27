@@ -77,7 +77,7 @@ async function check(browser, width) {
     await fits();
     home();
     await show(".hero-tile img.placeholder-shape");
-    // The board loads only when the reader scrolls near it.
+    // The board loads when the page is idle or the reader scrolls near it.
     await page.locator(".fresh-feed").scrollIntoViewIfNeeded();
     await show(".crate-marquee article");
     cover();

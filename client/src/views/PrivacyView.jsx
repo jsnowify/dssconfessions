@@ -9,6 +9,9 @@ export default function PrivacyView() {
       <h2>What the site stores</h2>
       <p>We store posts, replies, song details and Poke counts. We also keep search terms and counts for recipient searches that find a match. Popular searches may appear on Browse.</p>
       <p>Your browser remembers your reading preference and which posts and replies you’ve reported. Share images are created on your device.</p>
+      <h2>Notifications</h2>
+      <p>Notifications are off unless you turn them on. If you do, we store the notification address your browser gives us, its encryption keys, and whether you chose new confessions or replies to a specific confession. That links your browser to the confessions you follow, but not to your name.</p>
+      <p>Notifications never include names or message text. They travel through your browser’s own service, such as Google, Apple, Mozilla or Microsoft. Turning off every notification deletes the stored address. We also delete it when your browser reports that it no longer works.</p>
       <h2>Abuse prevention and reports</h2>
       <p>The server uses your IP address to create coded values that limit requests and prevent repeated searches from inflating the counts. Reports use a separate coded value to check for repeated reports. The application stores those values for these checks instead of the raw address.</p>
       <p>Reports include the content being reported and the reason you select. Moderators can review reports and hide or remove content. A report does not guarantee removal.</p>

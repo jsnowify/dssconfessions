@@ -10,6 +10,7 @@
     "dev": "node --watch index.js",
     "test": "node --test",
     "check:schema": "node scripts/check-schema.js",
+    "push:keys": "node scripts/push-keys.js",
     "admin:password": "node scripts/set-admin-password.js"
   },
   "keywords": [],

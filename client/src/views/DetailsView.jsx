@@ -4,6 +4,7 @@ import { recipientLabel, getSpecialRecipientRole } from "../utils/confession-lab
 import { useState } from "react";
 import ShareDialog from "../components/ui/ShareDialog";
 import ConfessionFeatures from "../components/ui/ConfessionFeatures";
+import NotifyButton from "../components/ui/NotifyButton";
 import ReaderFontToggle from "../components/ui/ReaderFontToggle";
 
 const DetailsView = ({
@@ -137,6 +138,7 @@ const DetailsView = ({
             SENT VIA SAY IT LOUD • FROM:{" "}
             {selectedConfession.sender_from || "ANONYMOUS"}
           </p>
+          <NotifyButton confessionId={selectedConfession.id} className="mt-5 text-center max-w-sm" />
           <ConfessionFeatures
             key={selectedConfession.id}
             data={selectedConfession}

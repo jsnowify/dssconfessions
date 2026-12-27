@@ -44,6 +44,8 @@ const columns = {
     "reporter_hash",
     "created_at",
   ],
+  push_subscriptions: ["id", "endpoint", "p256dh", "auth", "new_posts", "created_at"],
+  push_watches: ["subscription_id", "confession_id"],
 };
 const privateColumns = ["key", "hits", "expires_at"];
 const functions = [
@@ -115,6 +117,21 @@ const functions = [
     name: "poke_confession",
     args: { p_confession_id: "not-a-uuid", p_amount: 1 },
     expected: "22P02",
+  },
+  {
+    name: "save_push",
+    args: { p_endpoint: "", p_browser_key: "", p_auth: "" },
+    expected: "Invalid push subscription",
+  },
+  {
+    name: "push_recipients",
+    args: { p_confession_id: "not-a-uuid" },
+    expected: "22P02",
+  },
+  {
+    name: "remove_push",
+    args: { p_endpoints: "{}" },
+    expected: "Invalid push endpoints",
   },
 ];
 

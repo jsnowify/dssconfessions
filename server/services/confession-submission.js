@@ -1,3 +1,4 @@
+const { randomUUID } = require("node:crypto");
 const { validateConfessionInput } = require("../utils/validation");
 const { verifiedTrack } = require("../utils/verified-track");
 const {
@@ -70,9 +71,10 @@ function createConfessionSubmission({ env, getDatabase, spotify, getToken }) {
         if (error) throw error;
         return result;
       }
-      const { error } = await getDatabase().from("confessions").insert([row]);
+      const id = randomUUID();
+      const { error } = await getDatabase().from("confessions").insert([{ id, ...row }]);
       if (error) throw error;
-      return { status: "success", deleteKey };
+      return { status: "success", deleteKey, id };
     } catch {
       throw new SubmissionError(
         503,

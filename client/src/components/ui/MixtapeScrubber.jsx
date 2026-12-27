@@ -8,16 +8,19 @@ import {
 
 export { SCRUBBER_CONFIG };
 
+// Safari has no requestIdleCallback.
+const whenIdle = (task) =>
+  window.requestIdleCallback
+    ? window.requestIdleCallback(task, { timeout: 2000 })
+    : setTimeout(task, 300);
+
 export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" }) {
-  const [progress, setProgress] = useState(0);
   const [isScrollable, setIsScrollable] = useState(false);
-  const [totalReadingSeconds, setTotalReadingSeconds] = useState(210);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [rotation, setRotation] = useState(0);
   const [isIdle, setIsIdle] = useState(false);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
@@ -31,8 +34,20 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       Boolean(window.matchMedia?.("(pointer: coarse)")?.matches),
   );
 
+  // Scroll position is written straight to these nodes. Rendering React on every
+  // scroll frame is too slow for phones.
   const trackRef = useRef(null);
+  const playheadRef = useRef(null);
+  const playedRef = useRef(null);
+  const discRef = useRef(null);
+  const timeRef = useRef(null);
+  const heartsRef = useRef(null);
+  const heartAnimationsRef = useRef([]);
+  const progressRef = useRef(0);
+  const trackWidthRef = useRef(0);
+  const totalSecondsRef = useRef(210);
   const scrollTimeoutRef = useRef(null);
+  const settleTimeoutRef = useRef(null);
   const rafIdRef = useRef(null);
   const maxScrollRef = useRef(0);
   const lastScrollYRef = useRef(0);
@@ -44,14 +59,39 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
   const idleTimerRef = useRef(null);
   const idleHeartTimerRef = useRef(null);
 
-  // Pre-allocated particle pool
-  const poolRef = useRef(null);
-  if (poolRef.current === null) {
-    poolRef.current = createParticlePool(SCRUBBER_CONFIG.MAX_PARTICLES_DESKTOP);
-  }
+  // Pre-allocated particle nodes, reused in turn
+  const [pool] = useState(() =>
+    createParticlePool(SCRUBBER_CONFIG.MAX_PARTICLES_DESKTOP),
+  );
   const nextParticleIdxRef = useRef(0);
   const colorIdxRef = useRef(0);
-  const [activeParticles, setActiveParticles] = useState([]);
+
+  const paint = useCallback(
+    (percent, scrollTop) => {
+      const playhead = playheadRef.current;
+      if (!playhead) return;
+      progressRef.current = percent;
+      playhead.style.translate = `${(percent / 100) * trackWidthRef.current}px 0`;
+      playhead.style.scale = percent <= 0 || percent >= 100 ? "1.08" : "1";
+      playedRef.current.style.strokeDashoffset = 165 - (percent / 100) * 165;
+      if (!prefersReducedMotion) {
+        discRef.current.style.transform = `rotate(${(scrollTop * 0.4) % 360}deg)`;
+      }
+
+      // Text and ARIA change far less often than the position does.
+      const total = totalSecondsRef.current;
+      const time = formatPretendTime(percent, total);
+      const duration = formatPretendTime(100, total);
+      const rounded = Math.round(percent);
+      const label = `${rounded}% of page (${time} of ${duration} reading time)`;
+      if (playhead.getAttribute("aria-valuetext") === label) return;
+      playhead.setAttribute("aria-valuenow", rounded);
+      playhead.setAttribute("aria-valuetext", label);
+      timeRef.current.textContent = time;
+      timeRef.current.title = `Estimated reading time: ${duration}`;
+    },
+    [prefersReducedMotion],
+  );
 
   // Detect media query changes
   useEffect(() => {
@@ -98,20 +138,10 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     return () => observer.disconnect();
   }, []);
 
-  // Recycle a finished particle back into the pool
-  const deactivateParticle = useCallback((id) => {
-    const item = poolRef.current[id];
-    if (item) {
-      item.active = false;
-    }
-    setActiveParticles((prev) => prev.filter((p) => p.id !== id));
-  }, []);
-
   // Spawn a heart particle using the pre-allocated pool
   const spawnHeart = useCallback(
     (xPercent, swayBias = 0) => {
       if (prefersReducedMotion) return;
-      const now = Date.now();
       const maxParticles = isCoarse
         ? SCRUBBER_CONFIG.MAX_PARTICLES_MOBILE
         : SCRUBBER_CONFIG.MAX_PARTICLES_DESKTOP;
@@ -129,24 +159,24 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       const color = colors[colorIdxRef.current % colors.length];
       colorIdxRef.current = (colorIdxRef.current + 1) % colors.length;
 
-      const pool = poolRef.current;
-      const idx = nextParticleIdxRef.current;
-      nextParticleIdxRef.current = (nextParticleIdxRef.current + 1) % maxParticles;
+      const idx = nextParticleIdxRef.current % maxParticles;
+      nextParticleIdxRef.current = (idx + 1) % maxParticles;
 
-      const item = pool[idx];
-      item.key = `${idx}-${now}-${Math.random()}`;
-      item.active = true;
-      item.x = Math.max(0, Math.min(100, xPercent));
-      item.size = size;
-      item.color = color;
-      item.dur = dur;
-      item.rise = rise;
-      item.sway = sway;
-      item.rot = rot;
-      item.expiresAt = now + dur;
-
-      setActiveParticles(
-        pool.slice(0, maxParticles).filter((p) => p.active && p.expiresAt > now),
+      const heart = heartsRef.current?.children[idx];
+      if (!heart) return;
+      // Keep our own handles: getAnimations() would force a style recalculation.
+      heartAnimationsRef.current[idx]?.cancel();
+      heart.style.left = `${Math.max(0, Math.min(100, xPercent))}%`;
+      heart.style.width = heart.style.height = `${size}px`;
+      heart.style.color = color;
+      heartAnimationsRef.current[idx] = heart.animate(
+        [
+          { opacity: 1, transform: "translate(0, 0) scale(0.6) rotate(0deg)" },
+          { opacity: 1, transform: `translate(${sway * 0.4}px, ${rise * -0.35}px) scale(1.05) rotate(${rot * 0.5}deg)`, offset: 0.3 },
+          { opacity: 0.85, transform: `translate(${sway}px, ${rise * -0.8}px) scale(0.9) rotate(${rot}deg)`, offset: 0.7 },
+          { opacity: 0, transform: `translate(${sway * 1.25}px, ${-rise}px) scale(0.7) rotate(${rot * 1.25}deg)` },
+        ],
+        { duration: dur, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     },
     [prefersReducedMotion, isCoarse],
@@ -239,7 +269,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
 
       idleHeartTimerRef.current = setTimeout(() => {
         if (!document.hidden && !isHidden) {
-          spawnHeart(progress, 0);
+          spawnHeart(progressRef.current, 0);
         }
         scheduleNextIdleHeart();
       }, delay);
@@ -250,7 +280,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     return () => {
       if (idleHeartTimerRef.current) clearTimeout(idleHeartTimerRef.current);
     };
-  }, [effectiveIsIdle, isHidden, progress, spawnHeart]);
+  }, [effectiveIsIdle, isHidden, spawnHeart]);
 
   // Update scroll bounds and scrollability
   const updateBounds = useCallback(() => {
@@ -260,16 +290,13 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     const clientHeight = docEl.clientHeight;
     const max = Math.max(0, scrollHeight - clientHeight);
     maxScrollRef.current = max;
+    trackWidthRef.current = trackRef.current?.clientWidth || 0;
     setIsScrollable(max > 20);
 
     const current = window.scrollY;
     const p = max > 0 ? Math.min(100, Math.max(0, (current / max) * 100)) : 0;
-    setProgress(p);
-
-    if (!prefersReducedMotion) {
-      setRotation((current * 0.4) % 360);
-    }
-  }, [prefersReducedMotion]);
+    paint(p, current);
+  }, [paint]);
 
   // Dynamic page-specific reading time calculation based strictly on active page content
   const updateReadingTime = useCallback(() => {
@@ -280,7 +307,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       document.body;
     if (!mainEl) return;
     const seconds = calculateReadingTimeSeconds(mainEl);
-    setTotalReadingSeconds(seconds);
+    totalSecondsRef.current = seconds;
   }, []);
 
   // Update reading time and reset scroll tracking when route / activeView changes
@@ -300,8 +327,12 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       mutationObserver = new MutationObserver(() => {
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
-          updateReadingTime();
           updateBounds();
+          // Counting words copies the page text, so wait for a free moment.
+          whenIdle(() => {
+            updateReadingTime();
+            paint(progressRef.current, window.scrollY);
+          });
         }, 150);
       });
       mutationObserver.observe(mainEl, {
@@ -315,30 +346,34 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       cancelAnimationFrame(rafId);
       if (mutationObserver) mutationObserver.disconnect();
     };
-  }, [activeView, updateReadingTime, updateBounds]);
+  }, [activeView, updateReadingTime, updateBounds, paint]);
 
   // Track scroll position throttled with rAF
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    // Looping decorations wait while the page moves (see index.css).
+    const root = document.documentElement;
+    const settle = () => root.removeAttribute("data-scrolling");
     const onScroll = () => {
+      if (!root.hasAttribute("data-scrolling")) root.setAttribute("data-scrolling", "");
+      clearTimeout(settleTimeoutRef.current);
+      settleTimeoutRef.current = setTimeout(settle, 180);
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
 
       rafIdRef.current = requestAnimationFrame(() => {
         const max = maxScrollRef.current;
         const current = window.scrollY;
         const p = max > 0 ? Math.min(100, Math.max(0, (current / max) * 100)) : 0;
-        setProgress(p);
-
-        if (!prefersReducedMotion) {
-          setRotation((current * 0.4) % 360);
-        }
+        paint(p, current);
 
         const now = performance.now();
         const scrollDelta = Math.abs(current - lastScrollYRef.current);
         const isMoving = scrollDelta >= SCRUBBER_CONFIG.MIN_VELOCITY_PX;
+        // Phones get half as many hearts while scrolling.
         const canEmit =
-          now - lastEmitTimeRef.current >= SCRUBBER_CONFIG.EMIT_INTERVAL_MS;
+          now - lastEmitTimeRef.current >=
+          SCRUBBER_CONFIG.EMIT_INTERVAL_MS * (isCoarse ? 2 : 1);
 
         // Emit heart trail while moving with velocity
         if (isMoving && canEmit && !prefersReducedMotion) {
@@ -386,6 +421,8 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
 
     return () => {
       cancelAnimationFrame(initRaf);
+      clearTimeout(settleTimeoutRef.current);
+      settle();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", updateBounds);
       if (resizeObserver) resizeObserver.disconnect();
@@ -394,7 +431,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       if (idleHeartTimerRef.current) clearTimeout(idleHeartTimerRef.current);
     };
-  }, [updateBounds, prefersReducedMotion, resetIdle, spawnHeart, spawnBurst]);
+  }, [updateBounds, paint, prefersReducedMotion, isCoarse, resetIdle, spawnHeart, spawnBurst]);
 
   // Jump or Drag handler using Pointer Events
   const updateScrollFromPointer = (clientX) => {
@@ -407,10 +444,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     const max = maxScrollRef.current;
     const targetScroll = (newProgress / 100) * max;
 
-    setProgress(newProgress);
-    if (!prefersReducedMotion) {
-      setRotation((targetScroll * 0.4) % 360);
-    }
+    paint(newProgress, targetScroll);
 
     const now = performance.now();
     if (
@@ -496,14 +530,14 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
         behavior: prefersReducedMotion ? "instant" : "smooth",
       });
       if (!prefersReducedMotion) {
-        spawnHeart(progress, swayBias);
+        spawnHeart(progressRef.current, swayBias);
       }
       resetIdle();
     }
   };
 
   const handleRewind = () => {
-    spawnBurst(progress);
+    spawnBurst(progressRef.current);
     window.scrollTo({
       top: 0,
       behavior: prefersReducedMotion ? "instant" : "smooth",
@@ -604,28 +638,16 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
           >
             {/* Heart Particle Layer (aria-hidden, pointer-events-none) */}
             <div
+              ref={heartsRef}
               className="absolute inset-0 pointer-events-none overflow-visible"
               aria-hidden="true"
             >
-              {activeParticles.map((p) => (
-                <svg
-                  key={p.key}
-                  className="scrubber-heart-particle"
-                  onAnimationEnd={() => deactivateParticle(p.id)}
-                  style={{
-                    left: `${p.x}%`,
-                    top: "50%",
-                    width: `${p.size}px`,
-                    height: `${p.size}px`,
-                    color: p.color,
-                    "--dur": `${p.dur}ms`,
-                    "--rise": `${p.rise}px`,
-                    "--sway": `${p.sway}px`,
-                    "--rot": `${p.rot}deg`,
-                  }}
-                >
-                  <use href="#scrubber-heart-symbol" fill="currentColor" />
-                </svg>
+              {pool.map((slot) => (
+                <span key={slot.id} className="scrubber-heart-particle">
+                  <svg width="100%" height="100%">
+                    <use href="#scrubber-heart-symbol" fill="currentColor" />
+                  </svg>
+                </span>
               ))}
             </div>
 
@@ -654,34 +676,26 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeDasharray="165"
-                strokeDashoffset={165 - (progress / 100) * 165}
-                style={{
-                  transition: isDragging ? "none" : "stroke-dashoffset 0.1s linear",
-                }}
+                strokeDashoffset="165"
+                ref={playedRef}
               />
             </svg>
 
             {/* Mini Vinyl Playhead Slider */}
             <div
+              ref={playheadRef}
               role="slider"
               tabIndex={0}
               onKeyDown={handleKeyDown}
               aria-label="Page position"
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={Math.round(progress)}
-              aria-valuetext={`${Math.round(progress)}% of page (${formatPretendTime(progress, totalReadingSeconds)} of ${formatPretendTime(100, totalReadingSeconds)} reading time)}`}
+              aria-valuenow={0}
               style={{
-                left: `${progress}%`,
-                transform: `translate(-50%, -50%) ${
-                  isDragging
-                    ? "scale(1.2) rotate(8deg)"
-                    : progress <= 0 || progress >= 100
-                      ? "scale(1.08)"
-                      : "scale(1)"
-                }`,
+                transform: `translate(-50%, -50%)${isDragging ? " scale(1.2) rotate(8deg)" : ""}`,
+                transition: "transform 100ms",
               }}
-              className="absolute top-1/2 w-6 h-6 flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing rounded-full shadow-[2px_2px_0_var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) transition-transform duration-100 bg-(--ink)"
+              className="absolute left-0 top-1/2 w-6 h-6 flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing rounded-full shadow-[2px_2px_0_var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) bg-(--ink)"
             >
               {/* Nested Wrapper 1: Soft heartbeat pulse during idle */}
               <div
@@ -703,10 +717,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
                     viewBox="0 0 24 24"
                     width="24"
                     height="24"
-                    style={{
-                      transform: prefersReducedMotion ? "none" : `rotate(${rotation}deg)`,
-                      transition: isDragging ? "none" : "transform 0.05s linear",
-                    }}
+                    ref={discRef}
                     className="w-full h-full"
                     aria-hidden="true"
                   >
@@ -763,10 +774,10 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
           {/* Decorative mm:ss Readout (aria-hidden) */}
           <span
             aria-hidden="true"
-            title={`Estimated reading time: ${formatPretendTime(100, totalReadingSeconds)}`}
+            ref={timeRef}
             className="text-meta font-bold text-(--ink-soft) shrink-0 min-w-10 text-center select-none"
           >
-            {formatPretendTime(progress, totalReadingSeconds)}
+            00:00
           </span>
         </div>
       </aside>

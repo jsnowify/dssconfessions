@@ -93,7 +93,9 @@
 .new-year-player > div > span { display: block; font-size: var(--fs-meta); }
 .new-year-player .btn { min-height: 44px; padding: 8px 18px; font-size: var(--fs-button-sm); }
 .new-year-card .new-year-card__hint { min-height: 1.6em; margin-top: 8px; font-size: var(--fs-meta); }
-body:has(dialog[open]) :is(.new-year-sticker, .new-year-card) { visibility: hidden; }
+/* Modal marks its background inert. Avoid body:has() here: it restyles the whole
+   page every time anything is inserted, which made scrolling stutter. */
+.new-year[inert] :is(.new-year-sticker, .new-year-card) { visibility: hidden; }
 
 @media (max-width: 1023px) {
   .new-year-card { bottom: max(96px, calc(84px + env(safe-area-inset-bottom))); }
