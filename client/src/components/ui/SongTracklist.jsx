@@ -1,7 +1,8 @@
-import { Artwork, Placeholder, PlayerFrame, TracklistSkeleton, SongResultsSkeleton } from "./Skeletons";
+import { Artwork, PlayerFrame, TracklistSkeleton, SongResultsSkeleton } from "./Skeletons";
 import { useState, useRef, useEffect } from "react";
 import { useSongSearch } from "../../hooks";
 import Vinyl from "./Vinyl";
+import Doodle from "./Doodle";
 
 const PASTEL_COLORS = [
   "var(--sky)",
@@ -52,7 +53,6 @@ export default function SongTracklist({
 
   const count = meta?.count ?? replies.length;
   const max = meta?.max ?? 500;
-  const meterSegments = Math.min(max, 10);
   const canReply = meta?.canReply ?? (allowReplies && count < max);
   const spotsLeft = Math.max(0, max - count);
 
@@ -104,20 +104,7 @@ export default function SongTracklist({
     setBrokenImages((prev) => ({ ...prev, [replyId]: true }));
   };
 
-  // Micro-copy generation
-  let statusMicroCopy = "";
-  if (!allowReplies) {
-    statusMicroCopy = "Song replies are turned off for this confession.";
-  } else if (count >= max) {
-    statusMicroCopy = `This mixtape is full (${count}/${max} songs)`;
-  } else if (spotsLeft === 1) {
-    statusMicroCopy = "Last spot! Make it count.";
-  } else if (spotsLeft <= 4) {
-    statusMicroCopy = `Only ${spotsLeft} spots left — pick the right song`;
-  } else {
-    statusMicroCopy = `${spotsLeft} spots left on this mixtape`;
-  }
-
+  // Each state is said once: here, on the open row, or in the banner below.
   const nextTrackNum = String(count + 1).padStart(2, "0");
   const nextTrackColor = PASTEL_COLORS[count % PASTEL_COLORS.length];
 
@@ -128,68 +115,32 @@ export default function SongTracklist({
       aria-labelledby="tracklist-heading"
     >
       {/* Tracklist Header */}
-      <div className="tracklist-header pb-4 border-b-2 border-(--ink)">
-        <div className="tracklist-header__copy">
-          <h2
-            id="tracklist-heading"
-            className="font-script text-3xl md:text-4xl font-bold text-(--ink)"
-          >
-            Mixtape tracklist
-          </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-            {loading && meta === null ? (
-              <Placeholder className="h-4 w-44" />
-            ) : (
-              <p className="text-meta text-(--ink-soft)">
-                {statusMicroCopy}
-              </p>
-            )}
-            {!authorKey && onUnlockAuthor && count > 0 && (
-              <button
-                type="button"
-                className="min-h-11 text-meta text-(--ink-soft) hover:text-(--ink) underline cursor-pointer"
-                onClick={onUnlockAuthor}
-              >
-                Author? Manage replies
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Compact capacity meter, independent of the number of reply slots. */}
-        <div
-          className="capacity-meter"
-          role="img"
-          aria-label={`${count} of ${max} reply slots filled`}
+      <div className="tracklist-header">
+        <h2
+          id="tracklist-heading"
+          className="font-script text-3xl md:text-4xl font-bold text-(--ink)"
         >
-          <div className="capacity-meter__dots" aria-hidden="true">
-          {Array.from({ length: meterSegments }).map((_, idx) => {
-            const isFilled = idx < Math.ceil((count / max) * meterSegments);
-            return (
-              <span
-                key={idx}
-                className={`capacity-meter__dot ${
-                  isFilled
-                    ? "bg-(--ink) border border-(--ink)"
-                    : "border-2 border-dashed border-(--ink-soft) bg-transparent opacity-50"
-                }`}
-                aria-hidden="true"
-              >
-                {isFilled && (
-                  <span className="w-1 h-1 rounded-full bg-(--pink)" />
-                )}
-              </span>
-            );
-          })}
-          </div>
+          Mixtape tracklist
+        </h2>
+        {!(loading && meta === null) && (
           <span
-            className="capacity-meter__count"
-            aria-hidden="true"
+            className="tracklist-count"
+            role="img"
+            aria-label={`${count} of ${max} reply slots filled`}
           >
             {count}/{max}
           </span>
-        </div>
+        )}
       </div>
+      {!authorKey && onUnlockAuthor && count > 0 && (
+        <button
+          type="button"
+          className="min-h-11 text-meta text-(--ink-soft) hover:text-(--ink) underline cursor-pointer"
+          onClick={onUnlockAuthor}
+        >
+          Author? Manage replies
+        </button>
+      )}
 
       {/* Author Management Banner (when unlocked) */}
       {authorKey && (
@@ -231,21 +182,8 @@ export default function SongTracklist({
       {/* Tracklist Rows & Composer */}
       {(!loading || replies.length > 0) && !error && (
         <div className="mt-5 space-y-3">
-          {/* Empty State Banner (0 replies) */}
-          {count === 0 && (
-            <div className="p-4 rounded-xl border-2 border-dashed border-(--ink-soft) bg-white/50 text-center mb-3">
-              <p className="font-script text-2xl text-(--ink) font-bold mb-1">
-                No songs on this mixtape yet!
-              </p>
-              <p className="text-meta text-(--ink-soft)">
-                Track 01 is waiting for you. Choose a song to start the
-                tracklist.
-              </p>
-            </div>
-          )}
-
           {/* Rendered Tracks */}
-          <ol className="space-y-3">
+          {replies.length > 0 && <ol className="space-y-3">
             {replies.slice(0, visibleCount).map((item, index) => {
               const trackNum = String(index + 1).padStart(2, "0");
               const trackColor = PASTEL_COLORS[index % PASTEL_COLORS.length];
@@ -440,7 +378,7 @@ export default function SongTracklist({
                 </li>
               );
             })}
-          </ol>
+          </ol>}
           {visibleCount < replies.length && (
             <button
               type="button"
@@ -456,25 +394,37 @@ export default function SongTracklist({
           {canReply && (
             <div className="mt-3">
               {!composerOpen ? (
-                /* Collapsed Trigger Button */
+                /* Same columns as a filled track: number, sleeve, title, action. */
                 <button
                   type="button"
-                  className="w-full text-left border-2 border-dashed border-(--ink) rounded-xl p-3.5 bg-white/70 hover:bg-white transition-all shadow-[2px_2px_0_var(--ink)] flex items-center justify-between gap-3 min-h-12 cursor-pointer group"
+                  className="tracklist-open group"
                   onClick={handleOpenComposer}
                 >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-meta flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
-                      style={{ backgroundColor: nextTrackColor }}
-                    >
-                      {nextTrackNum}
-                    </span>
-                    <span className="font-bold text-sm text-(--ink) group-hover:underline">
+                  <span
+                    className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-meta flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
+                    style={{ backgroundColor: nextTrackColor }}
+                  >
+                    {nextTrackNum}
+                  </span>
+                  <span className="tracklist-open__sleeve">
+                    <Doodle kind="note" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <strong className="block text-body font-bold text-(--ink) group-hover:underline">
                       Add your song
+                    </strong>
+                    <span className="block text-meta text-(--ink-soft)">
+                      {count === 0
+                        ? "Be the first to reply"
+                        : spotsLeft === 1
+                          ? "Last spot on this mixtape"
+                          : spotsLeft <= 4
+                            ? `Only ${spotsLeft} spots left`
+                            : "Reply with a track"}
                     </span>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap px-3 py-1 rounded-full border-2 border-(--ink) bg-(--butter) text-meta font-bold text-(--ink) shadow-[1px_1px_0_var(--ink)]">
-                    + Add
+                  </span>
+                  <span className="tracklist-open__add">
+                    <Doodle kind="plus" />
                   </span>
                 </button>
               ) : (
@@ -652,36 +602,12 @@ export default function SongTracklist({
             </div>
           )}
 
-          {/* Remaining Open Slot Placeholders */}
-          {canReply && spotsLeft > 1 && (
-            <div className="space-y-2 pt-1">
-              {/* Show up to 2 empty dashed outline slots */}
-              {Array.from({ length: Math.min(2, spotsLeft - 1) }).map(
-                (_, idx) => {
-                  const slotIndex = count + 1 + idx;
-                  const slotNum = String(slotIndex + 1).padStart(2, "0");
-                  return (
-                    <div
-                      key={slotIndex}
-                      className="p-3 rounded-xl border-2 border-dashed border-(--ink-soft)/40 bg-white/30 flex items-center gap-3 opacity-60"
-                    >
-                      <span className="w-7 h-7 rounded-lg border-2 border-dashed border-(--ink-soft) font-bold text-meta flex items-center justify-center shrink-0 text-(--ink-soft)">
-                        {slotNum}
-                      </span>
-                      <span className="text-meta text-(--ink-soft)">
-                        Slot {slotNum} · Waiting for a song...
-                      </span>
-                    </div>
-                  );
-                },
-              )}
-
-              {/* Summary pill if more than 3 total empty slots */}
-              {spotsLeft > 3 && (
-                <div className="text-center py-2 px-3 rounded-lg border border-dashed border-(--ink-soft)/40 bg-white/20 text-meta font-medium text-(--ink-soft)">
-                  + {spotsLeft - 3} more open spots on this mixtape
-                </div>
-              )}
+          {/* A short tape reads as unfinished, like blank lines on a cassette card. */}
+          {canReply && !composerOpen && count < 3 && spotsLeft > 2 && (
+            <div className="tracklist-lines" aria-hidden="true">
+              {[count + 2, count + 3].map((n) => (
+                <span key={n}>{String(n).padStart(2, "0")}</span>
+              ))}
             </div>
           )}
 
@@ -703,7 +629,7 @@ export default function SongTracklist({
 
           {/* Disabled State Banner */}
           {!allowReplies && (
-            <div className="p-4 rounded-xl border-2 border-dashed border-(--ink-soft) bg-white/40 text-center">
+            <div className="p-4 rounded-xl border-2 border-(--ink) bg-(--surface) text-center">
               <p className="text-meta text-(--ink-soft)">
                 Song replies are turned off for this confession.
               </p>
