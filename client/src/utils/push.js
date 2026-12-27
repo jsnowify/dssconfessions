@@ -3,17 +3,21 @@ import { api } from "../hooks";
 const KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY?.trim();
 const STORAGE = "push-choices";
 
-// iPhone and iPad allow notifications only from the installed app.
-export const needsInstall = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-    ? !window.matchMedia("(display-mode: standalone)").matches
-    : false;
+const STANDALONE = "(display-mode: standalone)";
+
+const isInstalled = () =>
+  window.matchMedia(STANDALONE).matches || navigator.standalone === true;
+
+// Installing on desktop moves the open page into the app window without a reload.
+export function watchInstalled(onChange) {
+  const query = window.matchMedia(STANDALONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 export const canNotify = () =>
-  Boolean(KEY) &&
-  (needsInstall() ||
-    ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window));
+  Boolean(KEY) && isInstalled() &&
+  "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 function readChoices() {
   try {

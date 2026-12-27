@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { useHydrated } from "../../hooks/useHydrated";
-import { canNotify, isOn, needsInstall, setNotify } from "../../utils/push";
+import { useState, useSyncExternalStore } from "react";
+import { canNotify, isOn, setNotify, watchInstalled } from "../../utils/push";
 
 function Toggle({ confessionId, className }) {
   const [on, setOn] = useState(() => isOn(confessionId));
@@ -8,8 +7,6 @@ function Toggle({ confessionId, className }) {
   const [status, setStatus] = useState("");
 
   const toggle = async () => {
-    if (needsInstall())
-      return setStatus("On iPhone and iPad, tap Share, then Add to Home Screen. Open Say It Loud from there and turn this on.");
     setBusy(true);
     setStatus("");
     try {
@@ -20,6 +17,8 @@ function Toggle({ confessionId, className }) {
     } catch (error) {
       setStatus(error.blocked
         ? "Notifications are blocked. Allow them for this site in your browser settings, then try again."
+        : error.name === "AbortError"
+        ? "This browser couldn’t connect to its notification service. Check that push messaging is on in your browser settings, then try again."
         : "That didn’t work. Check your connection and try again.");
     } finally {
       setBusy(false);
@@ -46,8 +45,11 @@ function Toggle({ confessionId, className }) {
   );
 }
 
-// Hidden until notifications are configured and this browser supports them.
+const hidden = () => false;
+
+// Shown only inside the installed app, once notifications are configured and supported.
 export default function NotifyButton({ confessionId, className = "" }) {
-  if (!useHydrated() || !canNotify()) return null;
+  const visible = useSyncExternalStore(watchInstalled, canNotify, hidden);
+  if (!visible) return null;
   return <Toggle key={confessionId || "new"} confessionId={confessionId} className={className} />;
 }
