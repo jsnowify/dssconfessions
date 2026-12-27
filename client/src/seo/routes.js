@@ -13,6 +13,7 @@ import {
 } from "./identity.js";
 import { SEND_STEPS } from "../content/how-to-send.js";
 import { FAQ_ITEMS } from "../content/faq.js";
+import { SONG_PICKS } from "../content/songs.js";
 import { EDITORIAL_PAGES, PAGE_KEYWORDS } from "./pages.js";
 export * from "./identity.js";
 
@@ -55,11 +56,6 @@ const WEBSITE_NODE = (siteUrl) => ({
   inLanguage: DEFAULT_LANG,
   about: TOPIC,
   publisher: PUBLISHER_ORG(siteUrl),
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${siteUrl}/browse?to={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
 });
 
 const WEBAPP_NODE = (siteUrl) => ({
@@ -135,12 +131,30 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
   };
 }
 
+function songListNode(siteUrl, path, name) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${siteUrl}${path}#songs`,
+    name,
+    itemListElement: SONG_PICKS[path].map(([title, artist], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "MusicRecording",
+        name: title,
+        byArtist: { "@type": "MusicGroup", name: artist },
+      },
+    })),
+  };
+}
+
 export const ROUTES_CONFIG = {
   "/": {
     path: "/",
-    title: "Say It Loud — Anonymous Song Confessions & Replies",
+    title: "Say It Loud: Anonymous Confession Website With Songs",
     description:
-      "Pair a public message with a Spotify song. Share the link and invite anonymous song replies to build a mixtape together. No account needed.",
+      "Post an anonymous confession with a Spotify song. Search your name for messages, share the link and get song replies. Free, no account needed.",
     robots: "index, follow",
     ogType: "website",
     h1: "say it loud.",
@@ -152,7 +166,7 @@ export const ROUTES_CONFIG = {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
-        name: "Say It Loud — Anonymous Song Confessions & Replies",
+        name: "Say It Loud: Anonymous Confession Website With Songs",
         url: `${siteUrl}/`,
         description: CANONICAL_DEFINITION,
         inLanguage: DEFAULT_LANG,
@@ -372,7 +386,7 @@ export const ROUTES_CONFIG = {
     ogType: "article",
     h1: "How to Send an Anonymous Song Confession",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-26T00:00:00Z",
+    dateModified: "2026-12-27T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
       {
@@ -387,7 +401,7 @@ export const ROUTES_CONFIG = {
         description:
           "How to write a message, attach a song and save your Delete Key.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-26T00:00:00Z",
+        dateModified: "2026-12-27T00:00:00Z",
       }),
       {
         "@context": "https://schema.org",
@@ -421,7 +435,7 @@ export const ROUTES_CONFIG = {
     ogType: "article",
     h1: "How to Choose a Song for Your Confession",
     datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-24T00:00:00Z",
+    dateModified: "2026-12-27T00:00:00Z",
     breadcrumbs: [
       { name: "Home", item: "/" },
       {
@@ -436,7 +450,7 @@ export const ROUTES_CONFIG = {
         description:
           "Choose songs to confess your feelings, thank a friend or say goodbye. Compare OPM picks and match the tone of your dedication to the moment.",
         datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
+        dateModified: "2026-12-27T00:00:00Z",
       }),
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -484,15 +498,16 @@ export const ROUTES_CONFIG = {
   },
 };
 
-for (const [path, { label, h1, description }] of Object.entries(EDITORIAL_PAGES)) {
+for (const [path, { label, h1, description, datePublished, dateModified }] of Object.entries(EDITORIAL_PAGES)) {
   const breadcrumbs = [{ name: "Home", item: "/" }, { name: label, item: path }];
   ROUTES_CONFIG[path] = {
-    path, h1, description, breadcrumbs,
+    path, h1, description, breadcrumbs, datePublished, dateModified,
     title: h1 + " | Say It Loud",
     robots: "index, follow",
     ogType: "article",
     getJsonLd: siteUrl => [
-      guideArticleNode(siteUrl, { path, headline: h1, description }),
+      guideArticleNode(siteUrl, { path, headline: h1, description, datePublished, dateModified }),
+      ...(SONG_PICKS[path] ? [songListNode(siteUrl, path, h1)] : []),
       breadcrumbList(siteUrl, breadcrumbs),
     ],
   };

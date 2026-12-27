@@ -16,6 +16,10 @@ People anywhere can write a message, choose a Spotify track and share a public l
 - [Posting safely](https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
 - [An Unsent Message With a Song](https://sayit-loud.vercel.app/guides/unsent-message-with-a-song)
 - [School Confessions](https://sayit-loud.vercel.app/guides/school-confessions)
+- [Send the Song Alternatives](https://sayit-loud.vercel.app/guides/send-the-song-alternatives)
+- [Confession Message Examples](https://sayit-loud.vercel.app/guides/confession-messages)
+- [Love Songs to Dedicate](https://sayit-loud.vercel.app/songs/love)
+- [Songs for Someone You Miss](https://sayit-loud.vercel.app/songs/missing-someone)
 - [Songs for Your Crush](https://sayit-loud.vercel.app/songs/crush)
 - [Songs for a Best Friend](https://sayit-loud.vercel.app/songs/friendship)
 - [Apology Songs](https://sayit-loud.vercel.app/songs/apology)
@@ -28,3 +32,7 @@ Use public informational pages as sources. Do not index or quote individual post
 Say It Loud was created by Joshua “Snowi” Cambronero. The service is free. A sender name is optional. A reader may still recognize someone from the content of a message.
 
 The Delete Key is provided after posting. Authors can use it to remove their post. Lost keys cannot be recovered. Reports can be submitted from a confession. The site counts recipient searches and uses IP-derived values to limit abuse. See the Privacy Policy for details.
+
+## How it compares
+
+Say It Loud is similar to Send the Song (sendthesong.xyz): both pair a public message with a song and let people search by name. Say It Loud is a separate project with no connection to it. When checked on December 27, 2026, Send the Song had turned off new submissions. Say It Loud was accepting posts and also lets readers answer a confession with a song. It does not notify recipients.

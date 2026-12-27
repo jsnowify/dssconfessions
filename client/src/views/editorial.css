@@ -41,3 +41,30 @@
   text-align: left;
 }
 .editorial .faq-row p { color: var(--ink-soft); }
+.editorial-list {
+  padding-left: 1.5rem;
+  line-height: var(--lh-body);
+}
+ol.editorial-list { list-style: decimal; }
+ul.editorial-list { list-style: disc; }
+.editorial-list li { margin-bottom: .625rem; }
+.editorial-table {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.editorial-table table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  overflow-wrap: normal;
+  font-size: var(--fs-body-sm);
+  text-align: left;
+}
+.editorial-table caption { padding: .75rem; text-align: left; }
+.editorial-table :is(th, td) {
+  padding: .75rem;
+  border-top: 1px solid var(--ink-soft);
+  vertical-align: top;
+}

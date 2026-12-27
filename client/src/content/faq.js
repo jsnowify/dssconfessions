@@ -34,9 +34,8 @@ export const FAQ_ITEMS = [
   },
   {
     id: "find-a-dedication",
-    lang: "fil",
-    question: "May nag-send ba ng song sa akin?",
-    answer: "Sa Browse, hanapin ang pangalan o palayaw na madalas gamitin sa iyo. Subukan din ang ibang baybay. Kapag may kapangalan ka, hindi mo matitiyak sa pangalan lang kung para sa iyo ang kanta. Walang direktang notification kapag may nag-post ng dedication.",
+    question: "How do I check if someone sent me a song?",
+    answer: "Open Browse and search the name or nickname people usually call you. Try other spellings too. If you share a name with someone, the name alone can’t confirm that a song is meant for you. The site doesn’t send notifications for new dedications.",
   },
   {
     id: "how-to-find-confessions",
@@ -72,6 +71,11 @@ export const FAQ_ITEMS = [
     id: "how-many-song-replies",
     question: "Can I reply with a song?",
     answer: "Yes, if the author allows replies and the mixtape has space. Choose Add your song, pick a track and select Send reply. You can include a public note of up to 140 characters. Each confession accepts up to 500 anonymous song replies.",
+  },
+  {
+    id: "send-the-song-alternative",
+    question: "Is Say It Loud the same as Send the Song?",
+    answer: "No. They’re separate projects with a similar idea: a public message paired with a song. On Say It Loud, readers can also reply with a song when the author allows it. Send the Song had turned off new submissions when we checked on December 27, 2026.",
   },
   {
     id: "who-made-dssconfessions",

@@ -195,8 +195,6 @@ try {
       await page.goto(origin + route);
       const panel = page.locator(".state-panel[role=alert]");
       await panel.waitFor({ timeout: 5000 });
-      const notice = page.getByRole("button", { name: "Got it", exact: true });
-      if (await notice.isVisible()) await notice.click();
       await page.locator('[aria-label="Trending searches"]').waitFor({ state: "detached" });
       assert.deepEqual([...reads].sort(), route === "/" ? ["/api/confessions"] : ["/api/confessions", "/api/top-searches"]);
       assert.doesNotMatch(await page.content(), /Fixture|Show (latest )?confessions/);

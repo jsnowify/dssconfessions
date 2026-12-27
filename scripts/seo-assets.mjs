@@ -22,7 +22,7 @@ export function sitemapXml(siteUrl = DEFAULT_SITE_URL, environment = "") {
   const origin = canonicalOrigin(siteUrl);
   const urls = Object.values(ROUTES_CONFIG)
     .filter(config => robotsForEnvironment(config.robots, environment).split(/[,\s]+/).includes('index'))
-    .map(config => `  <url><loc>${origin}${config.path}</loc></url>`);
+    .map(({ path, dateModified }) => `  <url><loc>${origin}${path}</loc>${dateModified ? `<lastmod>${dateModified.slice(0, 10)}</lastmod>` : ""}</url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 

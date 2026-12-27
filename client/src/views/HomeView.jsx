@@ -6,7 +6,6 @@ import Vinyl from "../components/ui/Vinyl";
 import Doodle from "../components/ui/Doodle";
 import StepCard from "../components/ui/StepCard";
 import PageLink from "../components/ui/PageLink";
-import { WriteIcon, SearchIcon, ListenIcon } from "../components/icons/Index";
 import ReaderFontToggle from "../components/ui/ReaderFontToggle";
 
 // Keep GSAP and the full board off the hero cards' critical path.
@@ -59,22 +58,14 @@ const HomeView = ({
             say it{" "}
             <span className="hero-loud">
               loud.
-              <svg aria-hidden="true" viewBox="0 0 220 24">
-                <path
-                  d="M3 15Q40 0 76 12T145 11T217 8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Doodle kind="underline" />
             </span>
           </h1>
           <p className="text-lg md:text-xl mb-3">
             Some things are easier to say with a song.
           </p>
           <p className="text-xs text-(--ink-soft) mb-8">
-            Confess with a song. Pair a public message with a Spotify track and invite someone to reply with a song of their own.
+            Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own.
           </p>
           <div className="hero-actions flex flex-wrap gap-4">
             {tellStory}
@@ -123,37 +114,23 @@ const HomeView = ({
           <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/guides/how-to-send-an-anonymous-song-confession">How It Works</a>
         </h2>
         <div className="steps-grid">
-          <svg
-            className="step-path"
-            aria-hidden="true"
-            viewBox="0 0 1000 60"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M 0 30 Q 125 5, 250 30 T 500 30 Q 625 5, 750 30 T 1000 30"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeDasharray="6 8"
-            />
-          </svg>
           <StepCard
             number="01"
             title="Write it"
             description="Pick a song and write a public message. Leave From blank to appear as Anonymous."
-            icon={<WriteIcon />}
+            art="letter"
           />
           <StepCard
             number="02"
             title="Find it"
             description="Search a nickname on Browse or share the link yourself. We don’t notify the recipient."
-            icon={<SearchIcon />}
+            art="crate"
           />
           <StepCard
             number="03"
             title="Reply with a song"
             description="When replies are open, add a song and an optional note to the mixtape."
-            icon={<ListenIcon />}
+            art="cassette"
           />
         </div>
       </section>

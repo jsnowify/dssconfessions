@@ -69,18 +69,16 @@ async function check(browser, width) {
     const home = hold("confessions");
     const cover = hold("cover");
     await page.goto(origin);
-    const rebrandNotice = page.getByRole("complementary", { name: "DSSConfessions is now Say It Loud" });
-    await rebrandNotice.waitFor();
     await show(".crate-placeholder");
     assert.equal(await page.locator(".hero-tile .card-skeleton").count(), 3);
     assert.equal(await page.locator(".crate-marquee").count(), 0);
     if (mobile) assert.equal(await page.locator(".placeholder-shape").first()
       .evaluate(e => getComputedStyle(e).animationName), "none");
     await fits();
-    await rebrandNotice.getByRole("button", { name: "Got it" }).click();
-    await rebrandNotice.waitFor({ state: "detached" });
     home();
     await show(".hero-tile img.placeholder-shape");
+    // The board loads only when the reader scrolls near it.
+    await page.locator(".fresh-feed").scrollIntoViewIfNeeded();
     await show(".crate-marquee article");
     cover();
     await show(".hero-tile img.media-ready");

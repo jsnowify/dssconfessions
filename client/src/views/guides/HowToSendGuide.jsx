@@ -11,11 +11,11 @@ export default function HowToSendGuide() {
           <p>{text}</p>
         </section>
       ))}
-      <section lang="fil">
-        <h2>Paano mag-confess sa crush gamit ang kanta?</h2>
-        <p>Kung gusto mong mag-send ng song sa crush mo, pumili ng kantang tugma sa nararamdaman mo. Para mag-confess anonymously, iwanang blangko ang From. Huwag isama ang buong pangalan niya o mga detalyeng makakapagpakilala sa inyong dalawa. Makikita ng iba ang post.</p>
+      <section>
+        <h2>How do I confess to my crush with a song?</h2>
+        <p>Pick a song that matches how you feel, then leave From blank so your name doesn’t appear. Don’t include your crush’s full name or details that could identify either of you. Other people can see the post.</p>
       </section>
-      <p>Still deciding? Compare <a href="/songs/crush">songs for your crush</a> or try <a href="/guides/unsent-message-with-a-song">writing an unsent message</a> first.</p>
+      <p>Still deciding? Compare <a href="/songs/crush">songs for your crush</a>, borrow from these <a href="/guides/confession-messages">confession message examples</a> or try <a href="/guides/unsent-message-with-a-song">writing an unsent message</a> first.</p>
       <h2>How do I share the post?</h2>
       <p>Find your post on <a href="/browse">Browse</a> using the nickname you entered. Open it, choose Share and select Copy link. Anyone with the link can read the message and any public replies.</p>
       <p>Need help <a href="/guides/how-to-choose-a-song-for-your-confession">choosing a song</a>? You can also review <a href="/guides/is-it-safe-to-send-an-anonymous-confession">what to leave out</a> before posting.</p>

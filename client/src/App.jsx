@@ -12,22 +12,28 @@ import DeleteKeyReceipt from "./components/ui/DeleteKeyReceipt";
 import Toast from "./components/ui/Toast";
 import Logo from "./components/ui/Logo";
 import NewConfessionsNotice from "./components/ui/NewConfessionsNotice";
-import RebrandNotice from "./components/ui/RebrandNotice";
 import { useSeo } from "./seo/useSeo";
 import { routeViews } from "./route-views";
 import { parseCurrentLocation } from "./utils/routing";
 import { useHydrated } from "./hooks/useHydrated";
+import { useNewYearSeason } from "./hooks/useNewYearSeason";
 
 const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
+const NewYearNote = lazy(() => import("./components/ui/NewYearNote"));
 
 function ClientOverlays({ view, isMenuOpen, hideNotice }) {
+  const newYear = useNewYearSeason();
   if (!useHydrated()) return null;
   return (
     <>
       <Suspense fallback={null}>
         <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
       </Suspense>
-      <RebrandNotice hidden={hideNotice} />
+      {newYear && (
+        <Suspense fallback={null}>
+          <NewYearNote view={view} hidden={hideNotice} />
+        </Suspense>
+      )}
     </>
   );
 }
@@ -302,8 +308,24 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
     [handleNavigate, view, browseQuery],
   );
 
+  // Guide pages use plain links. While the New Year song plays, open them
+  // in-app because a full page load would stop it.
+  const keepSongPlaying = (event) => {
+    const link = event.target.closest?.("a[href]");
+    const audio = document.getElementById("new-year-audio");
+    if (!link || !audio || audio.paused || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target || link.hasAttribute("download")) return;
+    const url = new URL(link.href);
+    if (url.origin !== window.location.origin || url.search ||
+        url.pathname === window.location.pathname || !Object.hasOwn(ROUTES_CONFIG, url.pathname)) return;
+    event.preventDefault();
+    handleNavigate(parseCurrentLocation(url).view);
+    if (url.hash) window.history.replaceState(window.history.state, "", url.pathname + url.hash);
+  };
+
   return (
-    <div className="site-shell min-h-screen flex flex-col font-sans selection:bg-(--ink) selection:text-(--sleeve) overflow-x-hidden">
+    <div onClick={keepSongPlaying} className="site-shell min-h-screen flex flex-col font-sans selection:bg-(--ink) selection:text-(--sleeve) overflow-x-hidden">
       {view !== "details" && (
         <Navbar
           view={view}
@@ -399,6 +421,11 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
             {[
               ["Explore", [["Home", "/", "home"], ["Browse", "/browse", "browse"], ["Send a Message", "/confess", "submit"], ["About", "/about", "about"]]],
               ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/dssc-confessions", "dssc-landing"], ["Privacy Policy", "/privacy", "privacy"]]],
+              ["Songs & Words", [
+                "/guides/confession-messages", "/songs/crush", "/songs/love", "/songs/missing-someone",
+                "/guides/send-the-song-alternatives",
+              ].map(path => [EDITORIAL_PAGES[path].label, path, path])
+                .concat([["All Songs by Feeling", "/guides/how-to-choose-a-song-for-your-confession", "guide-choose-song"]])],
             ].map(([heading, links]) => (
               <nav key={heading} aria-label={heading}>
                 <h2 className="text-overline font-bold uppercase text-(--ink) mb-2.5">{heading}</h2>
@@ -435,7 +462,6 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         isMenuOpen={isMenuOpen}
         hideNotice={
           view === "bot-admin" ||
-          (view === "home" && hasNewPosts) ||
           isMenuOpen ||
           Boolean(deleteReceipt)
         }

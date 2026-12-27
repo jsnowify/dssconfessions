@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { chromium } from "playwright";
+import { C, box, ink, pen, record, reseed, turn } from "./build-illustrations.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -49,6 +50,8 @@ function createIcoFromPngs(pngBuffers) {
   ]);
 }
 
+const ICON_PAPER = "#FFF2B8";
+
 async function main() {
   console.log("🎨 Building Say It Loud Brand Assets...");
 
@@ -86,10 +89,11 @@ async function main() {
   await fs.writeFile(path.join(publicDir, "favicon.ico"), icoData);
 
   for (const [size, file] of [[180, "apple-touch-icon.png"], [192, "icon-192.png"], [512, "icon-512.png"]]) {
-    await sharp(brandIcon, { density: 288 }).resize(size, size).png().toFile(path.join(publicDir, file));
+    // iOS paints transparent icons black, so give the ink signature paper to sit on.
+    await sharp(brandIcon, { density: 288 }).resize(size, size).flatten({ background: ICON_PAPER }).png().toFile(path.join(publicDir, file));
   }
 
-  // 5. Generate maskable PWA icons (20% safe zone padding on transparent background)
+  // 5. Generate maskable PWA icons (20% safe zone padding on the paper colour)
   console.log("Generating icon-maskable-192.png and icon-maskable-512.png...");
   for (const size of [192, 512]) {
     const inner = Math.round(size * 0.64); // 18-20% margin on each side
@@ -103,7 +107,7 @@ async function main() {
         width: size,
         height: size,
         channels: 4,
-        background: "transparent",
+        background: ICON_PAPER,
       },
     })
       .composite([
@@ -119,168 +123,35 @@ async function main() {
 
   // 6. Generate og-default.png (1200x630) using Playwright for exact font fidelity
   console.log("Generating og-default.png (1200x630) with Playwright...");
-  const markSvgBase64 = markSvgBuffer.toString("base64");
+  reseed(73);
+  const sleeve = pts => turn(pts, 5, [790, 320]);
+  const note = pts => turn(pts, -5, [715, 380]);
+  const art = [
+    record(950, 292, 212, C.coral),
+    box(sleeve([[618, 138], [956, 138], [956, 500], [618, 500]]), C.blue, { w: 7, off: [7, 7] }),
+    pen(sleeve([[642, 166], [642, 320], [643, 474]]), { w: 3 }, "#9fb6ff"),
+    box(note([[560, 268], [868, 268], [868, 496], [560, 496]]), null, { w: 6 }),
+    // A torn strip of tape holds the note to the sleeve.
+    `<path fill="${C.pink}" d="M${note([[660, 250], [764, 250], [758, 259], [765, 268], [759, 277], [764, 288], [660, 288], [666, 278], [659, 269], [665, 260]]).map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}Z"/>`,
+  ].join("");
   const ogHtml = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      width: 1200px;
-      height: 630px;
-      background: #F6F9FF;
-      color: #1F2A44;
-      font-family: 'Inter', sans-serif;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 60px 80px;
-      position: relative;
-    }
-    /* Subtle decorative background wash pattern */
-    .bg-circle-1 {
-      position: absolute;
-      top: -100px;
-      right: -100px;
-      width: 480px;
-      height: 480px;
-      border-radius: 50%;
-      background: #EAF1FF;
-      z-index: 1;
-    }
-    .bg-circle-2 {
-      position: absolute;
-      bottom: -120px;
-      left: 360px;
-      width: 380px;
-      height: 380px;
-      border-radius: 50%;
-      background: #FFE1D3;
-      opacity: 0.35;
-      z-index: 1;
-    }
-    .content {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #FFF2B8;
-      border: 2px solid #1F2A44;
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 3px 3px 0 #1F2A44;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .lockup {
-      display: flex;
-      align-items: center;
-      gap: 36px;
-      margin: auto 0;
-    }
-    .logo-img {
-      object-fit: contain;
-      width: 144px;
-      height: 144px;
-      flex-shrink: 0;
-    }
-    .titles {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .wordmark {
-      font-family: 'Caveat', cursive;
-      font-size: 88px;
-      font-weight: 700;
-      line-height: 1;
-      color: #1F2A44;
-      letter-spacing: -0.01em;
-    }
-    .tagline {
-      font-size: 26px;
-      font-weight: 600;
-      color: #3F6AE8;
-      line-height: 1.3;
-    }
-    .subtitle {
-      font-size: 19px;
-      font-weight: 400;
-      color: #56627F;
-    }
-    .bottom-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 2px solid #1F2A44;
-      padding-top: 24px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      color: #56627F;
-    }
-    .pills-row {
-      display: flex;
-      gap: 12px;
-    }
-    .tag-pill {
-      background: #FFFFFF;
-      border: 2px solid #1F2A44;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-size: 13px;
-      color: #1F2A44;
-      box-shadow: 2px 2px 0 #1F2A44;
-    }
-  </style>
-</head>
-<body>
-  <div class="bg-circle-1"></div>
-  <div class="bg-circle-2"></div>
-  <div class="content">
-    <div class="top-bar">
-      <div class="badge">🎵 Say It Loud</div>
-      <div class="pills-row">
-        <span class="tag-pill">Public messages</span>
-        <span class="tag-pill">No sign-up</span>
-        <span class="tag-pill">Song Stories</span>
-      </div>
-    </div>
-    <div class="lockup">
-      <img class="logo-img" src="data:image/svg+xml;base64,${markSvgBase64}" alt="Say It Loud Logo Mark" />
-      <div class="titles">
-        <h1 class="wordmark">Say It Loud</h1>
-        <p class="tagline">Some things are easier to say with a song.</p>
-        <p class="subtitle">Share a message and dedicate a song to someone, wherever they are.</p>
-      </div>
-    </div>
-    <div class="bottom-bar">
-      <span>${new URL(canonicalOrigin(process.env.VITE_SITE_URL)).host}</span>
-      <span>Song dedications</span>
-    </div>
-  </div>
-</body>
-</html>`;
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #FFE08A; color: #1F2A44; font-family: Inter, sans-serif; }
+  svg { position: absolute; inset: 0; }
+  .words { position: absolute; left: 76px; top: 76px; width: 460px; }
+  h1 { font: 700 158px/.86 Caveat, cursive; margin-left: -6px; }
+  .tagline { margin-top: 66px; font-size: 32px; font-weight: 600; line-height: 1.35; width: 420px; }
+  .site { position: absolute; left: 76px; bottom: 60px; font-size: 22px; font-weight: 500; }
+  .note { position: absolute; left: 594px; top: 312px; width: 262px; font: 47px/1.05 "Reenie Beanie", cursive; transform: rotate(-5deg); }
+</style></head><body>
+  <svg viewBox="0 0 1200 630" width="1200" height="630">${art}<path fill="${C.coral}" d="${ink([[82, 372], [160, 362], [240, 367], [330, 358]], { w: 12, wobble: 1.5, taper: .25, gap: 9 })}"/></svg>
+  <div class="words"><h1>say it<br>loud.</h1><p class="tagline">Some things are easier to say with a song.</p></div>
+  <p class="note">I saved you a seat every single morning.</p>
+  <p class="site">${new URL(canonicalOrigin(process.env.VITE_SITE_URL)).host}</p>
+</body></html>`;
 
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   const page = await browser.newPage({
