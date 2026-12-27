@@ -496,7 +496,7 @@ export default function SongTracklist({
                       <input
                         ref={searchInputRef}
                         id="tracklist-song-search"
-                        className="input w-full p-3 font-sans text-sm border-2 border-(--ink) rounded-xl shadow-[2px_2px_0_var(--ink)]"
+                        className="input w-full p-3 font-sans text-input border-2 border-(--ink) rounded-xl shadow-[2px_2px_0_var(--ink)]"
                         placeholder="Search Spotify by song title or artist..."
                         value={song.songSearch}
                         onChange={(e) => song.setSongSearch(e.target.value)}
@@ -560,7 +560,7 @@ export default function SongTracklist({
                   </label>
                   <textarea
                     id="tracklist-note"
-                    className="textarea w-full p-3 font-sans text-sm border-2 border-(--ink) rounded-xl shadow-[2px_2px_0_var(--ink)] resize-none"
+                    className="textarea w-full p-3 font-sans text-input border-2 border-(--ink) rounded-xl shadow-[2px_2px_0_var(--ink)] resize-none"
                     maxLength={140}
                     rows={2}
                     placeholder="Leave a friendly note or lyric..."

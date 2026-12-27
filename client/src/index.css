@@ -710,6 +710,13 @@ button:disabled {
   transition: transform 160ms var(--ease-bounce);
 }
 .input:placeholder-shown { text-overflow: ellipsis; }
+/* Phones can zoom in on a focused field under 16px. This covers every OS, and
+   !important stops a later class undoing it. Pinch zoom stays available. */
+input:not([type="checkbox"], [type="radio"]),
+textarea,
+select { font-size: max(16px, var(--fs-input)) !important; }
+/* Quick repeated taps on a control should not count as double-tap zoom. */
+a, button, label, summary { touch-action: manipulation; }
 .btn .doodle { width: 20px; height: 20px; }
 .btn-primary,
 .btn-ink {

@@ -223,7 +223,7 @@ export default function Select({
             onChange={(e) => {
               if (typeof onChange === "function") onChange(e.target.value);
             }}
-            className={`w-full appearance-none bg-(--surface) border-2 border-(--ink) p-3.5 pr-10 rounded-xl font-bold text-sm text-(--ink) shadow-[3px_3px_0_var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full appearance-none bg-(--surface) border-2 border-(--ink) p-3.5 pr-10 rounded-xl font-bold text-input text-(--ink) shadow-[3px_3px_0_var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary) disabled:opacity-50 disabled:cursor-not-allowed ${
               error ? "border-(--coral)" : ""
             }`}
           >
