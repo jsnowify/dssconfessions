@@ -53,7 +53,7 @@ async function main() {
     await insert();
     await page.clock.fastForward(61000);
     await notice.waitFor();
-    const refreshed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/confessions" && !new URL(response.url()).search);
+    const refreshed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/confessions" && !new URL(response.url()).searchParams.has("latest"));
     await notice.getByRole("button", { name: "Refresh", exact: true }).click();
     await refreshed;
     await notice.waitFor({ state: "detached" });

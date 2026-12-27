@@ -208,7 +208,7 @@ export default function Select({
         {label && (
           <label
             htmlFor={id}
-            className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+            className="block text-meta font-bold uppercase tracking-wider text-(--ink) mb-1.5"
           >
             {label}{" "}
             {required && <span className="text-(--coral)">*</span>}
@@ -253,7 +253,7 @@ export default function Select({
           </div>
         </div>
         {error && (
-          <p className="mt-1 text-xs font-bold text-(--coral)">{error}</p>
+          <p className="mt-1 text-meta font-bold text-(--coral)">{error}</p>
         )}
       </div>
     );
@@ -271,7 +271,7 @@ export default function Select({
         <label
           id={`${id}-label`}
           htmlFor={id}
-          className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+          className="block text-meta font-bold uppercase tracking-wider text-(--ink) mb-1.5"
         >
           {label} {required && <span className="text-(--coral)">*</span>}
         </label>
@@ -318,7 +318,7 @@ export default function Select({
       </button>
 
       {error && (
-        <p className="mt-1 text-xs font-bold text-(--coral)">{error}</p>
+        <p className="mt-1 text-meta font-bold text-(--coral)">{error}</p>
       )}
 
       {/* Dropdown Listbox */}
@@ -359,7 +359,7 @@ export default function Select({
                   <div className="flex flex-col min-w-0 pr-2">
                     <span className="truncate">{opt.label}</span>
                     {opt.description && (
-                      <span className="text-xs font-normal text-(--ink-soft) truncate">
+                      <span className="text-meta font-normal text-(--ink-soft) truncate">
                         {opt.description}
                       </span>
                     )}

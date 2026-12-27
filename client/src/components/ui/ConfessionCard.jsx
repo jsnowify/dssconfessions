@@ -43,7 +43,7 @@ export const ConfessionCard = React.memo(
       data?.song_name || (isPreview ? "Choose a soundtrack" : "Untitled Track");
     const artistName =
       data?.artist_name ||
-      (isPreview ? "Spotify search required" : "Unknown artist");
+      (isPreview ? "Search Spotify" : "Unknown artist");
     const date = new Date(data?.created_at);
     const dateLabel = Number.isNaN(date.getTime())
       ? ""
@@ -65,7 +65,7 @@ export const ConfessionCard = React.memo(
             onClick={handleCardClick}
           >
             <header className="record-card__header flex-wrap">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+              <div className="record-card__to">
                 <span
                   className="tag-to font-bold uppercase tracking-wider"
                   title={recipientLabel(data) || "......"}
@@ -105,14 +105,18 @@ export const ConfessionCard = React.memo(
               {isLongContent && !full && (
                 <button
                   type="button"
-                  className="read-more font-bold"
+                  className="read-more"
                   aria-expanded={isExpanded}
                   onClick={(event) => {
                     event.stopPropagation();
                     setIsExpanded(!isExpanded);
                   }}
                 >
-                  {isExpanded ? "Show less ↑" : "Read more →"}
+                  <span className="read-more__label">
+                    {isExpanded ? "Show less" : "Read more"}
+                    <Doodle kind="underline" />
+                  </span>
+                  <Doodle kind="unfold" className="read-more__arrow" />
                 </button>
               )}
             </div>
@@ -180,7 +184,7 @@ export const ConfessionCard = React.memo(
                     isPreview={isPreview}
                     onToast={onToast}
                   />
-                  {isPreview && <span>mixtape</span>}
+                  {isPreview && <span className="hidden sm:inline">mixtape</span>}
                 </div>
               </footer>
               {!isPreview && replyCount > 0 && (

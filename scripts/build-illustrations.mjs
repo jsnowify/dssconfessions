@@ -204,6 +204,9 @@ function marks() {
     note: { fill: "", ink: note + heads },
     heart: { fill: smooth(heart(34.5, 32.5, 24).slice(0, -1)), ink: ink(heart(32, 30, 24), { w: 4.6 }) + ink([[17, 19], [14.5, 24], [15, 30]], { w: 3 }) },
     underline: { fill: "", ink: ink([[3, 14], [48, 8], [104, 11], [160, 7], [217, 9]], { w: 5.5, wobble: 1.2, taper: .25, gap: 8 }) + ink([[214, 10], [150, 15], [92, 18]], { w: 3, taper: .15, gap: 8 }) },
+    back: { fill: "", ink: ink([[58, 30], [40, 34], [24, 31], [8, 33]], { w: 5.6, wobble: .5 }) + ink([[25, 15], [17, 25], [7, 33], [16, 40], [26, 50]], { w: 5.6, wobble: .3, gap: 4 }) },
+    // Leaves the end of a line, then turns down toward the rest of the letter.
+    unfold: { fill: "", ink: ink([[6, 17], [22, 10], [37, 15], [43, 31], [41, 55]], { w: 5.6, wobble: .5 }) + ink([[26, 42], [33, 50], [41, 57], [48, 48], [57, 40]], { w: 5.6, wobble: .3, gap: 4 }) },
   };
 }
 

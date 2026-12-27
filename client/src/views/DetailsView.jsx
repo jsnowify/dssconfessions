@@ -1,4 +1,5 @@
 import { DetailsSkeleton, PlayerFrame } from "../components/ui/Skeletons";
+import Doodle from "../components/ui/Doodle";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import { recipientLabel, getSpecialRecipientRole } from "../utils/confession-labels";
 import { useState } from "react";
@@ -30,9 +31,9 @@ const DetailsView = ({
         <button
           type="button"
           onClick={onBack}
-          className="btn btn-paper px-6 py-2.5 text-button font-bold uppercase tracking-widest cursor-pointer"
+          className="btn btn-paper inline-flex items-center gap-2 px-6 py-2.5 text-button font-bold uppercase tracking-widest cursor-pointer"
         >
-          ← {fromView === "browse" ? "Back to Browse" : "Back to Home"}
+          <Doodle kind="back" /> {fromView === "browse" ? "Back to Browse" : "Back to Home"}
         </button>
       </div>
     );
@@ -50,9 +51,11 @@ const DetailsView = ({
           <button
             type="button"
             onClick={onBack}
-            className="btn btn-paper px-5 py-2.5 text-button font-bold uppercase tracking-widest cursor-pointer min-h-11"
+            aria-label={fromView === "browse" ? "Back to Browse" : "Back to Home"}
+            className="btn btn-paper inline-flex items-center gap-2 px-5 py-2.5 text-button font-bold uppercase tracking-widest cursor-pointer min-h-11"
           >
-            ← {fromView === "browse" ? "Back to Browse" : "Back to Home"}
+            <Doodle kind="back" />
+            <span>Back<span className="hidden sm:inline">{fromView === "browse" ? " to Browse" : " to Home"}</span></span>
           </button>
           <button
             type="button"

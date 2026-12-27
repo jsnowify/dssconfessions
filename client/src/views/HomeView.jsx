@@ -90,7 +90,7 @@ const HomeView = ({
           <p className="text-lg md:text-xl mb-3">
             Some things are easier to say with a song.
           </p>
-          <p className="text-xs text-(--ink-soft) mb-8">
+          <p className="text-body-sm text-(--ink-soft) mb-8">
             Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own.
           </p>
           <div className="hero-actions flex flex-wrap gap-4">

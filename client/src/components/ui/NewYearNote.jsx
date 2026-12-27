@@ -62,7 +62,7 @@ export default function NewYearNote({ view, hidden = false }) {
   };
 
   return (
-    <aside className="new-year" aria-label="New Year note">
+    <aside className={`new-year ${view === "submit" && !playing ? "new-year--form" : ""}`} aria-label="New Year note">
       <audio
         ref={audio}
         id="new-year-audio"

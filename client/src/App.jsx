@@ -427,16 +427,16 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
               ].map(path => [EDITORIAL_PAGES[path].label, path, path])
                 .concat([["All Songs by Feeling", "/guides/how-to-choose-a-song-for-your-confession", "guide-choose-song"]])],
             ].map(([heading, links]) => (
-              <nav key={heading} aria-label={heading}>
+              <nav key={heading} aria-label={heading} className={links.length > 4 ? "col-span-2" : ""}>
                 <h2 className="text-overline font-bold uppercase text-(--ink) mb-2.5">{heading}</h2>
-                <ul className="space-y-1">
+                <ul className={links.length > 4 ? "grid grid-cols-2 gap-x-8 sm:block sm:space-y-1" : "sm:space-y-1"}>
                   {links.map(([label, href, target]) => (
                     <li key={href}>
                       <PageLink
                         href={href}
                         view={target}
                         setView={handleNavigate}
-                        className="text-body-sm py-1 sm:py-0.5 hover:text-(--ink) hover:underline transition-colors"
+                        className="text-body-sm w-full sm:w-auto min-h-11 py-1.5 sm:min-h-0 sm:py-0.5 hover:text-(--ink) hover:underline transition-colors"
                       >
                         {label}
                       </PageLink>

@@ -124,7 +124,7 @@ export default function SongTracklist({
   return (
     <section
       id="song-tracklist"
-      className="song-tracklist w-full bg-(--bg-wash) border-2 border-(--ink) rounded-2xl p-5 md:p-6 shadow-[4px_4px_0_var(--ink)] mt-8"
+      className="song-tracklist w-full bg-(--bg-wash) border-2 border-(--ink) rounded-2xl p-3.5 sm:p-5 md:p-6 shadow-[4px_4px_0_var(--ink)] mt-8"
       aria-labelledby="tracklist-heading"
     >
       {/* Tracklist Header */}
@@ -140,14 +140,14 @@ export default function SongTracklist({
             {loading && meta === null ? (
               <Placeholder className="h-4 w-44" />
             ) : (
-              <p className="text-xs text-(--ink-soft)">
+              <p className="text-meta text-(--ink-soft)">
                 {statusMicroCopy}
               </p>
             )}
             {!authorKey && onUnlockAuthor && count > 0 && (
               <button
                 type="button"
-                className="text-xs text-(--ink-soft) hover:text-(--ink) underline cursor-pointer"
+                className="min-h-11 text-meta text-(--ink-soft) hover:text-(--ink) underline cursor-pointer"
                 onClick={onUnlockAuthor}
               >
                 Author? Manage replies
@@ -194,7 +194,7 @@ export default function SongTracklist({
       {/* Author Management Banner (when unlocked) */}
       {authorKey && (
         <div className="mt-4 p-3 rounded-xl border-2 border-(--ink) bg-(--butter) flex items-center justify-between gap-3 shadow-[2px_2px_0_var(--ink)]">
-          <div className="flex items-center gap-2 text-xs font-bold text-(--ink)">
+          <div className="flex items-center gap-2 text-meta font-bold text-(--ink)">
             <span aria-hidden="true">🔑</span>
             <span>
               Managing replies as author — click Remove on any track to delete
@@ -203,7 +203,7 @@ export default function SongTracklist({
           </div>
           <button
             type="button"
-            className="btn btn-paper text-xs py-1 px-3 uppercase tracking-wider font-bold cursor-pointer"
+            className="btn btn-paper text-meta py-1 px-3 uppercase tracking-wider font-bold cursor-pointer"
             onClick={onLockAuthor}
           >
             Lock again
@@ -220,7 +220,7 @@ export default function SongTracklist({
           <p className="text-sm font-bold text-(--coral) mb-3">{error}</p>
           <button
             type="button"
-            className="btn btn-paper px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="btn btn-paper px-4 py-2 text-meta font-bold uppercase tracking-wider cursor-pointer"
             onClick={onRetry}
           >
             Retry loading tracklist
@@ -237,7 +237,7 @@ export default function SongTracklist({
               <p className="font-script text-2xl text-(--ink) font-bold mb-1">
                 No songs on this mixtape yet!
               </p>
-              <p className="text-xs text-(--ink-soft)">
+              <p className="text-meta text-(--ink-soft)">
                 Track 01 is waiting for you. Choose a song to start the
                 tracklist.
               </p>
@@ -262,7 +262,7 @@ export default function SongTracklist({
               return (
                 <li
                   key={item.id}
-                  className={`p-3.5 md:p-4 rounded-xl border-2 border-(--ink) bg-(--surface) shadow-[2px_2px_0_var(--ink)] transition-all ${
+                  className={`p-3 md:p-4 rounded-xl border-2 border-(--ink) bg-(--surface) shadow-[2px_2px_0_var(--ink)] transition-all ${
                     isActive ? "reply-track--active" : "hover:-translate-y-0.5"
                   }`}
                 >
@@ -283,10 +283,10 @@ export default function SongTracklist({
                     </div>
                   )}
 
-                  <div className="flex items-center gap-3 md:gap-4">
+                  <div className="flex items-center gap-2.5 md:gap-4">
                     {/* Track Number Badge */}
                     <span
-                      className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-xs flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
+                      className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-meta flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
                       style={{ backgroundColor: trackColor }}
                     >
                       {trackNum}
@@ -309,10 +309,10 @@ export default function SongTracklist({
 
                     {/* Song & Artist Info */}
                     <div className="flex-1 min-w-0">
-                      <strong className="block text-sm font-bold text-(--ink) truncate">
+                      <strong className="line-clamp-2 wrap-anywhere text-sm leading-tight font-bold text-(--ink)">
                         {item.song_name}
                       </strong>
-                      <span className="block text-xs text-(--ink-soft) truncate">
+                      <span className="block text-meta text-(--ink-soft) truncate">
                         {item.artist_name}
                       </span>
                     </div>
@@ -413,14 +413,14 @@ export default function SongTracklist({
                   )}
 
                   {/* Metadata & Actions */}
-                  <div className="mt-2.5 flex items-center justify-between text-meta text-(--ink-soft) pt-1">
+                  <div className="mt-1.5 -mb-2 flex items-center justify-between text-meta text-(--ink-soft)">
                     <span>
                       {dateFormatter.format(new Date(item.created_at))}
                     </span>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        className="underline hover:text-(--primary) font-bold cursor-pointer"
+                        className="min-h-11 min-w-11 underline hover:text-(--primary) font-bold cursor-pointer"
                         onClick={() => onReportReply(item.id)}
                         aria-label="Report this reply"
                       >
@@ -429,7 +429,7 @@ export default function SongTracklist({
                       {authorKey && (
                         <button
                           type="button"
-                          className="font-bold text-(--coral) underline hover:opacity-80 cursor-pointer"
+                          className="min-h-11 min-w-11 font-bold text-(--coral) underline hover:opacity-80 cursor-pointer"
                           onClick={() => onDeleteReply(item.id)}
                         >
                           Remove
@@ -464,17 +464,17 @@ export default function SongTracklist({
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-xs flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
+                      className="w-8 h-8 rounded-lg border-2 border-(--ink) font-bold text-meta flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
                       style={{ backgroundColor: nextTrackColor }}
                     >
                       {nextTrackNum}
                     </span>
                     <span className="font-bold text-sm text-(--ink) group-hover:underline">
-                      + Add your song (track {nextTrackNum})
+                      Add your song
                     </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full border-2 border-(--ink) bg-(--butter) text-xs font-bold text-(--ink) shadow-[1px_1px_0_var(--ink)]">
-                    + Add song
+                  <span className="shrink-0 whitespace-nowrap px-3 py-1 rounded-full border-2 border-(--ink) bg-(--butter) text-meta font-bold text-(--ink) shadow-[1px_1px_0_var(--ink)]">
+                    + Add
                   </span>
                 </button>
               ) : (
@@ -486,7 +486,7 @@ export default function SongTracklist({
                   <div className="flex items-center justify-between pb-3 border-b border-(--ink)/20 mb-3">
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-7 h-7 rounded-lg border-2 border-(--ink) font-bold text-xs flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
+                        className="w-7 h-7 rounded-lg border-2 border-(--ink) font-bold text-meta flex items-center justify-center shrink-0 shadow-[1px_1px_0_var(--ink)]"
                         style={{ backgroundColor: nextTrackColor }}
                       >
                         {nextTrackNum}
@@ -495,7 +495,7 @@ export default function SongTracklist({
                         Add track {nextTrackNum}
                       </h3>
                     </div>
-                    <span className="text-xs text-(--ink-soft)">
+                    <span className="text-meta text-(--ink-soft)">
                       {note.length} / 140
                     </span>
                   </div>
@@ -503,7 +503,7 @@ export default function SongTracklist({
                   {/* Song Selection */}
                   <label
                     htmlFor="tracklist-song-search"
-                    className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+                    className="block text-meta font-bold uppercase tracking-wider text-(--ink) mb-1.5"
                   >
                     Choose a song (required)
                   </label>
@@ -527,14 +527,14 @@ export default function SongTracklist({
                           <strong className="block text-sm font-bold text-(--ink) truncate">
                             {song.selectedSong.name}
                           </strong>
-                          <span className="block text-xs text-(--ink-soft) truncate">
+                          <span className="block text-meta text-(--ink-soft) truncate">
                             {song.selectedSong.artists[0]?.name}
                           </span>
                         </div>
                       </div>
                       <button
                         type="button"
-                        className="btn btn-paper text-xs py-1.5 px-3 font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+                        className="btn btn-paper text-meta py-1.5 px-3 font-bold uppercase tracking-wider shrink-0 cursor-pointer"
                         onClick={song.resetSong}
                       >
                         Change
@@ -553,7 +553,7 @@ export default function SongTracklist({
                         disabled={submitting}
                       />
                       {song.searchError && (
-                        <div className="mt-2 text-xs text-(--coral)">
+                        <div className="mt-2 text-meta text-(--coral)">
                           <span>{song.searchError}</span>
                           <button
                             type="button"
@@ -578,11 +578,11 @@ export default function SongTracklist({
                                 <strong className="block text-sm font-bold text-(--ink) truncate">
                                   {item.name}
                                 </strong>
-                                <span className="block text-xs text-(--ink-soft) truncate">
+                                <span className="block text-meta text-(--ink-soft) truncate">
                                   {item.artists[0]?.name}
                                 </span>
                               </div>
-                              <span className="text-xs font-bold text-(--primary) shrink-0">
+                              <span className="text-meta font-bold text-(--primary) shrink-0">
                                 Select
                               </span>
                             </button>
@@ -594,7 +594,7 @@ export default function SongTracklist({
                         song.hasSearched &&
                         song.songs.length === 0 &&
                         !song.selectedSong && (
-                          <p className="text-xs text-(--ink-soft) mt-1.5">
+                          <p className="text-meta text-(--ink-soft) mt-1.5">
                             No songs found. Try a different search term.
                           </p>
                         )}
@@ -604,7 +604,7 @@ export default function SongTracklist({
                   {/* Note Field */}
                   <label
                     htmlFor="tracklist-note"
-                    className="block text-xs font-bold uppercase tracking-wider text-(--ink) mb-1.5"
+                    className="block text-meta font-bold uppercase tracking-wider text-(--ink) mb-1.5"
                   >
                     Short note (optional, 140 characters)
                   </label>
@@ -623,7 +623,7 @@ export default function SongTracklist({
                   {submitError && (
                     <p
                       role="alert"
-                      className="feature-error mt-2 text-xs font-bold text-(--coral)"
+                      className="feature-error mt-2 text-meta font-bold text-(--coral)"
                     >
                       {submitError}
                     </p>
@@ -633,7 +633,7 @@ export default function SongTracklist({
                   <div className="flex items-center justify-between gap-3 mt-4">
                     <button
                       type="button"
-                      className="btn btn-paper px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                      className="btn btn-paper px-4 py-2 text-meta font-bold uppercase tracking-wider cursor-pointer"
                       onClick={handleCancelComposer}
                       disabled={submitting}
                     >
@@ -641,7 +641,7 @@ export default function SongTracklist({
                     </button>
                     <button
                       type="submit"
-                      className="btn btn-primary px-5 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                      className="btn btn-primary px-5 py-2 text-meta font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
                       disabled={submitting || !song.selectedSong}
                     >
                       {submitting ? "Sending reply…" : "Send reply"}
@@ -665,10 +665,10 @@ export default function SongTracklist({
                       key={slotIndex}
                       className="p-3 rounded-xl border-2 border-dashed border-(--ink-soft)/40 bg-white/30 flex items-center gap-3 opacity-60"
                     >
-                      <span className="w-7 h-7 rounded-lg border-2 border-dashed border-(--ink-soft) font-bold text-xs flex items-center justify-center shrink-0 text-(--ink-soft)">
+                      <span className="w-7 h-7 rounded-lg border-2 border-dashed border-(--ink-soft) font-bold text-meta flex items-center justify-center shrink-0 text-(--ink-soft)">
                         {slotNum}
                       </span>
-                      <span className="text-xs text-(--ink-soft)">
+                      <span className="text-meta text-(--ink-soft)">
                         Slot {slotNum} · Waiting for a song...
                       </span>
                     </div>
@@ -678,7 +678,7 @@ export default function SongTracklist({
 
               {/* Summary pill if more than 3 total empty slots */}
               {spotsLeft > 3 && (
-                <div className="text-center py-2 px-3 rounded-lg border border-dashed border-(--ink-soft)/40 bg-white/20 text-xs font-medium text-(--ink-soft)">
+                <div className="text-center py-2 px-3 rounded-lg border border-dashed border-(--ink-soft)/40 bg-white/20 text-meta font-medium text-(--ink-soft)">
                   + {spotsLeft - 3} more open spots on this mixtape
                 </div>
               )}
@@ -688,13 +688,13 @@ export default function SongTracklist({
           {/* Full State Banner */}
           {count >= max && (
             <div className="p-4 rounded-xl border-2 border-(--ink) bg-(--surface) text-center shadow-[2px_2px_0_var(--ink)]">
-              <span className="inline-block px-3 py-1 rounded-full bg-(--mint) border-2 border-(--ink) text-xs font-bold text-(--ink) mb-2 shadow-[1px_1px_0_var(--ink)]">
+              <span className="inline-block px-3 py-1 rounded-full bg-(--mint) border-2 border-(--ink) text-meta font-bold text-(--ink) mb-2 shadow-[1px_1px_0_var(--ink)]">
                 Tracklist Complete
               </span>
               <p className="text-sm font-bold text-(--ink) mb-1">
                 This mixtape is full ({count}/{max} songs).
               </p>
-              <p className="text-xs text-(--ink-soft)">
+              <p className="text-meta text-(--ink-soft)">
                 The confession author can remove tracks using their delete key
                 to free up spots.
               </p>
@@ -704,7 +704,7 @@ export default function SongTracklist({
           {/* Disabled State Banner */}
           {!allowReplies && (
             <div className="p-4 rounded-xl border-2 border-dashed border-(--ink-soft) bg-white/40 text-center">
-              <p className="text-xs text-(--ink-soft)">
+              <p className="text-meta text-(--ink-soft)">
                 Song replies are turned off for this confession.
               </p>
             </div>

@@ -378,7 +378,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                     {formData.allowReplies ? "ON" : "OFF"}
                   </span>
                 </div>
-                <span className="text-xs text-(--ink-soft)">
+                <span className="text-meta text-(--ink-soft)">
                   Let listeners dedicate songs in reply to your confession
                 </span>
               </div>

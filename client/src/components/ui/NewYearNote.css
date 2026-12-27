@@ -103,8 +103,10 @@
 @media (max-width: 639px) {
   /* Sit above the scrubber, clear of the main buttons. */
   .new-year-sticker { top: auto; right: max(8px, env(safe-area-inset-right)); bottom: max(100px, calc(88px + env(safe-area-inset-bottom))); }
-  .new-year-sticker .new-year-disc { --disc: 80px; border-width: 4px; }
-  .new-year-tag { font-size: var(--fs-body-lg); padding-inline: 8px; }
+  .new-year-sticker .new-year-disc { --disc: 60px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
+  .new-year-tag { margin-top: -10px; font-size: var(--fs-body); padding: 0 6px; }
+  /* On a phone it would sit on top of the fields being filled in. */
+  .new-year--form .new-year-sticker { display: none; }
   .new-year-card { right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

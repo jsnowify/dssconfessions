@@ -181,6 +181,7 @@ html.font-switching .read-text {
 }
 
 @media (max-width: 639px) {
+  .reader-toggle-wrap,
   .reader-toggle--list {
     width: 100%;
   }
@@ -255,6 +256,11 @@ html.font-switching .read-text {
   transition: color 140ms ease;
   touch-action: manipulation;
 }
+.reader-toggle__option::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
 
 .reader-toggle__option:hover:not([aria-checked="true"]) {
   color: var(--primary);
@@ -274,7 +280,7 @@ html.font-switching .read-text {
 .reader-toggle__label--hand {
   font-family: var(--font-handwritten);
   font-size: var(--fs-h3);
-  font-weight: 700;
+  font-weight: var(--fw-normal);
   line-height: 1;
 }
 
@@ -703,6 +709,8 @@ button:disabled {
   box-shadow: var(--shadow);
   transition: transform 160ms var(--ease-bounce);
 }
+.input:placeholder-shown { text-overflow: ellipsis; }
+.btn .doodle { width: 20px; height: 20px; }
 .btn-primary,
 .btn-ink {
   background: var(--primary);
@@ -863,12 +871,22 @@ select:focus-visible {
   gap: 8px;
   margin-bottom: 16px;
 }
+/* Starts at the name's own width, so a long name moves the date down
+   instead of being cut to make room for it. */
+.record-card__to {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
 .tag-to {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  max-width: 65%;
+  max-width: 100%;
   background: var(--surface);
   border: var(--border);
   border-radius: var(--radius-pill);
@@ -902,12 +920,40 @@ select:focus-visible {
 /* A small gap reads as a new paragraph; a full blank line is too much here. */
 .read-paragraph { display: block; }
 .read-paragraph + .read-paragraph { margin-top: .45em; }
+/* A pen note under the letter. The arrow points where the letter opens. */
 .read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
-  font-size: var(--fs-meta);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding-right: 8px;
+  color: var(--ink);
+  font-family: var(--font-script);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  line-height: 1;
 }
+@keyframes pen-underline { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.read-more__label { position: relative; }
+.read-more__label .doodle {
+  position: absolute;
+  left: -2px;
+  bottom: -7px;
+  width: calc(100% + 4px);
+  height: 8px;
+}
+.read-more__arrow {
+  width: 24px;
+  height: 24px;
+  margin-top: 8px;
+  transition: transform 260ms var(--ease-bounce);
+}
+.read-more[aria-expanded="true"] .read-more__arrow {
+  margin-top: 0;
+  transform: scaleY(-1);
+}
+.read-more:active .read-more__arrow { transform: translateY(4px); }
+.read-more[aria-expanded="true"]:active .read-more__arrow { transform: translateY(-4px) scaleY(-1); }
 .song-strip {
   display: flex;
   align-items: center;
@@ -1507,6 +1553,10 @@ input[type="radio"] {
   .chip:hover {
     background: var(--butter);
   }
+  /* The pen underlines it again, and the arrow leans the way it opens. */
+  .read-more:hover .read-more__label .doodle { animation: pen-underline 320ms var(--ease); }
+  .read-more:hover .read-more__arrow { transform: translateY(3px); }
+  .read-more[aria-expanded="true"]:hover .read-more__arrow { transform: translateY(-3px) scaleY(-1); }
   .record-card:not(.record-card--preview):hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
@@ -1601,8 +1651,13 @@ input[type="radio"] {
   .record-card__face {
     padding: 14px;
   }
-  .record-date {
-    font-size: var(--fs-meta);
+  /* Room for two lines on a narrow card before a title is cut. */
+  .song-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .record-card--full .record-card__face {
     padding: 18px;
@@ -1732,8 +1787,16 @@ input[type="radio"] {
   position: relative;
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   box-shadow: 1.5px 1.5px 0 var(--ink);
   transition: transform 0.1s var(--ease), background-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+/* The pill stays small; the area that takes the tap is 44px tall. */
+.poke-btn::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
 }
 
 @media (hover: hover) {
