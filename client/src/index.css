@@ -899,6 +899,9 @@ select:focus-visible {
   overflow-wrap: anywhere;
   color: var(--ink);
 }
+/* A small gap reads as a new paragraph; a full blank line is too much here. */
+.read-paragraph { display: block; }
+.read-paragraph + .read-paragraph { margin-top: .45em; }
 .read-more {
   min-height: 44px;
   font-size: var(--fs-meta);

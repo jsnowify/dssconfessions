@@ -32,10 +32,8 @@
   border: var(--border);
   border-radius: 50%;
   background: var(--coral);
-  color: var(--ink);
-  font-size: var(--fs-meta);
-  font-weight: var(--fw-bold);
 }
+.new-year-disc .doodle { width: 76%; height: 76%; }
 .new-year-tag {
   position: relative;
   margin-top: -14px;
@@ -91,7 +89,6 @@
   background: var(--butter);
 }
 .new-year-player .new-year-disc { --disc: 52px; border-width: 2px; box-shadow: none; }
-.new-year-player .new-year-disc > span { font-size: 0; }
 .new-year-player > div { flex: 1; min-width: 0; font-size: var(--fs-body-sm); line-height: var(--lh-body); }
 .new-year-player > div > span { display: block; font-size: var(--fs-meta); }
 .new-year-player .btn { min-height: 44px; padding: 8px 18px; font-size: var(--fs-button-sm); }

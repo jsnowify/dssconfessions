@@ -23,4 +23,10 @@
 .crate-marquee[data-flow] .record-message:has([aria-expanded="true"]) p {
   max-height: calc(var(--crate-height) - 340px);
   overflow-y: auto;
+  scrollbar-width: none;
+  /* With no scrollbar, the fade shows there is more. Padding clears the last line. */
+  padding-bottom: 32px;
+  -webkit-mask-image: linear-gradient(black calc(100% - 32px), transparent);
+  mask-image: linear-gradient(black calc(100% - 32px), transparent);
 }
+.crate-marquee[data-flow] .record-message p::-webkit-scrollbar { display: none; }

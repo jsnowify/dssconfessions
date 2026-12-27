@@ -9,6 +9,9 @@ for (const [name, raw, expected] of [
   ["whitespace-only lines", "Hi \n  \n\t\n \u00a0 \n there", "Hi\n\nthere"],
   ["pasted line endings", "A\r\nB\r\n\r\n\rC\u2028D", "A\nB\n\nC\nD"],
   ["intentional breaks", "A.\nB!\n\nC?", "A.\nB!\n\nC?"],
+  ["invisible marks on empty lines", "\u200eA \n\u200e\n\u200e\n\u200b\n\u200eB", "A\n\nB"],
+  ["blank filler characters", "A\n\u2800\n\u3164\n\nB", "A\n\nB"],
+  ["emoji joiners", "\u{1F469}\u200d\u{1F4BB} hi", "\u{1F469}\u200d\u{1F4BB} hi"],
   ["pending typing space", " Hi   ", " Hi "],
   ["pending paragraph", "Hi\n\n\n", "Hi\n\n"],
 ]) {

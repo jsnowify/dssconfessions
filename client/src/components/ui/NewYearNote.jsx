@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Doodle from "./Doodle";
 import "./NewYearNote.css";
 
 // Stays mounted across in-app navigation so the song keeps playing.
@@ -80,7 +81,7 @@ export default function NewYearNote({ view, hidden = false }) {
           onClick={() => { setOpen(true); setOpened(true); }}
         >
           <span className={`new-year-disc ${playing ? "is-playing" : ""}`} aria-hidden="true">
-            <span>2027</span>
+            <span><Doodle /></span>
           </span>
           <span className="new-year-tag font-script" aria-hidden="true">
             {playing ? "Now playing" : "Happy New Year!"}
@@ -101,7 +102,7 @@ export default function NewYearNote({ view, hidden = false }) {
           </p>
           <p className="new-year-card__sign font-script">— Snowi</p>
           <div className="new-year-player">
-            <span className={`new-year-disc ${playing ? "is-playing" : ""}`} aria-hidden="true"><span>2027</span></span>
+            <span className={`new-year-disc ${playing ? "is-playing" : ""}`} aria-hidden="true"><span><Doodle /></span></span>
             <div>
               <strong>Auld Lang Syne</strong>
               <span>Piano by isisip</span>

@@ -20,15 +20,17 @@ export const ConfessionCard = React.memo(
     const [hasOverflow, setHasOverflow] = useState(false);
     const messageRef = useRef(null);
     const content = normalizeWhitespace(data?.content || "").trim();
+    // Feed previews spend their five lines on words, not blank lines.
+    const preview = content.replace(/\n+/g, "\n");
+    const isTall = content.length > 120 || preview.split("\n").length > 5;
     const isLongContent =
-      content.length > 120 ||
-      content.split("\n").length > 3 ||
+      isTall ||
       hasOverflow ||
       isExpanded;
     useEffect(() => {
       // These cards already show Read more; measuring their clamped text only
       // adds a layout read and observer callback for every feed/search result.
-      if (full || isExpanded || content.length > 120 || content.split("\n").length > 3) return;
+      if (full || isExpanded || isTall) return;
       const node = messageRef.current;
       if (!node) return;
       const observer = new ResizeObserver(() =>
@@ -36,7 +38,7 @@ export const ConfessionCard = React.memo(
       );
       observer.observe(node);
       return () => observer.disconnect();
-    }, [content, isExpanded, full]);
+    }, [content, isExpanded, full, isTall]);
     const songTitle =
       data?.song_name || (isPreview ? "Choose a soundtrack" : "Untitled Track");
     const artistName =
@@ -92,7 +94,13 @@ export const ConfessionCard = React.memo(
                 ref={messageRef}
                 className={`read-text whitespace-pre-line ${!isExpanded && !full ? "line-clamp-5" : ""}`}
               >
-                &quot;{content || "Your untold words..."}&quot;
+                {full || isExpanded
+                  ? content.split("\n\n").map((text, i, all) => (
+                      <span key={i} className="read-paragraph">
+                        {i === 0 && "\""}{text}{i === all.length - 1 && "\""}
+                      </span>
+                    ))
+                  : `"${preview || "Your untold words..."}"`}
               </p>
               {isLongContent && !full && (
                 <button
