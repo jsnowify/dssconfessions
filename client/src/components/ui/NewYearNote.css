@@ -114,20 +114,8 @@
   .new-year-disc.is-playing { animation: spin 3s linear infinite; }
   .new-year-card { animation: new-year-pop 240ms var(--ease-bounce); }
   .new-year-sticker--fresh { animation: new-year-wobble 5s ease-in-out 1s infinite; }
-  .new-year-sticker--fresh::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 104px;
-    max-width: 100%;
-    aspect-ratio: 1;
-    border: 4px solid var(--coral);
-    border-radius: 50%;
-    animation: new-year-ring 2.5s ease-out infinite;
-  }
 }
 @keyframes new-year-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
-@keyframes new-year-ring { from { opacity: .9; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.5); } }
 @keyframes new-year-wobble {
   0%, 80%, to { transform: rotate(0); }
   84%, 92% { transform: rotate(-9deg) scale(1.07); }

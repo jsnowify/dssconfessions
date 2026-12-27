@@ -1893,8 +1893,7 @@ input[type="radio"] {
 html[data-scrolling] :is(
   .hero-tile, .new-year-sticker, .new-year-disc, .placeholder-shape,
   .scrubber-idle-bob, .scrubber-idle-spin, .scrubber-heartbeat
-),
-html[data-scrolling] .new-year-sticker::before {
+) {
   animation-play-state: paused;
 }
 
