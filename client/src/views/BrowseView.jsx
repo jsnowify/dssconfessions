@@ -21,6 +21,14 @@ let cachedSearch = {
   hasMore: false,
 };
 
+// A search asks for one row more than it shows. The extra row says whether
+// there are more matches, so "20+" never appears for exactly 20.
+const SEARCH_PAGE = 20;
+const splitPage = (rows) => ({
+  results: rows.slice(0, SEARCH_PAGE),
+  hasMore: rows.length > SEARCH_PAGE,
+});
+
 const BrowseView = ({
   onSelectConfession,
   searchConfessions,
@@ -31,9 +39,9 @@ const BrowseView = ({
   // A name search opened by link may already have its results.
   useState(() => {
     const query = initialQuery.trim();
-    const results = query && readyRows(`to:${query}`);
-    if (!results?.length) return;
-    cachedSearch = { query, results, hasMore: results.length >= 20 };
+    const rows = query && readyRows(`to:${query}`);
+    if (!rows?.length) return;
+    cachedSearch = { query, ...splitPage(rows) };
     delete document.earlyRows;
   });
   const isCachedSearch = Boolean(
@@ -154,12 +162,12 @@ const BrowseView = ({
       setSearchError(null);
       setSearchLoadMoreError(null);
       try {
-        const results = await searchConfessions(term, {
-          limit: 20,
+        const rows = await searchConfessions(term, {
+          limit: SEARCH_PAGE + 1,
           signal: controller.signal,
         });
         if (!controller.signal.aborted) {
-          const hasMore = results.length >= 20;
+          const { results, hasMore } = splitPage(rows);
           setSearchResults(results);
           setSearchHasMore(hasMore);
           setAnsweredFor(term);
@@ -197,11 +205,11 @@ const BrowseView = ({
     setIsLoadingMoreSearch(true);
     setSearchLoadMoreError(null);
     try {
-      const moreItems = await searchConfessions(term, {
+      const rows = await searchConfessions(term, {
         before: lastItem.created_at,
-        limit: 20,
+        limit: SEARCH_PAGE + 1,
       });
-      const hasMore = moreItems.length >= 20;
+      const { results: moreItems, hasMore } = splitPage(rows);
       setSearchHasMore(hasMore);
       setSearchResults((prev) => {
         const existingIds = new Set(prev.map((c) => c.id));
@@ -367,7 +375,7 @@ const BrowseView = ({
           <h2 className="result-count">
             {isSearching ? "Searching…" : searchError ? "Search did not finish" : (
               <>
-                {searchResults.length}{" "}
+                {searchResults.length}{searchHasMore ? "+" : ""}{" "}
                 {searchResults.length === 1 ? "confession" : "confessions"} for{" "}
                 <span data-nosnippet="" className="underline decoration-2">{term}</span>
               </>
