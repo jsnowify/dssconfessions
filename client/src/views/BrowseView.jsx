@@ -52,8 +52,13 @@ const BrowseView = ({
   const [isLoadingMoreSearch, setIsLoadingMoreSearch] = useState(false);
   const [searchLoadMoreError, setSearchLoadMoreError] = useState(null);
 
-  const [isLoading, setIsLoading] = useState(Boolean(initialQuery.trim() && !isCachedSearch));
-  const [hasSearched, setHasSearched] = useState(isCachedSearch);
+  const [isLoading, setIsLoading] = useState(false);
+  // The name the results or the error belong to. Until it matches the name in
+  // the address, the page is searching: an old count never meets a new name.
+  const term = initialQuery.trim().slice(0, 50);
+  const [answeredFor, setAnsweredFor] = useState(isCachedSearch ? term : null);
+  const isSearch = Boolean(term);
+  const isSearching = isSearch && (isLoading || answeredFor !== term);
   const [searchError, setSearchError] = useState(null);
   const [topSearches, setTopSearches] = useState(null);
 
@@ -157,7 +162,7 @@ const BrowseView = ({
           const hasMore = results.length >= 20;
           setSearchResults(results);
           setSearchHasMore(hasMore);
-          setHasSearched(true);
+          setAnsweredFor(term);
           cachedSearch = {
             query: term,
             results,
@@ -169,6 +174,7 @@ const BrowseView = ({
           return; // Stale request was canceled; do not overwrite UI
         }
         console.error("Search Error", e);
+        setAnsweredFor(term);
         setSearchError(
           e.response?.data?.error ||
             "Search is unavailable. Please try again shortly.",
@@ -191,7 +197,7 @@ const BrowseView = ({
     setIsLoadingMoreSearch(true);
     setSearchLoadMoreError(null);
     try {
-      const moreItems = await searchConfessions(searchQuery.trim(), {
+      const moreItems = await searchConfessions(term, {
         before: lastItem.created_at,
         limit: 20,
       });
@@ -202,7 +208,7 @@ const BrowseView = ({
         const unique = moreItems.filter((c) => !existingIds.has(c.id));
         const updated = [...prev, ...unique];
         cachedSearch = {
-          query: searchQuery.trim(),
+          query: term,
           results: updated,
           hasMore,
         };
@@ -219,7 +225,7 @@ const BrowseView = ({
     searchHasMore,
     searchResults,
     searchConfessions,
-    searchQuery,
+    term,
   ]);
 
   const loadMoreArchive = useCallback(async () => {
@@ -264,7 +270,7 @@ const BrowseView = ({
     setSearchError(null);
     setSearchQuery("");
     onQueryChange("");
-    setHasSearched(false);
+    setAnsweredFor(null);
     setSearchResults([]);
     setSearchHasMore(false);
     cachedSearch = { query: "", results: [], hasMore: false };
@@ -308,8 +314,6 @@ const BrowseView = ({
     submitSearch(name);
   };
 
-  const isSearch = isLoading || hasSearched || Boolean(searchError);
-
   return (
     <div className="browse-view max-w-6xl mx-auto px-6 text-center">
       <h1 className="browse-title text-5xl md:text-6xl font-script mb-8 font-bold">
@@ -350,8 +354,8 @@ const BrowseView = ({
         <button
           type="button"
           onClick={() => submitSearch(searchQuery)}
-          disabled={isLoading}
-          aria-busy={isLoading}
+          disabled={isSearching}
+          aria-busy={isSearching}
           className="btn btn-ink h-14 px-8 font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2 shrink-0"
         >
           <SearchIcon />
@@ -361,11 +365,11 @@ const BrowseView = ({
       {isSearch ? (
         <div className="browse-status">
           <h2 className="result-count">
-            {isLoading ? "Searching…" : searchError ? "Search did not finish" : (
+            {isSearching ? "Searching…" : searchError ? "Search did not finish" : (
               <>
                 {searchResults.length}{" "}
                 {searchResults.length === 1 ? "confession" : "confessions"} for{" "}
-                <span data-nosnippet="" className="underline decoration-2">{initialQuery.trim()}</span>
+                <span data-nosnippet="" className="underline decoration-2">{term}</span>
               </>
             )}
           </h2>
@@ -434,20 +438,20 @@ const BrowseView = ({
       </div>
 
       <section className="browse-results" aria-label="Confessions" data-nosnippet="">
-        {isLoading ? (
+        {isSearching ? (
           <CardBoardSkeleton search />
         ) : searchError ? (
           <div role="alert" className="col-span-full py-16">
             <p className="error-on-dark font-medium mb-4">{searchError}</p>
             <button
               type="button"
-              onClick={() => executeSearch(searchQuery)}
+              onClick={() => executeSearch(term)}
               className="btn btn-paper px-6 py-3 text-button uppercase font-bold tracking-wider"
             >
               Try Again
             </button>
           </div>
-        ) : hasSearched && searchResults.length > 0 ? (
+        ) : isSearch && searchResults.length > 0 ? (
           <>
             <div className="pinboard">
               {searchResults.map((c, i) => (
@@ -459,7 +463,7 @@ const BrowseView = ({
                   onClick={() =>
                     onSelectConfession(c, {
                       fromView: "browse",
-                      fromQuery: searchQuery,
+                      fromQuery: term,
                     })
                   }
                 />
@@ -488,7 +492,7 @@ const BrowseView = ({
                     onClick={loadMoreSearch}
                     disabled={isLoadingMoreSearch}
                     className="btn btn-paper px-8 py-3.5 text-button font-bold flex items-center gap-3 transition-transform active:scale-95 shadow-[3px_3px_0_var(--ink)] hover:shadow-[1px_1px_0_var(--ink)] hover:translate-x-[2px] hover:translate-y-[2px]"
-                    aria-label={`Load more confessions for ${searchQuery}`}
+                    aria-label={`Load more confessions for ${term}`}
                   >
                     <Vinyl
                       size="22px"
@@ -497,12 +501,12 @@ const BrowseView = ({
                     <span>
                       {isLoadingMoreSearch
                         ? "Flipping through records…"
-                        : `Dig deeper into ${searchQuery}'s crate`}
+                        : `Dig deeper into ${term}'s crate`}
                     </span>
                   </button>
                 )}
                 <span className="text-meta text-(--ink-soft) mt-3">
-                  Showing {searchResults.length} stories for {searchQuery}
+                  Showing {searchResults.length} stories for {term}
                 </span>
               </div>
             ) : (
@@ -510,18 +514,18 @@ const BrowseView = ({
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-(--ink-soft)/40 bg-(--bg-wash) text-meta text-(--ink-soft) font-mono">
                   <span>●</span>
                   <span>
-                    End of stories for {searchQuery} • {searchResults.length}{" "}
+                    End of stories for {term} • {searchResults.length}{" "}
                     found
                   </span>
                 </div>
               </div>
             )}
           </>
-        ) : hasSearched ? (
+        ) : isSearch ? (
           <div className="state-panel col-span-full py-16 muted-on-dark">
             <Vinyl size="100px" />
             <p className="text-lg font-medium mb-2">
-              No matches for “{searchQuery}” yet.
+              No matches for “{term}” yet.
             </p>
             <p className="text-sm mb-6">
               Try a nickname, initials or a different spelling.
