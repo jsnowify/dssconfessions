@@ -10,7 +10,8 @@ const loaders = {
   details: () => import("./views/DetailsView"),
   faq: () => import("./views/FaqView"),
   privacy: () => import("./views/PrivacyView"),
-  "dssc-landing": () => import("./views/DsscLandingView"),
+  guidelines: () => import("./views/GuidelinesView"),
+  "not-found": () => import("./views/NotFoundView"),
   "guide-how-to-send": () => import("./views/guides/HowToSendGuide"),
   "guide-choose-song": () => import("./views/guides/HowToChooseSongGuide"),
   "guide-is-it-safe": () => import("./views/guides/IsItSafeGuide"),
@@ -25,7 +26,8 @@ export const routeViews = Object.fromEntries(
 // without waiting on the network.
 export function warmNextViews() {
   if (navigator.connection?.saveData) return;
-  const warm = () => ["details", "browse", "submit"].forEach(view => loaders[view]().catch(() => {}));
+  const warm = () => [loaders.details, loaders.browse, loaders.submit, () => import("./seo/routes")]
+    .forEach(load => load().catch(() => {}));
   const idle = window.requestIdleCallback || (task => setTimeout(task, 1500));
   if (document.readyState === "complete") idle(warm);
   else window.addEventListener("load", () => idle(warm), { once: true });

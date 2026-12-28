@@ -1,4 +1,4 @@
-import { Artwork, SongResultsSkeleton } from "../components/ui/Skeletons";
+import { Cover, SongResultsSkeleton } from "../components/ui/Skeletons";
 import { useRef, useState } from "react";
 import { normalizeMessageField, normalizeWhitespace } from "../utils/confession-spacing.mjs";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
@@ -208,8 +208,9 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
               <div className="selected-song flex items-center justify-between p-3 bg-(--sleeve) border-2 border-(--ink) rounded-xl shadow-[4px_4px_0_var(--ink)]">
                 <div className="flex items-center gap-3 min-w-0">
                   {selectedSong?.album?.images?.[0]?.url ? (
-                    <Artwork
+                    <Cover
                       src={selectedSong.album.images[0].url}
+                      size={48}
                       className="w-12 h-12 rounded-lg border border-(--ink) object-cover shrink-0"
                       alt={selectedSong.album.name
                         ? `Album cover for your song dedication, ${selectedSong.album.name}`
@@ -287,8 +288,9 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
                           className="song-option p-3 cursor-pointer flex gap-3 items-center border-b border-(--ink)/15 text-meta font-bold "
                         >
                           {s.album?.images?.[0]?.url ? (
-                            <Artwork
+                            <Cover
                               src={s.album.images[0].url}
+                              size={40}
                               className="w-10 h-10 rounded border border-(--ink) object-cover"
                               alt=""
                             />

@@ -314,10 +314,19 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
   useEffect(() => {
     hasCelebratedBottomRef.current = false;
 
-    const rafId = requestAnimationFrame(() => {
-      updateReadingTime();
-      updateBounds();
-    });
+    // Read the page's size right after the browser has laid it out, so asking
+    // for it never forces an extra layout.
+    let layout = null;
+    const boundsAfterLayout = () => {
+      layout?.disconnect();
+      layout = new ResizeObserver(() => {
+        layout.disconnect();
+        updateBounds();
+      });
+      layout.observe(document.documentElement);
+    };
+    boundsAfterLayout();
+    const rafId = requestAnimationFrame(updateReadingTime);
 
     // Observe DOM changes in main to dynamically update when async page content finishes rendering
     const mainEl = document.querySelector("main") || document.getElementById("main-content");
@@ -327,7 +336,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       mutationObserver = new MutationObserver(() => {
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
-          updateBounds();
+          boundsAfterLayout();
           // Counting words copies the page text, so wait for a free moment.
           whenIdle(() => {
             updateReadingTime();
@@ -344,6 +353,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
 
     return () => {
       cancelAnimationFrame(rafId);
+      layout?.disconnect();
       if (mutationObserver) mutationObserver.disconnect();
     };
   }, [activeView, updateReadingTime, updateBounds, paint]);
@@ -404,10 +414,6 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
       });
     };
 
-    const initRaf = requestAnimationFrame(() => {
-      updateBounds();
-    });
-
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", updateBounds, { passive: true });
 
@@ -420,7 +426,6 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     }
 
     return () => {
-      cancelAnimationFrame(initRaf);
       clearTimeout(settleTimeoutRef.current);
       settle();
       window.removeEventListener("scroll", onScroll);
@@ -775,7 +780,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
           <span
             aria-hidden="true"
             ref={timeRef}
-            className="text-meta font-bold text-(--ink-soft) shrink-0 min-w-10 text-center select-none"
+            className="text-meta font-bold text-(--ink) shrink-0 min-w-10 text-center select-none"
           >
             00:00
           </span>

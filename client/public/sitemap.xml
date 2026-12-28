@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://sayit-loud.vercel.app/</loc></url>
-  <url><loc>https://sayit-loud.vercel.app/dssc-confessions</loc></url>
+  <url><loc>https://sayit-loud.vercel.app/community-guidelines</loc></url>
   <url><loc>https://sayit-loud.vercel.app/browse</loc></url>
   <url><loc>https://sayit-loud.vercel.app/confess</loc></url>
   <url><loc>https://sayit-loud.vercel.app/about</loc></url>
@@ -9,15 +9,17 @@
   <url><loc>https://sayit-loud.vercel.app/privacy</loc></url>
   <url><loc>https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://sayit-loud.vercel.app/guides/how-to-choose-a-song-for-your-confession</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/guides/send-the-song-alternatives</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/guides/confession-messages</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/love</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/missing-someone</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/send-the-song-alternatives</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/confession-messages</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/love</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/missing-someone</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://sayit-loud.vercel.app/guides/unsent-message-with-a-song</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/guides/school-confessions</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/crush</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/friendship</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/apology</loc><lastmod>2026-12-27</lastmod></url>
-  <url><loc>https://sayit-loud.vercel.app/songs/closure</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/school-confessions</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/crush</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/friendship</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/apology</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/songs/closure</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/messages-for-boyfriend-or-girlfriend</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://sayit-loud.vercel.app/guides/paano-umamin-sa-crush</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>

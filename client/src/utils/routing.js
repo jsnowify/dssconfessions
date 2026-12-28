@@ -1,4 +1,4 @@
-import { EDITORIAL_PAGES } from "../seo/pages.js";
+import { PAGE_VIEWS } from "../seo/pages.js";
 
 /**
  * Parses current window pathname and search query into a structured route.
@@ -41,49 +41,16 @@ export function parseCurrentLocation(location = window.location) {
     return { view: "browse", query, confessionId: null };
   }
 
-  // 3. Submit: /confess or /submit
-  if (pathname === "/confess" || pathname === "/submit") {
-    return { view: "submit", query: "", confessionId: null };
-  }
-
-  // 4. About: /about
-  if (pathname === "/about") {
-    return { view: "about", query: "", confessionId: null };
-  }
-
-  // 4b. DSSC Community Landing Page: /dssc-confessions
-  if (pathname === "/dssc-confessions") {
-    return { view: "dssc-landing", query: "", confessionId: null };
-  }
-
-  // 5. FAQ: /faq
-  if (pathname === "/faq") {
-    return { view: "faq", query: "", confessionId: null };
-  }
-
-  // 6. Privacy: /privacy
-  if (pathname === "/privacy") {
-    return { view: "privacy", query: "", confessionId: null };
-  }
-
-  // 7. Guides
-  if (Object.hasOwn(EDITORIAL_PAGES, pathname)) {
-    return { view: pathname, query: "", confessionId: null };
-  }
-  if (
-    pathname === "/guides/how-to-send-an-anonymous-song-confession" ||
-    pathname === "/guides/how-to-send-an-anonymous-confession"
-  ) {
+  // 3. Pages with a fixed address, and two older addresses that still work
+  if (pathname === "/submit") return { view: "submit", query: "", confessionId: null };
+  if (pathname === "/guides/how-to-send-an-anonymous-confession") {
     return { view: "guide-how-to-send", query: "", confessionId: null };
   }
-  if (pathname === "/guides/how-to-choose-a-song-for-your-confession") {
-    return { view: "guide-choose-song", query: "", confessionId: null };
-  }
-  if (pathname === "/guides/is-it-safe-to-send-an-anonymous-confession") {
-    return { view: "guide-is-it-safe", query: "", confessionId: null };
+  if (Object.hasOwn(PAGE_VIEWS, pathname)) {
+    return { view: PAGE_VIEWS[pathname], query: "", confessionId: null };
   }
 
-  // Default: Home
-  return { view: "home", query: "", confessionId: null };
+  // Anything else has no page.
+  return { view: "not-found", query: "", confessionId: null };
 }
 

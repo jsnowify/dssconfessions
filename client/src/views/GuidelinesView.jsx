@@ -1,4 +1,4 @@
-export default function DsscLandingView() {
+export default function GuidelinesView() {
   return (
     <article className="editorial">
       <h1 className="font-script font-bold">Community Guidelines</h1>

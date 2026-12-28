@@ -1,6 +1,6 @@
 import { CardBoardSkeleton, Placeholder } from "../components/ui/Skeletons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import axios from "axios";
+import { isCancel } from "../utils/http";
 import { readyRows, fetchTopSearches, fetchArchiveConfessions } from "../hooks";
 import Vinyl from "../components/ui/Vinyl";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
@@ -105,7 +105,7 @@ const BrowseView = ({
       setArchiveItems(items);
       setArchiveHasMore(hasMore);
     } catch (e) {
-      if (axios.isCancel(e) || e.name === "AbortError") return;
+      if (isCancel(e)) return;
       console.error("Archive Load Error", e);
       setArchiveError("Unable to load the crate archive. Tap to retry.");
     } finally {
@@ -116,6 +116,7 @@ const BrowseView = ({
   useEffect(() => {
     const controller = new AbortController();
     if (!initialQuery) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for this fetch
       void loadInitialArchive(controller.signal);
     }
     return () => controller.abort();
@@ -164,11 +165,7 @@ const BrowseView = ({
           };
         }
       } catch (e) {
-        if (
-          axios.isCancel(e) ||
-          e.name === "AbortError" ||
-          e.name === "CanceledError"
-        ) {
+        if (isCancel(e)) {
           return; // Stale request was canceled; do not overwrite UI
         }
         console.error("Search Error", e);
@@ -283,6 +280,7 @@ const BrowseView = ({
   // Run search if an initial query was passed (from URL or back nav) and not cached
   useEffect(() => {
     if (initialQuery && initialQuery.trim() && !isCachedSearch) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed, so the field follows it
       setSearchQuery(initialQuery);
       executeSearch(initialQuery);
     }
@@ -299,6 +297,7 @@ const BrowseView = ({
     if (!term) return;
     if (term === initialQuery) void executeSearch(term);
     else {
+      // eslint-disable-next-line react-hooks/globals -- kept across visits on purpose
       cachedSearch = { query: "", results: [], hasMore: false };
       onQueryChange(term);
     }
@@ -371,9 +370,9 @@ const BrowseView = ({
           <p className="chart-label text-overline mb-4 flex items-center justify-center gap-1.5">
             <Doodle /> TOP CHARTS
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {topSearches === null ? [1, 2, 3, 4].map(i => (
-              <Placeholder key={i} className="h-11 w-24 rounded-full" />
+          <div className="trend-chips no-scrollbar">
+            {topSearches === null ? [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+              <Placeholder key={i} className="h-11 w-24 shrink-0 rounded-full" />
             )) : topSearches.map(({ term }, index) => (
               <button
                 key={term}
@@ -452,8 +451,9 @@ const BrowseView = ({
         ) : hasSearched && searchResults.length > 0 ? (
           <>
             <div className="pinboard">
-              {searchResults.map((c) => (
+              {searchResults.map((c, i) => (
                 <ConfessionCard
+                  firstScreen={i < 3}
                   key={c.id}
                   data={c}
                   onToast={onToast}
@@ -551,8 +551,9 @@ const BrowseView = ({
         ) : archiveItems.length > 0 ? (
           <>
             <div className="pinboard">
-              {archiveItems.map((c) => (
+              {archiveItems.map((c, i) => (
                 <ConfessionCard
+                  firstScreen={i < 3}
                   key={c.id}
                   data={c}
                   onToast={onToast}

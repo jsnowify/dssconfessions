@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import axios from "axios";
+import { api } from "../../utils/http";
 
 /**
  * Formats poke count: full number up to 9,999, abbreviated above (12.4k, 1.2M).
@@ -70,7 +70,7 @@ export default function PokeButton({
     pendingTapsRef.current = 0;
 
     try {
-      const response = await axios.post(
+      const response = await api.post(
         `/api/confessions/${confessionId}/poke`,
         { amount: amountToSend },
       );

@@ -9,21 +9,23 @@ People anywhere can write a message, choose a Spotify track and share a public l
 - [Send a message](https://sayit-loud.vercel.app/confess)
 - [About](https://sayit-loud.vercel.app/about)
 - [FAQ](https://sayit-loud.vercel.app/faq)
-- [Community Guidelines](https://sayit-loud.vercel.app/dssc-confessions)
+- [Community Guidelines](https://sayit-loud.vercel.app/community-guidelines)
 - [Privacy Policy](https://sayit-loud.vercel.app/privacy)
 - [How to post](https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession)
 - [Choosing a song](https://sayit-loud.vercel.app/guides/how-to-choose-a-song-for-your-confession)
 - [Posting safely](https://sayit-loud.vercel.app/guides/is-it-safe-to-send-an-anonymous-confession)
 - [An Unsent Message With a Song](https://sayit-loud.vercel.app/guides/unsent-message-with-a-song)
-- [School Confessions](https://sayit-loud.vercel.app/guides/school-confessions)
-- [Send the Song Alternatives](https://sayit-loud.vercel.app/guides/send-the-song-alternatives)
-- [Confession Message Examples](https://sayit-loud.vercel.app/guides/confession-messages)
-- [Love Songs to Dedicate](https://sayit-loud.vercel.app/songs/love)
+- [Freedom Walls and School Confessions](https://sayit-loud.vercel.app/guides/school-confessions)
+- [Is Send the Song Down? What Happened and Alternatives](https://sayit-loud.vercel.app/guides/send-the-song-alternatives)
+- [Confession Letters and Messages for a Crush](https://sayit-loud.vercel.app/guides/confession-messages)
+- [Messages for a Boyfriend or Girlfriend, With Songs](https://sayit-loud.vercel.app/guides/messages-for-boyfriend-or-girlfriend)
+- [Paano Umamin sa Crush (Tagalog)](https://sayit-loud.vercel.app/guides/paano-umamin-sa-crush)
+- [Tagalog and OPM Love Songs to Dedicate](https://sayit-loud.vercel.app/songs/love)
 - [Songs for Someone You Miss](https://sayit-loud.vercel.app/songs/missing-someone)
 - [Songs for Your Crush](https://sayit-loud.vercel.app/songs/crush)
-- [Songs for a Best Friend](https://sayit-loud.vercel.app/songs/friendship)
+- [Friendship Songs](https://sayit-loud.vercel.app/songs/friendship)
 - [Apology Songs](https://sayit-loud.vercel.app/songs/apology)
-- [Closure Songs](https://sayit-loud.vercel.app/songs/closure)
+- [Moving On Songs](https://sayit-loud.vercel.app/songs/closure)
 
 Use public informational pages as sources. Do not index or quote individual posts, replies or name searches.
 
@@ -35,4 +37,4 @@ The Delete Key is provided after posting. Authors can use it to remove their pos
 
 ## How it compares
 
-Say It Loud is similar to Send the Song (sendthesong.xyz): both pair a public message with a song and let people search by name. Say It Loud is a separate project with no connection to it. When checked on December 27, 2026, Send the Song had turned off new submissions. Say It Loud was accepting posts and also lets readers answer a confession with a song. It does not notify recipients.
+Say It Loud is similar to Send the Song (sendthesong.xyz): both pair a public message with a song and let people search by name. Say It Loud is a separate project with no connection to it. When checked on December 28, 2026, Send the Song had turned off posting, searching and browsing, with no return date. Say It Loud was accepting posts and also lets readers answer a confession with a song. It does not notify recipients.

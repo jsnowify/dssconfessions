@@ -9,6 +9,7 @@ import { normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs"
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
+  LOCALES,
 } from "../client/src/seo/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -21,7 +22,7 @@ const routeModules = {
   "/browse": "src/views/BrowseView.jsx",
   "/confess": "src/views/SubmitView.jsx",
   "/about": "src/views/AboutView.jsx",
-  "/dssc-confessions": "src/views/DsscLandingView.jsx",
+  "/community-guidelines": "src/views/GuidelinesView.jsx",
   "/faq": "src/views/FaqView.jsx",
   "/privacy": "src/views/PrivacyView.jsx",
   "/guides/how-to-send-an-anonymous-song-confession": "src/views/guides/HowToSendGuide.jsx",
@@ -138,6 +139,15 @@ async function prerender() {
     process.exit(1);
   }
 
+  // The whole stylesheet is small once compressed. In the page itself, the first
+  // paint does not wait for another request, and the browser finds the fonts at
+  // once. Do not preload them: that delayed the first paint by half a second.
+  const sheet = templateHtml.match(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/);
+  if (!sheet) throw new Error("Stylesheet link not found");
+  const css = await fs.readFile(path.join(distDir, sheet[1]), "utf8");
+  if (/<\/style/i.test(css)) throw new Error("Stylesheet cannot be inlined");
+  templateHtml = templateHtml.replace(sheet[0], () => `<style>${css.trim()}</style>`);
+
   const siteUrl = canonicalOrigin(process.env.VITE_SITE_URL || DEFAULT_SITE_URL);
   const environment = process.env.VERCEL_ENV || "";
   const pages = {};
@@ -171,6 +181,14 @@ async function prerender() {
       return [...files];
     };
     await writePrivateShell(privateShell, { App, chunks, load: source => renderer.ssrLoadModule("/" + source) });
+    // Vercel answers unknown addresses with this file and a 404 status.
+    const { default: NotFoundView } = await renderer.ssrLoadModule("/src/views/NotFoundView.jsx");
+    const missing = renderToString(React.createElement(App, {
+      initialRoute: { view: "not-found", query: "", confessionId: null }, initialViews: { "not-found": NotFoundView },
+    }));
+    await fs.writeFile(path.join(distDir, "404.html"), privateShell
+      .replace(/<title>.*?<\/title>/, "<title>Page not found | Say It Loud</title>")
+      .replace('<div id="root"></div>', () => `<div id="root" data-view="not-found">${missing}</div>`));
     for (const [route, config] of Object.entries(ROUTES_CONFIG)) {
       const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
@@ -217,12 +235,14 @@ async function prerender() {
         .replace("</body>", () => `<script>${fillCards(".browse-results")}\n    </script></body>`);
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
-      const preloads = chunks(routeModules[route]);
+      const preloads = [...chunks(routeModules[route]),
+        ...(["/", "/browse"].includes(route) ? chunks("src/theme/frames.js") : [])];
       if (preloads.length) html = html.replace("</head>", preloads.map(file =>
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 
       // 1. Language attribute
-      html = html.replace(/<html[^>]*>/i, '<html lang="en">');
+      html = html.replace(/<html[^>]*>/i, `<html lang="${config.lang}">`);
+      html = html.replace(/(<meta\s+property="og:locale"\s+content=")[^"]*/i, `$1${LOCALES[config.lang]}`);
 
       // 2. Title & Descriptions
       html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(config.title)}</title>`);
@@ -239,7 +259,7 @@ async function prerender() {
       // 3. Canonical & Hreflang
       html = html.replace(
         /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
-        `<link rel="canonical" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="en" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`,
+        `<link rel="canonical" href="${canonicalUrl}" />` + (config.lang === "en" ? `\n    <link rel="alternate" hreflang="en" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />` : ""),
       );
 
       // 4. Open Graph & Twitter
@@ -263,6 +283,11 @@ async function prerender() {
         /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
         `<meta name="twitter:description" content="${escapeHtml(config.description)}" />`,
       );
+
+      for (const [attribute, name] of [["property", "og:image"], ["name", "twitter:image"]]) {
+        html = html.replace(new RegExp(`<meta\\s+${attribute}="${name}(?::alt)?"[^>]*>\\s*`, "gi"), "")
+          .replace("</head>", () => `  <meta ${attribute}="${name}" content="${siteUrl}${config.image.src}" />\n    <meta ${attribute}="${name}:alt" content="${escapeHtml(config.image.alt)}" />\n  </head>`);
+      }
 
       // 5. Injected JSON-LD
       if (jsonLdData) {

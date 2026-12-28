@@ -1,9 +1,8 @@
 import { RouteSkeleton } from "./components/ui/Skeletons";
-import { ROUTES_CONFIG } from "./seo/routes";
-import { EDITORIAL_PAGES } from "./seo/pages";
+import { EDITORIAL_PAGES, PAGE_HEADINGS, PAGE_VIEWS, VIEW_PATHS } from "./seo/pages";
 import PageLink from "./components/ui/PageLink";
 import "./views/editorial.css";
-import { lazy, useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { lazy, useState, useEffect, useCallback, Suspense } from "react";
 import Navbar from "./components/layout/Navbar";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import HomeView from "./views/HomeView";
@@ -45,17 +44,18 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const DetailsView = initialViews["details"] || routeViews["details"];
   const FaqView = initialViews["faq"] || routeViews["faq"];
   const PrivacyView = initialViews["privacy"] || routeViews["privacy"];
-  const DsscLandingView =
-    initialViews["dssc-landing"] || routeViews["dssc-landing"];
+  const GuidelinesView =
+    initialViews["guidelines"] || routeViews["guidelines"];
   const HowToSendGuide =
     initialViews["guide-how-to-send"] || routeViews["guide-how-to-send"];
   const HowToChooseSongGuide =
     initialViews["guide-choose-song"] || routeViews["guide-choose-song"];
   const IsItSafeGuide =
     initialViews["guide-is-it-safe"] || routeViews["guide-is-it-safe"];
+  const NotFoundView = initialViews["not-found"] || routeViews["not-found"];
   const BotAdminView = initialViews["bot-admin"] || routeViews["bot-admin"];
-  const initialRouteRef = useRef(initialRoute);
-  const [view, setView] = useState(initialRouteRef.current.view);
+  const [firstRoute] = useState(initialRoute);
+  const [view, setView] = useState(firstRoute.view);
   const EditorialView = Object.hasOwn(EDITORIAL_PAGES, view)
     ? initialViews[view] || routeViews[view] : null;
   const [selectedConfession, setSelectedConfession] = useState(
@@ -65,7 +65,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const [confessionError, setConfessionError] = useState(null);
   const [canRetry, setCanRetry] = useState(false);
   const [fromView, setFromView] = useState("home");
-  const [browseQuery, setBrowseQuery] = useState(initialRouteRef.current.query);
+  const [browseQuery, setBrowseQuery] = useState(firstRoute.query);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [deleteReceipt, setDeleteReceipt] = useState(null);
   const [notice, setNotice] = useState("");
@@ -115,38 +115,20 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
 
   // Sync initial state and handle deep links on initial page load
   useEffect(() => {
-    const init = initialRouteRef.current;
+    const init = firstRoute;
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     if (init.view === "details" && init.confessionId) {
       if (readyRows(`id:${init.confessionId}`)?.length) delete document.earlyRows;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for this fetch
       else loadConfessionDetails(init.confessionId);
     }
 
     // Set initial history state if empty
     if (!window.history.state) {
-      const targetUrl =
-        init.view === "home"
-          ? "/"
-          : init.view === "browse"
-            ? init.query
-              ? `/browse?to=${encodeURIComponent(init.query)}`
-              : "/browse"
-            : init.view === "submit"
-              ? "/confess"
-              : init.view === "about"
-                ? "/about"
-                : init.view === "faq"
-                  ? "/faq"
-                  : init.view === "privacy"
-                    ? "/privacy"
-                    : init.view === "guide-how-to-send"
-                      ? "/guides/how-to-send-an-anonymous-song-confession"
-                      : init.view === "guide-choose-song"
-                        ? "/guides/how-to-choose-a-song-for-your-confession"
-                        : init.view === "guide-is-it-safe"
-                          ? "/guides/is-it-safe-to-send-an-anonymous-confession"
-                          : window.location.pathname + window.location.search;
+      const targetUrl = init.view === "browse" && init.query
+        ? `/browse?to=${encodeURIComponent(init.query)}`
+        : VIEW_PATHS[init.view] ?? window.location.pathname + window.location.search;
       window.history.replaceState(
         // No fromView: a link opened from another site has no page of ours behind
         // it, so Back must go Home instead of leaving the site.
@@ -158,7 +140,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
     return () => {
       window.history.scrollRestoration = previousRestoration;
     };
-  }, [loadConfessionDetails]);
+  }, [firstRoute, loadConfessionDetails]);
 
   // Handle browser back and forward button events
   useEffect(() => {
@@ -242,30 +224,10 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       }
 
       // Navigating to standard tabs (home, browse, submit, about, faq, privacy, guides)
-      let targetUrl = "/";
+      let targetUrl = VIEW_PATHS[targetView] ?? "/";
       if (targetView === "browse") {
-        targetUrl = options.query
-          ? `/browse?to=${encodeURIComponent(options.query)}`
-          : "/browse";
+        if (options.query) targetUrl = `/browse?to=${encodeURIComponent(options.query)}`;
         setBrowseQuery(options.query || "");
-      } else if (targetView === "submit") {
-        targetUrl = "/confess";
-      } else if (targetView === "about") {
-        targetUrl = "/about";
-      } else if (targetView === "dssc-landing") {
-        targetUrl = "/dssc-confessions";
-      } else if (targetView === "faq") {
-        targetUrl = "/faq";
-      } else if (targetView === "privacy") {
-        targetUrl = "/privacy";
-      } else if (targetView === "guide-how-to-send") {
-        targetUrl = "/guides/how-to-send-an-anonymous-song-confession";
-      } else if (targetView === "guide-choose-song") {
-        targetUrl = "/guides/how-to-choose-a-song-for-your-confession";
-      } else if (targetView === "guide-is-it-safe") {
-        targetUrl = "/guides/is-it-safe-to-send-an-anonymous-confession";
-      } else if (Object.hasOwn(EDITORIAL_PAGES, targetView)) {
-        targetUrl = targetView;
       } else if (targetView === "bot-admin") {
         targetUrl = options.tab === "bots" ? "/admin/bots" : "/admin";
       }
@@ -329,7 +291,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
         link.target || link.hasAttribute("download")) return;
     const url = new URL(link.href);
     if (url.origin !== window.location.origin || url.search ||
-        url.pathname === window.location.pathname || !Object.hasOwn(ROUTES_CONFIG, url.pathname)) return;
+        url.pathname === window.location.pathname || !Object.hasOwn(PAGE_VIEWS, url.pathname)) return;
     event.preventDefault();
     handleNavigate(parseCurrentLocation(url).view);
     if (url.hash) window.history.replaceState(window.history.state, "", url.pathname + url.hash);
@@ -350,11 +312,11 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       <main className={`flex-1 ${view === "details" ? "" : "pt-28 pb-20"}`}>
         <ErrorBoundary key={view}>
           <Suspense
-            fallback={<RouteSkeleton view={view} heading={ROUTES_CONFIG[globalThis.location?.pathname]?.h1} />}
+            fallback={<RouteSkeleton view={view} heading={PAGE_HEADINGS[globalThis.location?.pathname]} />}
           >
             {view === "bot-admin" && (
               <BotAdminView
-                initialTab={initialRouteRef.current.adminTab || "moderation"}
+                initialTab={firstRoute.adminTab || "moderation"}
                 setView={handleNavigate}
               />
             )}
@@ -388,9 +350,10 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
             )}
             {view === "about" && <AboutView />}
             {EditorialView && <EditorialView path={view} />}
-            {view === "dssc-landing" && (
-              <DsscLandingView setView={handleNavigate} />
+            {view === "guidelines" && (
+              <GuidelinesView setView={handleNavigate} />
             )}
+            {view === "not-found" && <NotFoundView />}
             {view === "faq" && <FaqView setView={handleNavigate} />}
             {view === "privacy" && <PrivacyView setView={handleNavigate} />}
             {view === "guide-how-to-send" && (
@@ -435,7 +398,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
             {[
               ["Explore", [["Home", "/", "home"], ["Browse", "/browse", "browse"], ["Send a Message", "/confess", "submit"], ["About", "/about", "about"]]],
-              ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/dssc-confessions", "dssc-landing"], ["Privacy Policy", "/privacy", "privacy"]]],
+              ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/community-guidelines", "guidelines"], ["Privacy Policy", "/privacy", "privacy"]]],
               ["Songs & Words", [
                 "/guides/confession-messages", "/songs/crush", "/songs/love", "/songs/missing-someone",
                 "/guides/send-the-song-alternatives",

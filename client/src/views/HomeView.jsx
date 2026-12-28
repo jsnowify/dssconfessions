@@ -88,8 +88,9 @@ const HomeView = ({
               <Doodle kind="underline" />
             </span>
           </h1>
-          <p className="text-lg md:text-xl font-semibold mb-7">
-            Some things are easier to say with a song.
+          {/* Narrow enough to take two lines in every font, so nothing moves when Inter loads. */}
+          <p className="text-lg md:text-xl font-semibold mb-7 max-w-md mx-auto text-balance">
+            Anonymous confessions with songs, for things that are hard to say out loud.
           </p>
           <div className="hero-actions flex flex-wrap gap-3 sm:gap-4">
             {tellStory}
@@ -106,7 +107,7 @@ const HomeView = ({
         {feed.length || isFeedLoading ? (
           <HeroLetters letters={feed} isLoading={isFeedLoading} onSelect={onSelectConfession} onToast={onToast} />
         ) : (
-          <div className="vinyl-illustration">
+          <div className="vinyl-illustration hero-empty">
             <Vinyl size="200px" />
             <Doodle kind="heart" />
           </div>
@@ -117,7 +118,7 @@ const HomeView = ({
           <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/guides/how-to-send-an-anonymous-song-confession">How It Works</a>
         </h2>
         <p className="text-body-sm text-(--ink-soft) text-center max-w-md mx-auto mb-8">
-          Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own.
+          Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own. You’ll find plenty of Tagalog and Taglish here, and OPM is always welcome. Write in any language, from anywhere.
         </p>
         <div className="steps-grid">
           <StepCard

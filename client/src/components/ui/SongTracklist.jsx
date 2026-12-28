@@ -1,4 +1,4 @@
-import { Artwork, PlayerFrame, TracklistSkeleton, SongResultsSkeleton } from "./Skeletons";
+import { Cover, PlayerFrame, TracklistSkeleton, SongResultsSkeleton } from "./Skeletons";
 import { useState, useRef, useEffect } from "react";
 import { useSongSearch } from "../../hooks";
 import Vinyl from "./Vinyl";
@@ -233,11 +233,11 @@ export default function SongTracklist({
                     {/* Album Art */}
                     <div className="w-12 h-12 rounded-lg border-2 border-(--ink) overflow-hidden shrink-0 bg-(--bg-wash) flex items-center justify-center">
                       {item.album_art && !isBroken ? (
-                        <Artwork
+                        <Cover
                           src={item.album_art}
+                          size={48}
                           alt=""
                           className="w-full h-full object-cover"
-                          loading="lazy"
                           onError={() => handleImageError(item.id)}
                         />
                       ) : (
@@ -464,8 +464,9 @@ export default function SongTracklist({
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-lg border border-(--ink) bg-white overflow-hidden shrink-0 flex items-center justify-center">
                           {song.selectedSong.album?.images?.[0]?.url ? (
-                            <Artwork
+                            <Cover
                               src={song.selectedSong.album.images[0].url}
+                              size={40}
                               alt=""
                               className="w-full h-full object-cover"
                             />

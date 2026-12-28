@@ -1,12 +1,7 @@
 import { useLayoutEffect } from "react";
 import { robotsForEnvironment } from "./indexing";
-import {
-  ROUTES_CONFIG,
-  DEFAULT_SITE_URL,
-  SITE_NAME,
-  DEFAULT_LANG,
-  DEFAULT_LOCALE,
-} from "./routes";
+import { DEFAULT_SITE_URL, SITE_NAME, DEFAULT_LANG, DEFAULT_LOCALE, LOCALES } from "./identity";
+import { EDITORIAL_PAGES, VIEW_PATHS } from "./pages";
 
 function setMetaTag(selector, attribute, value) {
   if (typeof document === "undefined") return;
@@ -60,6 +55,12 @@ function setJsonLd(data) {
 export function useSeo({ view, query = "", confessionId = null }) {
   useLayoutEffect(() => {
     const siteUrl = DEFAULT_SITE_URL;
+    const privateSearch = view === "browse" && Boolean(query.trim());
+    const canonicalUrl = siteUrl + (VIEW_PATHS[view] || "/");
+    // The page's own HTML already describes it. The rest of the site's titles
+    // and descriptions are fetched only when someone moves to another page.
+    if (!privateSearch && !confessionId && VIEW_PATHS[view] && document.getElementById("prerendered-jsonld") &&
+        document.head.querySelector('link[rel="canonical"]')?.getAttribute("href") === canonicalUrl) return;
 
     // Static route data must not survive navigation to another page or private post.
     document.head.querySelector('script[id="prerendered-jsonld"]')?.remove();
@@ -67,7 +68,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
 
     // Set document language
     if (typeof document !== "undefined" && document.documentElement) {
-      document.documentElement.lang = DEFAULT_LANG;
+      document.documentElement.lang = EDITORIAL_PAGES[view]?.lang || DEFAULT_LANG;
     }
 
     // Optional search console verification tags
@@ -86,6 +87,13 @@ export function useSeo({ view, query = "", confessionId = null }) {
     if (view === "bot-admin") {
       document.title = `Bot administration | ${SITE_NAME}`;
       setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+      document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
+      return;
+    }
+    if (view === "not-found") {
+      document.title = `Page not found | ${SITE_NAME}`;
+      setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+      document.head.querySelector('link[rel="canonical"]')?.remove();
       document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
       return;
     }
@@ -111,62 +119,50 @@ export function useSeo({ view, query = "", confessionId = null }) {
     }
 
     // 3. Known static routes
-    const routePath =
-      view === "home"
-        ? "/"
-        : view === "dssc-landing"
-          ? "/dssc-confessions"
-          : view === "browse"
-            ? "/browse"
-            : view === "submit"
-              ? "/confess"
-              : view === "about"
-                ? "/about"
-                : view === "faq"
-                  ? "/faq"
-                  : view === "privacy"
-                    ? "/privacy"
-                    : view === "guide-how-to-send"
-                      ? "/guides/how-to-send-an-anonymous-song-confession"
-                      : view === "guide-choose-song"
-                        ? "/guides/how-to-choose-a-song-for-your-confession"
-                        : view === "guide-is-it-safe"
-                          ? "/guides/is-it-safe-to-send-an-anonymous-confession"
-                          : view;
+    // Hide searches from search engines now, before the rest has loaded.
+    if (privateSearch) setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+    let current = true;
+    import("./routes").then(({ ROUTES_CONFIG }) => {
+      if (!current) return;
+      const config = ROUTES_CONFIG[VIEW_PATHS[view]] || ROUTES_CONFIG["/"];
+      if (!privateSearch) setMetaTag('meta[name="keywords"]', "content", config.keywords);
+      document.title = config.title;
+      setMetaTag('meta[name="description"]', "content", config.description);
+      setMetaTag('meta[name="robots"]', "content", privateSearch ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
+      setCanonical(canonicalUrl);
+      setMetaTag('meta[property="og:locale"]', "content", LOCALES[config.lang]);
+      if (config.lang === DEFAULT_LANG) {
+        setHreflang(DEFAULT_LANG, canonicalUrl);
+        setHreflang("x-default", canonicalUrl);
+      } else {
+        document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+      }
 
-    const config = ROUTES_CONFIG[routePath] || ROUTES_CONFIG["/"];
-    const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
+      // Open Graph
+      setMetaTag('meta[property="og:title"]', "content", config.title);
+      setMetaTag('meta[property="og:description"]', "content", config.description);
+      setMetaTag('meta[property="og:url"]', "content", canonicalUrl);
+      setMetaTag('meta[property="og:type"]', "content", config.ogType || "website");
+      setMetaTag('meta[property="og:site_name"]', "content", SITE_NAME);
+      setMetaTag('meta[property="og:image"]', "content", siteUrl + config.image.src);
+      setMetaTag('meta[property="og:image:alt"]', "content", config.image.alt);
+      setMetaTag('meta[property="og:image:width"]', "content", "1200");
+      setMetaTag('meta[property="og:image:height"]', "content", "630");
 
-    const privateSearch = view === "browse" && Boolean(query.trim());
-    if (!privateSearch) setMetaTag('meta[name="keywords"]', "content", config.keywords);
-    document.title = config.title;
-    setMetaTag('meta[name="description"]', "content", config.description);
-    setMetaTag('meta[name="robots"]', "content", privateSearch ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
-    setCanonical(canonicalUrl);
-    setHreflang(DEFAULT_LANG, canonicalUrl);
-    setHreflang("x-default", canonicalUrl);
+      // Twitter Card
+      setMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
+      setMetaTag('meta[name="twitter:title"]', "content", config.title);
+      setMetaTag('meta[name="twitter:description"]', "content", config.description);
+      setMetaTag('meta[name="twitter:image"]', "content", siteUrl + config.image.src);
+      setMetaTag('meta[name="twitter:image:alt"]', "content", config.image.alt);
 
-    // Open Graph
-    setMetaTag('meta[property="og:title"]', "content", config.title);
-    setMetaTag('meta[property="og:description"]', "content", config.description);
-    setMetaTag('meta[property="og:url"]', "content", canonicalUrl);
-    setMetaTag('meta[property="og:type"]', "content", config.ogType || "website");
-    setMetaTag('meta[property="og:site_name"]', "content", SITE_NAME);
-    setMetaTag('meta[property="og:image"]', "content", `${siteUrl}/og-default.png`);
-    setMetaTag('meta[property="og:image:width"]', "content", "1200");
-    setMetaTag('meta[property="og:image:height"]', "content", "630");
-
-    // Twitter Card
-    setMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
-    setMetaTag('meta[name="twitter:title"]', "content", config.title);
-    setMetaTag('meta[name="twitter:description"]', "content", config.description);
-    setMetaTag('meta[name="twitter:image"]', "content", `${siteUrl}/og-default.png`);
-
-    // Dynamic JSON-LD structured data
-    if (privateSearch) {
-      document.getElementById("dynamic-jsonld")?.remove();
-    } else if (typeof config.getJsonLd === "function") {
-      setJsonLd(config.getJsonLd(siteUrl));
-    }
+      // Dynamic JSON-LD structured data
+      if (privateSearch) {
+        document.getElementById("dynamic-jsonld")?.remove();
+      } else if (typeof config.getJsonLd === "function") {
+        setJsonLd(config.getJsonLd(siteUrl));
+      }
+    }).catch(() => { /* The page works without its new title. */ });
+    return () => { current = false; };
   }, [view, query, confessionId]);
 }

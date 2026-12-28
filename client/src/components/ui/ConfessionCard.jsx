@@ -1,4 +1,4 @@
-import { Artwork } from "./Skeletons";
+import { Cover } from "./Skeletons";
 import React, { useEffect, useRef, useState } from "react";
 import Vinyl from "./Vinyl";
 import Doodle from "./Doodle";
@@ -17,7 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export const ConfessionCard = React.memo(
-  ({ data = {}, onClick, isPreview = false, full = false, onToast }) => {
+  ({ data = {}, onClick, isPreview = false, full = false, onToast, firstScreen = false }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [failedImage, setFailedImage] = useState(null);
     const [hasOverflow, setHasOverflow] = useState(false);
@@ -106,13 +106,10 @@ export const ConfessionCard = React.memo(
             <Vinyl size="32px" />
           </span>
           {data?.album_art && failedImage !== data.album_art ? (
-            <Artwork
+            <Cover
               src={data.album_art}
-              width={44}
-              height={44}
-              decoding="async"
+              size={44}
               alt=""
-              loading="lazy"
               className="album-thumb"
               onError={() => setFailedImage(data.album_art)}
             />
@@ -145,7 +142,7 @@ export const ConfessionCard = React.memo(
             className="card record-card__face text-left"
             onClick={handleCardClick}
           >
-            {theme && <CardFrame theme={theme.id} color={theme.color} large={full} />}
+            {theme && <CardFrame theme={theme.id} color={theme.color} large={full} inline={firstScreen} />}
             <header className="record-card__header flex-wrap">
               <div className="record-card__to">
                 <span

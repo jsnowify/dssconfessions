@@ -1,5 +1,6 @@
 .editorial {
-  max-width: var(--measure-long);
+  /* 65 characters of Inter at 16px. Fixed, so the column holds still while the font loads. */
+  max-width: 41rem;
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 4rem) 1.25rem 5rem;
   color: var(--ink);
@@ -16,6 +17,19 @@
   line-height: var(--lh-heading);
   font-weight: var(--fw-bold);
   margin: 2rem 0 .5rem;
+}
+.editorial h3 {
+  font-size: var(--fs-body);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+  margin: 1.5rem 0 .5rem;
+}
+.editorial-letter {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.25rem .25rem;
+  background: var(--sleeve);
+  border: var(--border);
+  border-radius: var(--radius);
 }
 .editorial p {
   margin-bottom: 1rem;
@@ -48,6 +62,12 @@
 ol.editorial-list { list-style: decimal; }
 ul.editorial-list { list-style: disc; }
 .editorial-list li { margin-bottom: .625rem; }
+.editorial-pairs li { margin-bottom: 1.25rem; }
+.editorial-related {
+  margin-top: 2.5rem;
+  border-top: 2px solid var(--ink);
+}
+.editorial-related h2 { margin-top: 1.5rem; }
 .editorial-table {
   overflow-x: auto;
   margin: 1.5rem 0;

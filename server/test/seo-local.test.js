@@ -17,7 +17,7 @@ const FORBIDDEN_SCHEMAS = [
 
 const EXPECTED_ROUTES = [
   "/",
-  "/dssc-confessions",
+  "/community-guidelines",
   "/browse",
   "/confess",
   "/about",
@@ -27,6 +27,8 @@ const EXPECTED_ROUTES = [
   "/guides/school-confessions",
   "/guides/send-the-song-alternatives",
   "/guides/confession-messages",
+  "/guides/messages-for-boyfriend-or-girlfriend",
+  "/guides/paano-umamin-sa-crush",
   "/songs/love",
   "/songs/missing-someone",
   "/songs/crush",
@@ -48,7 +50,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     assert.ok(content.includes('DEFAULT_LOCALE = "en_US"'), "DEFAULT_LOCALE must be en_US");
     assert.ok(content.includes('areaServed: "Worldwide"'));
 
-    // Verify all 20 indexable routes are listed in routes.js
+    // Verify every indexable route is listed in routes.js
     for (const route of EXPECTED_ROUTES) {
       assert.ok(content.includes(`"${route}"`), `routes.js must configure route ${route}`);
     }
@@ -92,7 +94,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     );
   });
 
-  await t.test("sitemap.xml has all 20 indexable routes, 0 confession URLs", () => {
+  await t.test("sitemap.xml has every indexable route, 0 confession URLs", () => {
     const sitemapPath = path.join(publicDir, "sitemap.xml");
     assert.ok(fs.existsSync(sitemapPath), "sitemap.xml must exist");
     const sitemap = fs.readFileSync(sitemapPath, "utf8");
@@ -125,11 +127,12 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
 
   await t.test("route preloads fetch only the current screen and keep archive code on demand", () => {
     if (!fs.existsSync(path.join(distDir, ".vite/manifest.json"))) return;
-    for (const [route, expected] of [["", null], ["browse", "BrowseView"], ["confess", "SubmitView"], ["faq", "FaqView"], ["dssc-confessions", "DsscLandingView"]]) {
+    for (const [route, expected] of [["", null], ["browse", "BrowseView"], ["confess", "SubmitView"], ["faq", "FaqView"], ["community-guidelines", "GuidelinesView"]]) {
       const html = fs.readFileSync(path.join(distDir, route, "index.html"), "utf8");
       const links = [...html.matchAll(/rel="modulepreload"[^>]*href="([^"]+)"/g)].map(m => m[1]);
       if (expected) assert.ok(links.some(link => link.includes(expected)), route);
-      else assert.equal(links.length, 0);
+      // Home needs no page code, only the outlines its first letters are drawn with.
+      else assert.deepEqual(links.map(link => link.replace(/-[^/]*$/, "")), ["/assets/frames"]);
       for (const link of links) {
         assert.ok(fs.existsSync(path.join(distDir, link.replace(/^\//, ""))));
         assert.ok(!/BotAdmin|DetailsView/.test(link));
@@ -138,7 +141,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
   });
   await t.test("informational pages ship their full content before JavaScript runs", () => {
     const expected = {
-      "dssc-confessions": ["Community Guidelines", "Report a post"],
+      "community-guidelines": ["Community Guidelines", "Report a post"],
       "faq": ["faq-panel-how-many-song-replies", "up to 500 anonymous song replies"],
       "privacy": ["What the site stores"],
       "guides/how-to-send-an-anonymous-song-confession": ["Write your message", "Pick a song"],
@@ -163,7 +166,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       assert.ok(html.includes('rel="canonical"'), route);
       if (route === "/") assert.ok(html.includes('"Worldwide"'));
       if (route.includes("how-to-send")) assert.ok(html.includes('"HowTo"'));
-      if (route === "/dssc-confessions") assert.ok(!html.includes("<table"));
+      if (route === "/community-guidelines") assert.ok(!html.includes("<table"));
     }
   });
 });

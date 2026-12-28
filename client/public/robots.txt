@@ -4,7 +4,7 @@
 
 User-agent: *
 Allow: /
-Allow: /dssc-confessions
+Allow: /community-guidelines
 Allow: /browse$
 Allow: /confess$
 Allow: /about$

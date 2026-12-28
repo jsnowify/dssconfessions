@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // Draws the theme's outline around its parent at the parent's exact size.
-export default function CardFrame({ theme, color, large = false }) {
+// `inline` puts it in the page, so it shows together with the card instead of
+// after a separate image decode. Long feeds keep images, which move cheaper.
+export default function CardFrame({ theme, color, large = false, inline = false }) {
+  const prefix = "f" + useId().replace(/\W/g, "");
   const ref = useRef(null);
   const [art, setArt] = useState(null);
 
@@ -12,7 +15,7 @@ export default function CardFrame({ theme, color, large = false }) {
     let active = true;
     const wide = matchMedia("(min-width: 768px)");
     const draw = () => {
-      if (!frames || !active) return;
+      if (!active) return;
       const width = host.offsetWidth;
       const height = host.offsetHeight;
       if (!width || !height) return;
@@ -27,22 +30,25 @@ export default function CardFrame({ theme, color, large = false }) {
       const key = [width, height, scale, lines?.pitch, lines?.mY, lines?.mB].join();
       if (key === last) return;
       last = key;
-      const [shape, trim] = frames.cardFrame({
-        theme, color, w: Math.round(width / scale), h: Math.round(height / scale), scale, lines,
-      });
+      const options = { theme, color, w: Math.round(width / scale), h: Math.round(height / scale), scale, lines };
+      const [shape, trim] = inline ? frames.inlineFrame(options, prefix) : frames.cardFrame(options);
       setArt({ shape, trim, bleed: frames.FRAME_BLEED * scale, theme });
     };
     const observer = new ResizeObserver(draw);
-    observer.observe(host);
     import("../../theme/frames").then((loaded) => {
       frames = loaded;
-      draw();
+      // The first call comes right after layout, before the card is painted.
+      if (active) observer.observe(host);
     }, () => { /* The plain card stays readable without its outline. */ });
     return () => {
       active = false;
       observer.disconnect();
     };
-  }, [theme, color, large]);
+  }, [theme, color, large, inline, prefix]);
+
+  const picture = (source, className) => inline
+    ? <span className={className} style={box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: source }} />
+    : <img className={className} src={source} style={box} alt="" />;
 
   const box = art && { inset: -art.bleed, width: `calc(100% + ${art.bleed * 2}px)`, height: `calc(100% + ${art.bleed * 2}px)` };
   return (
@@ -50,8 +56,8 @@ export default function CardFrame({ theme, color, large = false }) {
       <span ref={ref} hidden />
       {art ? (
         <>
-          <img className="card-frame" src={art.shape} style={box} alt="" />
-          {art.trim && <img className="card-frame card-frame--trim" src={art.trim} style={box} alt="" />}
+          {picture(art.shape, "card-frame")}
+          {art.trim && picture(art.trim, "card-frame card-frame--trim")}
         </>
       ) : <span className="card-frame card-frame--waiting" />}
     </>

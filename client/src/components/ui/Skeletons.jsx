@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import "./Skeletons.css";
+import { smallCover } from "../../utils/cover";
 
 export function Placeholder({ className = "" }) {
   return <span aria-hidden="true" className={"placeholder-shape " + className} />;
@@ -230,6 +231,16 @@ export function Artwork({ src, alt = "", className = "", onError, ...props }) {
       onLoad={() => setReady(src)}
       onError={event => { setReady(src); onError?.(event); }}
     />
+  );
+}
+
+// A small album cover. Falls back to the stored picture, then to onError.
+export function Cover({ src, size, onError, ...props }) {
+  const [failed, setFailed] = useState(null);
+  const small = failed === src ? null : smallCover(src, size);
+  return (
+    <Artwork src={src} {...small} {...props} width={size} height={size} loading="lazy" decoding="async"
+      onError={small ? () => setFailed(src) : onError} />
   );
 }
 

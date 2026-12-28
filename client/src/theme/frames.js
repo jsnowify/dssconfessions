@@ -59,10 +59,10 @@ birthday:(w,h)=>{const d=rr(0,0,w,h,16),n=Math.round(w/40),s=w/n,E=[7,2,9,4];let
  for(let i=0;i<5;i++){const x=w/2+(i-2)*34;ca+=PK(rr(x-4,-25,8,17,2),["#b3d2ff","#ffe689","#aee9cf","#cdbdff","#ffc8b0"][i])+P(`M${x-4} -14L${x+4} -19`,"none",k(.75))+PK(`M${x} -36Q${x+5} -30 ${x} -27Q${x-5} -30 ${x} -36Z`,"#ffb13d")}return[ca+PK(rr(-14,h-3,w+28,14,7),"#b3d2ff")+paper(d,w,h,"#fff2b8","#ffe1d3")+PK(d,"none"),PK(ic,"#ffbcd7")+sp]}
 };
 
-const uri = (w, h, scale, body) => body
-  ? "data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${(w + 2 * B) * scale}" height="${(h + 2 * B) * scale}" viewBox="${-B} ${-B} ${w + 2 * B} ${h + 2 * B}">${body}</svg>`)
+const svg = (w, h, scale, body) => body
+  ? `<svg xmlns="http://www.w3.org/2000/svg" width="${(w + 2 * B) * scale}" height="${(h + 2 * B) * scale}" viewBox="${-B} ${-B} ${w + 2 * B} ${h + 2 * B}">${body}</svg>`
   : "";
+const uri = (picture) => picture && "data:image/svg+xml," + encodeURIComponent(picture);
 
 // Recolors a finished drawing. Everything a palette does not name stays as it is.
 function repaint(theme, color) {
@@ -77,7 +77,14 @@ export const FRAME_BLEED = B;
 
 // w and h are the card's size before scaling. The first picture goes behind the
 // words, the second in front of the card's edge.
-export function cardFrame({ theme, color, w, h, scale = 1, lines }) {
+export const cardFrame = (options) => frameSvg(options).map(uri);
+
+// The same pictures as markup, for drawing in the page itself. Pictures there
+// share one set of ids, so each card's gradients and clips get its own prefix.
+export const inlineFrame = (options, prefix) => frameSvg(options).map((picture) =>
+  picture.replace(/ id="/g, ` id="${prefix}`).replace(/url\(#/g, `url(#${prefix}`));
+
+function frameSvg({ theme, color, w, h, scale = 1, lines }) {
   const context = { mY: 78, mB: h - 110, pitch: 31, base: 24, ...lines, tint: (COLORS[color] || COLORS.pink).tint };
-  return T[theme](w, h, context).map(repaint(theme, color)).map((body) => uri(w, h, scale, body));
+  return T[theme](w, h, context).map(repaint(theme, color)).map((body) => svg(w, h, scale, body));
 }
