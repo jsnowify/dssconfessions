@@ -6,6 +6,7 @@ import { canonicalOrigin, sitemapXml, urlInventoryCsv } from "./seo-assets.mjs";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 import { EDITORIAL_PAGES } from "../client/src/seo/pages.js";
 import { messageSize, normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs";
+import { THEMES } from "../client/src/theme/themes.js";
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
@@ -217,6 +218,7 @@ async function prerender() {
         html = html.replace("</body>", `<script>
       if (document.homeFeed) {
         ${messageSize.toString()}
+        const rims = ${JSON.stringify(Object.fromEntries(Object.entries(THEMES).map(([id, { rim }]) => [id, rim[1]])))};
         const slots = document.querySelectorAll(".hero-cluster[data-nosnippet] .hero-excerpt");
         const normalize = ${normalizeWhitespace.toString()};
         document.homeFeed.then(rows => {
@@ -227,6 +229,7 @@ async function prerender() {
             if (!text) return;
             const size = messageSize(text);
             if (size) node.dataset.size = size;
+            if (rims[rows[i].theme]) node.style.setProperty("--rim-side", rims[rows[i].theme]);
             node.textContent = '"' + text + '"';
             node.dataset.ready = "";
           });

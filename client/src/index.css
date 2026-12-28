@@ -1313,6 +1313,8 @@ select:focus-visible {
   }
   /* A short message sits in the middle of the taller sheet, on every theme. */
   .hero-tile .record-card .record-message { margin-block: auto; padding-block: 0 18px; }
+  /* The first text keeps the side space of the outline its card will get. */
+  .hero-excerpt { padding-inline: calc((var(--rim-side, -4) + 4) * 1px); }
   /* Shorter letters are written larger, within the same card height. */
   .hero-tile [data-size] {
     font-size: var(--fs-message-short);
@@ -1479,14 +1481,14 @@ select:focus-visible {
   font-size: var(--fs-body-sm);
 }
 /* Takes the helper's place during a search. The first line of text starts
-   about 22px under the search box, whatever the row wraps to. */
+   about 20px under the search box, whatever the row wraps to. */
 .browse-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   column-gap: 8px;
-  margin: 14px auto 16px;
+  margin: 9px auto 16px;
   color: var(--ink-soft);
 }
 .browse-status h2 {
