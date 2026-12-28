@@ -39,11 +39,10 @@ export default function HeroLetters({ letters, isLoading, onSelect, onToast }) {
 
   return (
     <div className="hero-letters">
-      <div
+      <ul
         className="hero-cluster"
         data-count={shown.length}
         data-nosnippet=""
-        role="group"
         aria-label="Latest confessions"
         aria-busy={isLoading}
         onPointerDown={(event) => {
@@ -55,15 +54,15 @@ export default function HeroLetters({ letters, isLoading, onSelect, onToast }) {
         onClickCapture={onClickCapture}
       >
         {shown.map((letter, i) => (
-          <div className="hero-tile" key={letter?.id || i} data-letter={i} data-place={place(i)}>
+          <li className="hero-tile" key={letter?.id || i} data-letter={i} data-place={place(i)}>
             {letter ? (
               <ConfessionCard firstScreen data={letter} onToast={onToast} onClick={() => onSelect(letter, { fromView: "home" })} />
             ) : (
               <CardSkeleton hero lines={3} />
             )}
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
       <div className="hero-dots" role="group" aria-label="Choose a letter">
         {piled > 1 && Array.from({ length: piled }, (_, i) => (
           <button

@@ -5,10 +5,10 @@ export const GUIDE_PAGES = {
     label: "How to Send a Confession", datePublished: "2026-10-18", dateModified: "2026-12-27",
   },
   "/guides/how-to-choose-a-song-for-your-confession": {
-    label: "Choose a Song", datePublished: "2026-10-18", dateModified: "2026-12-27",
+    label: "Choose a Song", datePublished: "2026-10-18", dateModified: "2026-12-28",
   },
   "/guides/is-it-safe-to-send-an-anonymous-confession": {
-    label: "Safety Guide", datePublished: "2026-10-18", dateModified: "2026-12-26",
+    label: "Safety Guide", datePublished: "2026-10-18", dateModified: "2026-12-28",
   },
 };
 export const EDITORIAL_PAGES = {
@@ -47,7 +47,7 @@ export const EDITORIAL_PAGES = {
     h1: "How to Write an Unsent Message With a Song",
     description: "Turn a message you never sent into a private writing exercise. Choose a song, draft a note and decide whether it should stay private.",
     datePublished: "2026-12-26",
-    dateModified: "2026-12-26",
+    dateModified: "2026-12-28",
   },
   "/guides/school-confessions": {
     label: "School Confessions",

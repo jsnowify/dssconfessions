@@ -1,5 +1,5 @@
 const StepCard = ({ number = "01", title, description, art }) => (
-  <div className="step-card">
+  <li className="step-card">
     <img className="step-art" src={`/art/${art}.svg`} width="230" height="180" alt="" loading="lazy" decoding="async" />
     <div>
       <h3 className="font-bold text-lg mb-2 text-(--ink)">
@@ -9,6 +9,6 @@ const StepCard = ({ number = "01", title, description, art }) => (
         {description}
       </p>
     </div>
-  </div>
+  </li>
 );
 export default StepCard;

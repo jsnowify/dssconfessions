@@ -164,9 +164,11 @@ export const ConfessionCard = React.memo(
                   </span>
                 )}
               </div>
-              <span className="record-date shrink-0">
-                {isPreview ? "PREVIEW" : dateLabel}
-              </span>
+              {isPreview || !dateLabel ? (
+                <span className="record-date shrink-0">{isPreview ? "PREVIEW" : ""}</span>
+              ) : (
+                <time className="record-date shrink-0" dateTime={date.toISOString()}>{dateLabel}</time>
+              )}
             </header>
             {songFirst && songStrip}
             {theme && full ? <ThemedMessage content={content} onLong={setSongFirst} /> : <div className="record-message">
