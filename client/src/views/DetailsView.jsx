@@ -7,6 +7,8 @@ import ShareDialog from "../components/ui/ShareDialog";
 import ConfessionFeatures from "../components/ui/ConfessionFeatures";
 import NotifyButton from "../components/ui/NotifyButton";
 import ReaderFontToggle from "../components/ui/ReaderFontToggle";
+import { ThemeLand, ThemeSky } from "../components/ui/ThemeScene";
+import { themeOf } from "../theme/themes";
 
 const DetailsView = ({
   selectedConfession,
@@ -43,10 +45,10 @@ const DetailsView = ({
     selectedConfession?.spotify_url?.split("/track/")[1]?.split("?")[0];
   const specialRole = getSpecialRecipientRole(selectedConfession?.recipient_to);
 
-  return (
-    <div className="details-view min-h-screen flex flex-col items-center px-4 relative pb-20 pt-10">
-      {/* Top Navigation & Action Toolbar */}
-      <div className="w-full max-w-4xl flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-4 mb-8 z-10">
+  const theme = isLoading ? null : themeOf(selectedConfession);
+
+  const toolbar = (
+      <div className="details-toolbar w-full max-w-4xl flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-4 mb-8 z-10">
         <div className="flex flex-wrap items-center justify-between gap-3 w-full md:w-auto md:justify-self-start">
           <button
             type="button"
@@ -82,9 +84,8 @@ const DetailsView = ({
           </button>
         </div>
       </div>
-
-      {isLoading ? <DetailsSkeleton /> : (
-        <>
+  );
+  const greeting = !isLoading && (
           <div className="text-center mb-8 z-10 px-4 max-w-full">
             <h1 className="text-5xl md:text-7xl font-handwritten text-(--ink) wrap-break-word">
               Hello, {recipientLabel(selectedConfession)}
@@ -101,8 +102,8 @@ const DetailsView = ({
               </div>
             )}
           </div>
-
-          <div className="detail-card-wrap">
+  );
+  const card = !isLoading && (
             <ConfessionCard
               data={selectedConfession}
               full
@@ -110,10 +111,9 @@ const DetailsView = ({
                 document.querySelector('iframe[title="Spotify Player"]')?.focus()
               }
             />
-          </div>
-
-          {/* Spotify Embed Player */}
-          {trackId ? (
+  );
+  const player = !isLoading && (
+    trackId ? (
             <div className="w-full max-w-112.5 shadow-[6px_6px_0_var(--ink)] rounded-xl border-2 border-(--ink) overflow-hidden bg-(--surface) z-10 mb-8">
               <PlayerFrame
                 src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`}
@@ -134,7 +134,54 @@ const DetailsView = ({
                 {selectedConfession.artist_name}
               </p>
             </div>
-          )}
+          )
+  );
+  const saveDialog = isSaveOpen && (
+            <ShareDialog
+              data={selectedConfession}
+              initialHeight={1920}
+              onClose={() => setIsSaveOpen(false)}
+            />
+  );
+
+  if (theme) return (
+    <div
+      className="details-view themed-page"
+      style={{ "--sky-top": theme.sky[0], "--sky-low": theme.sky[1], "--ground": theme.ground }}
+    >
+      <ThemeSky theme={theme} />
+      <div className="scene-stage">
+        {toolbar}
+        {greeting}
+        <div className="detail-card-wrap">{card}</div>
+        <ThemeLand theme={theme} />
+      </div>
+      <div className={`scene-lower ${theme.dark ? "scene-lower--dark" : ""}`}>
+        <ConfessionFeatures
+          key={selectedConfession.id}
+          data={selectedConfession}
+          onDeleted={onDeleted}
+          player={player}
+          footer={<>Sent via Say It Loud • From: {selectedConfession.sender_from || "Anonymous"}</>}
+        />
+      </div>
+      {saveDialog}
+    </div>
+  );
+
+  return (
+    <div className="details-view min-h-screen flex flex-col items-center px-4 relative pb-20 pt-10">
+      {toolbar}
+
+      {isLoading ? <DetailsSkeleton /> : (
+        <>
+          {greeting}
+
+          <div className="detail-card-wrap">
+            {card}
+          </div>
+
+          {player}
 
           {/* Metadata */}
           <p className="mt-6 text-meta font-bold text-(--ink-soft) uppercase tracking-wider z-10 text-center">
@@ -147,13 +194,7 @@ const DetailsView = ({
             data={selectedConfession}
             onDeleted={onDeleted}
           />
-          {isSaveOpen && (
-            <ShareDialog
-              data={selectedConfession}
-              initialHeight={1920}
-              onClose={() => setIsSaveOpen(false)}
-            />
-          )}
+          {saveDialog}
         </>
       )}
     </div>

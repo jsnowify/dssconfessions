@@ -3,6 +3,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Vinyl from "./Vinyl";
 import Doodle from "./Doodle";
 import PokeButton from "./PokeButton";
+import CardFrame from "./CardFrame";
+import ThemedMessage from "./ThemedMessage";
+import { themeOf } from "../../theme/themes";
 import { cardPastel } from "../../utils/pastel";
 import { normalizeWhitespace } from "../../utils/confession-spacing.mjs";
 import { recipientLabel, getSpecialRecipientRole } from "../../utils/confession-labels";
@@ -18,7 +21,9 @@ export const ConfessionCard = React.memo(
     const [isExpanded, setIsExpanded] = useState(false);
     const [failedImage, setFailedImage] = useState(null);
     const [hasOverflow, setHasOverflow] = useState(false);
+    const [songFirst, setSongFirst] = useState(false);
     const messageRef = useRef(null);
+    const theme = themeOf(data);
     const content = normalizeWhitespace(data?.content || "").trim();
     // Feed previews spend their five lines on words, not blank lines.
     const preview = content.replace(/\n+/g, "\n");
@@ -54,16 +59,74 @@ export const ConfessionCard = React.memo(
       if (!isPreview && onClick) onClick();
     };
 
+    const songStrip = (
+      <div className="song-strip">
+        <button
+          type="button"
+          className="play-button"
+          aria-label={`Play ${songTitle} by ${artistName}`}
+          title="Open music player"
+          disabled={isPreview || !onClick}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (onClick) onClick();
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+          >
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+        <span className="album-wrap">
+          <span className="album-vinyl">
+            <Vinyl size="32px" />
+          </span>
+          {data?.album_art && failedImage !== data.album_art ? (
+            <Artwork
+              src={data.album_art}
+              width={44}
+              height={44}
+              decoding="async"
+              alt=""
+              loading="lazy"
+              className="album-thumb"
+              onError={() => setFailedImage(data.album_art)}
+            />
+          ) : (
+            <span className="album-fallback">
+              <Vinyl size="30px" label="var(--pink)" />
+            </span>
+          )}
+        </span>
+        <div className="song-strip__copy">
+          <span className="song-title font-bold" title={songTitle}>
+            {songTitle}
+          </span>
+          <span className="song-artist" title={artistName}>
+            {artistName}
+          </span>
+        </div>
+      </div>
+    );
+
     return (
       <article
-        style={{ "--tile": cardPastel(data.id) }}
-        className={`record-card ${isPreview ? "record-card--preview" : ""} ${full ? "record-card--full" : ""}`}
+        style={theme
+          ? { "--rim-top": theme.rim[0], "--rim-side": theme.rim[1], "--rim-bottom": theme.rim[2] }
+          : { "--tile": cardPastel(data.id) }}
+        className={`record-card ${isPreview ? "record-card--preview" : ""} ${full ? "record-card--full" : ""} ${theme ? "record-card--themed" : ""}`}
       >
         <div className="record-card__clip">
           <div
             className="card record-card__face text-left"
             onClick={handleCardClick}
           >
+            {theme && <CardFrame theme={theme.id} color={theme.color} large={full} />}
             <header className="record-card__header flex-wrap">
               <div className="record-card__to">
                 <span
@@ -89,12 +152,13 @@ export const ConfessionCard = React.memo(
                 {isPreview ? "PREVIEW" : dateLabel}
               </span>
             </header>
-            <div className="record-message">
+            {songFirst && songStrip}
+            {theme && full ? <ThemedMessage content={content} onLong={setSongFirst} /> : <div className="record-message">
               <p
                 ref={messageRef}
-                className={`read-text whitespace-pre-line ${!isExpanded && !full ? "line-clamp-5" : ""}`}
+                className={`read-text whitespace-pre-line ${!isExpanded && !full ? "line-clamp-5" : theme ? "line-clamp-120" : ""}`}
               >
-                {full || isExpanded
+                {theme && isExpanded ? `"${content}"` : full || isExpanded
                   ? content.split("\n\n").map((text, i, all) => (
                       <span key={i} className="read-paragraph">
                         {i === 0 && "\""}{text}{i === all.length - 1 && "\""}
@@ -119,60 +183,9 @@ export const ConfessionCard = React.memo(
                   <Doodle kind="unfold" className="read-more__arrow" />
                 </button>
               )}
-            </div>
+            </div>}
             <div className="record-card__bottom">
-              <div className="song-strip">
-                <button
-                  type="button"
-                  className="play-button"
-                  aria-label={`Play ${songTitle} by ${artistName}`}
-                  title="Open music player"
-                  disabled={isPreview || !onClick}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (onClick) onClick();
-                  }}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="currentColor"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </button>
-                <span className="album-wrap">
-                  <span className="album-vinyl">
-                    <Vinyl size="32px" />
-                  </span>
-                  {data?.album_art && failedImage !== data.album_art ? (
-                    <Artwork
-                      src={data.album_art}
-                      width={44}
-                      height={44}
-                      decoding="async"
-                      alt=""
-                      loading="lazy"
-                      className="album-thumb"
-                      onError={() => setFailedImage(data.album_art)}
-                    />
-                  ) : (
-                    <span className="album-fallback">
-                      <Vinyl size="30px" label="var(--pink)" />
-                    </span>
-                  )}
-                </span>
-                <div className="song-strip__copy">
-                  <span className="song-title font-bold" title={songTitle}>
-                    {songTitle}
-                  </span>
-                  <span className="song-artist" title={artistName}>
-                    {artistName}
-                  </span>
-                </div>
-              </div>
+              {!songFirst && songStrip}
               <footer className="record-card__footer uppercase tracking-wider flex items-center justify-between gap-2">
                 <span className="truncate max-w-45">
                   from: {data?.sender_from || "Anonymous"}

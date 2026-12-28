@@ -14,11 +14,12 @@ function missingTable(error, table) {
 }
 
 async function executeQueryWithPokeFallback(buildQuery, visible) {
-  const options = { withPoke: true, withAutomation: true, withReplies: true };
+  const options = { withPoke: true, withAutomation: true, withTheme: true, withReplies: true };
   let result = await buildQuery(visible, options);
-  for (let attempt = 0; attempt < 3 && result.error; attempt++) {
+  for (let attempt = 0; attempt < 4 && result.error; attempt++) {
     if (options.withPoke && missingColumn(result.error, "poke_count")) options.withPoke = false;
     else if (options.withAutomation && missingColumn(result.error, "is_automated")) options.withAutomation = false;
+    else if (options.withTheme && (missingColumn(result.error, "theme") || missingColumn(result.error, "theme_color"))) options.withTheme = false;
     else if (options.withReplies && (
       missingTable(result.error, "replies") ||
       (result.error.code === "PGRST200" && /replies|reply_activity/.test(result.error.message || "")) ||
@@ -32,6 +33,7 @@ async function executeQueryWithPokeFallback(buildQuery, visible) {
     ...item,
     ...(!options.withPoke ? { poke_count: 0 } : {}),
     ...(!options.withAutomation ? { is_automated: false } : {}),
+    ...(!options.withTheme ? { theme: null, theme_color: null } : {}),
   }));
   return result;
 }

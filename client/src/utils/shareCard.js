@@ -3,6 +3,7 @@ import { cardPastel } from "./pastel";
 import { normalizeWhitespace } from "./confession-spacing.mjs";
 import { roundRect } from "./canvas";
 import { recipientLabel } from "./confession-labels";
+import { themeOf } from "../theme/themes";
 
 const graphemes = typeof Intl.Segmenter === "function"
   ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
@@ -11,7 +12,7 @@ const characters = (text) => graphemes
   ? Array.from(graphemes.segment(text), (part) => part.segment)
   : Array.from(text);
 
-function fit(ctx, text, width) {
+export function fit(ctx, text, width) {
   const value = String(text || "");
   if (ctx.measureText(value).width <= width) return value;
   const parts = characters(value);
@@ -20,7 +21,7 @@ function fit(ctx, text, width) {
   return parts.join("") + "…";
 }
 
-function wrap(ctx, text, width) {
+export function wrap(ctx, text, width) {
   const lines = [];
   for (const paragraph of String(text).split("\n")) {
     let line = "";
@@ -44,8 +45,8 @@ function wrap(ctx, text, width) {
   return lines;
 }
 
-async function artwork(url) {
-  if (url !== "/logo-mark.svg" && !/^https:\/\//.test(url)) return null;
+export async function artwork(url) {
+  if (!/^(https:\/\/|data:image\/svg|\/(logo-mark\.svg$|themes\/))/.test(url || "")) return null;
   return new Promise((resolve) => {
     const image = new Image();
     const finish = (value) => {
@@ -103,6 +104,8 @@ function typography(style) {
 
 export async function createShareCard(data, height = 1350) {
   if (![1350, 1920].includes(height)) throw new Error("Unsupported image size.");
+  const theme = themeOf(data);
+  if (theme) return (await import("./themedShareCard")).createThemedShareCard(data, theme, height);
   await document.fonts.ready;
   const style = getComputedStyle(document.documentElement);
   const token = (name) => style.getPropertyValue(name).trim();

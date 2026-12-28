@@ -1,27 +1,28 @@
-import { CardSkeleton } from "./Skeletons";
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
-import Select from "./Select";
 import { createShareCard, downloadBlob } from "../../utils/shareCard";
 
-const SIZE_OPTIONS = [
-  {
-    value: "1350",
-    label: "Portrait · 1080 × 1350",
-    description: "Standard feed post (4:5)",
-  },
-  {
-    value: "1920",
-    label: "Story · 1080 × 1920",
-    description: "Full vertical story (9:16)",
-  },
+const SIZES = [
+  { height: 1920, name: "Story", detail: "1080 × 1920" },
+  { height: 1350, name: "Post", detail: "1080 × 1350" },
 ];
 
-export default function ShareDialog({ data, onClose, notify, initialHeight = 1350 }) {
+const canShareFiles = () => {
+  try {
+    return matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({
+      files: [new File([""], "say-it-loud.png", { type: "image/png" })],
+    }));
+  } catch {
+    return false;
+  }
+};
+
+export default function ShareDialog({ data, onClose, notify, initialHeight = 1920 }) {
   const [height, setHeight] = useState(initialHeight);
   const [image, setImage] = useState(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [canShare] = useState(canShareFiles);
   const say = (message) => {
     setStatus(message);
     notify?.(message);
@@ -66,7 +67,7 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 135
       say(
         e.name === "AbortError"
           ? "Sharing cancelled."
-          : "Sharing failed. Try Download PNG.",
+          : "Sharing failed. Try Save image.",
       );
     }
   };
@@ -80,69 +81,70 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 135
       say("Copy failed. Copy the confession link from your address bar.");
     }
   };
+  const save = () => {
+    downloadBlob(image.blob, `say-it-loud-${height}.png`);
+    say("Image saved to your downloads.");
+  };
   return (
-    <Modal title="Share this record" onClose={onClose}>
-      <div className="mb-5">
-        <Select
-          id="share-size"
-          label="Image size"
-          options={SIZE_OPTIONS}
-          value={String(height)}
-          onChange={(val) => {
-            setError("");
-            setStatus("");
-            setHeight(Number(val));
-          }}
-        />
-      </div>
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : ready ? (
-        <img
-          className="share-image"
-          src={image.url}
-          alt="Confession share card preview"
-        />
-      ) : (
-        <div role="status" aria-label="Preparing share image" className="share-image share-placeholder"
-          style={{ aspectRatio: "1080 / " + height, width: "min(100%, " + (52 * 1080 / height) + "dvh)" }}>
-          <CardSkeleton />
+    <Modal title="Save for Instagram" onClose={onClose} className="save-modal">
+      <div className="save-layout">
+        <div className="save-preview">
+          {error ? (
+            <p role="alert">{error}</p>
+          ) : ready ? (
+            <img
+              className="save-image"
+              src={image.url}
+              alt="Preview of the image you are saving"
+              style={{ aspectRatio: "1080 / " + height }}
+            />
+          ) : (
+            <div role="status" aria-label="Preparing your image" className="save-image save-image--waiting"
+              style={{ aspectRatio: "1080 / " + height }} />
+          )}
         </div>
-      )}
-      <div className="feature-actions mt-5">
-        <button
-          type="button"
-          className="btn btn-primary px-4"
-          disabled={!ready}
-          onClick={share}
-        >
-          Share
-        </button>
-        <button
-          type="button"
-          className="btn btn-paper px-4"
-          disabled={!ready}
-          onClick={() => {
-            downloadBlob(image.blob, `say-it-loud-${height}.png`);
-            say("PNG downloaded.");
-          }}
-        >
-          Download PNG
-        </button>
-        <button type="button" className="btn btn-paper px-4" onClick={copy}>
-          Copy link
-        </button>
+        <fieldset className="save-sizes">
+          <legend className="text-label">Size</legend>
+          {SIZES.map((size) => (
+            <label key={size.height} className="save-size">
+              <input
+                type="radio"
+                name="share-size"
+                className="sr-only"
+                checked={height === size.height}
+                onChange={() => {
+                  setError("");
+                  setStatus("");
+                  setHeight(size.height);
+                }}
+              />
+              <span className="save-size__shape" style={{ aspectRatio: "1080 / " + size.height }} />
+              <span>
+                <strong className="block text-body">{size.name}</strong>
+                <span className="block text-meta text-(--ink-soft)">{size.detail}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="save-actions">
+          {canShare && (
+            <button type="button" className="btn btn-primary save-main" disabled={!ready} onClick={share}>
+              Share
+            </button>
+          )}
+          <button type="button" className={`btn ${canShare ? "btn-paper" : "btn-primary save-main"}`} disabled={!ready} onClick={save}>
+            Save image
+          </button>
+          <button type="button" className={`btn btn-paper ${canShare ? "" : "save-main"}`} onClick={copy}>
+            Copy link
+          </button>
+          <p role="status" className="save-note text-meta">{status}</p>
+          <p className="save-note text-meta">
+            {canShare && "On iPhone, tap Share, then Save Image. "}
+            Made on your device. We never upload this image.
+          </p>
+        </div>
       </div>
-      <p role="status" className="mt-3">
-        {status}
-      </p>
-      <p className="mt-4 text-meta">
-        On iPhone or iPad, tap Share, then Save Image. You can also touch and hold
-        the preview to save it.
-      </p>
-      <p className="mt-3 text-meta">
-        Created on your device. We never upload this image.
-      </p>
     </Modal>
   );
 }

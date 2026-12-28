@@ -36,7 +36,7 @@ test("one-call feed preserves public reads, shared quotas and legacy compatibili
     assert.equal(result.status, 200);
     assert.equal(result.body.length, 20);
     assert.equal(result.body.find(row => row.id === id).reply_count, 1);
-    assert.deepEqual(Object.keys(result.body[0]).sort(), ["id", "recipient_to", "sender_from", "content", "song_name", "artist_name", "album_art", "spotify_url", "created_at", "poke_count", "is_automated", "reply_count"].sort());
+    assert.deepEqual(Object.keys(result.body[0]).sort(), ["id", "recipient_to", "sender_from", "content", "song_name", "artist_name", "album_art", "spotify_url", "created_at", "poke_count", "is_automated", "reply_count", "theme", "theme_color"].sort());
     assert.deepEqual(calls.slice(before).map(call => call.rpc), ["read_confession_feed"]);
     assert.match(result.headers.get("server-timing"), /app;dur=\d+\.\d, db;dur=\d+\.\d, db_calls;desc="1"/);
     assert.equal(result.headers.get("cache-control"), "no-store");

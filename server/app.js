@@ -233,6 +233,7 @@ function createApp({
           (typeof visible !== "object" || visible?.withPoke !== false);
         const baseColumns = withPoke ? PUBLIC_COLUMNS : `${LEGACY_PUBLIC_COLUMNS},is_automated`;
         let cols = latest === "1" ? "id,created_at" : options.withAutomation === false ? baseColumns.replace(",is_automated", "") : baseColumns;
+        if (latest !== "1" && options.withTheme !== false) cols += ",theme,theme_color";
         const withReplies = latest !== "1" && options.withReplies !== false;
         if (withReplies) cols += ",reply_activity:replies(count)";
         let query = getDatabase().from("confessions").select(cols);

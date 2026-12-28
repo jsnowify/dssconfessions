@@ -4,6 +4,7 @@ import Modal from "./Modal";
 import ShareDialog from "./ShareDialog";
 import Toast from "./Toast";
 import SongTracklist from "./SongTracklist";
+import NotifyButton from "./NotifyButton";
 
 const reasons = [
   ["names_me", "This is about me and I want it removed"],
@@ -232,7 +233,7 @@ function AuthorDialog({ id, mode, onClose, onSuccess }) {
   );
 }
 
-export default function ConfessionFeatures({ data, onDeleted, onPlayReply }) {
+export default function ConfessionFeatures({ data, onDeleted, onPlayReply, player, footer }) {
   const [dialog, setDialog] = useState(null);
   const [reportTarget, setReportTarget] = useState(null);
   const [authorKey, setAuthorKey] = useState("");
@@ -348,9 +349,10 @@ export default function ConfessionFeatures({ data, onDeleted, onPlayReply }) {
   };
 
   return (
-    <div className="confession-features w-full max-w-2xl mt-8">
+    <div className={`confession-features ${player ? "themed-features" : "w-full max-w-2xl mt-8"}`}>
       {/* Primary Action Button */}
-      <div className="feature-actions justify-center mb-6">
+      <div className={player ? "themed-song" : "feature-actions justify-center mb-6"}>
+        {player}
         <button
           type="button"
           className="btn btn-primary px-8 py-3 font-bold"
@@ -358,6 +360,7 @@ export default function ConfessionFeatures({ data, onDeleted, onPlayReply }) {
         >
           Share
         </button>
+        {player && <NotifyButton confessionId={data.id} className="text-center" />}
       </div>
 
       {/* Mixtape Tracklist */}
@@ -379,7 +382,8 @@ export default function ConfessionFeatures({ data, onDeleted, onPlayReply }) {
       />
 
       {/* Auxiliary Actions Strip */}
-      <div className="feature-actions justify-center mt-8 text-meta">
+      <div className={player ? "feature-actions themed-meta text-meta" : "feature-actions justify-center mt-8 text-meta"}>
+        {footer && <p className="themed-sent">{footer}</p>}
         <button
           type="button"
           className="text-action flex items-center gap-1.5"

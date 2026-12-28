@@ -18,6 +18,8 @@ const columns = {
     "needs_review",
     "poke_count",
     "is_automated",
+    "theme",
+    "theme_color",
   ],
   search_terms: ["term", "hits", "last_searched"],
   replies: [

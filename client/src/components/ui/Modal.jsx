@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, children, className = "" }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -95,7 +95,7 @@ export default function Modal({ title, onClose, children }) {
   return (
     <dialog
       ref={ref}
-      className="feature-modal sleeve-panel no-scrollbar scroll-fade-hints"
+      className={`feature-modal ${className} sleeve-panel no-scrollbar scroll-fade-hints`}
       aria-modal="true"
       aria-labelledby={titleId}
       onCancel={(event) => {

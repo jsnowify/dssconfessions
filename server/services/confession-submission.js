@@ -1,5 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const { validateConfessionInput } = require("../utils/validation");
+const { parseTheme } = require("../config/themes");
+const { missingColumn } = require("../utils/visible-confessions");
 const { verifiedTrack } = require("../utils/verified-track");
 const {
   generateDeleteKey,
@@ -35,6 +37,8 @@ function createConfessionSubmission({ env, getDatabase, spotify, getToken }) {
       typeof body.allowReplies !== "boolean"
     )
       throw new SubmissionError(400, "Allow replies must be a boolean.");
+    const style = automation ? { columns: {} } : parseTheme(body);
+    if (style.error) throw new SubmissionError(400, style.error);
     if (!isDeleteKeyConfigured(postingEnv)) {
       console.error("DELETE_KEY_PEPPER is not configured independently");
       throw new SubmissionError(
@@ -72,7 +76,10 @@ function createConfessionSubmission({ env, getDatabase, spotify, getToken }) {
         return result;
       }
       const id = randomUUID();
-      const { error } = await getDatabase().from("confessions").insert([{ id, ...row }]);
+      let { error } = await getDatabase().from("confessions").insert([{ id, ...row, ...style.columns }]);
+      // Before the theme migration runs, post with the original design.
+      if (missingColumn(error, "theme") || missingColumn(error, "theme_color"))
+        ({ error } = await getDatabase().from("confessions").insert([{ id, ...row }]));
       if (error) throw error;
       return { status: "success", deleteKey, id };
     } catch {

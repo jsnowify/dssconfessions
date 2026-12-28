@@ -132,6 +132,8 @@ export const useConfessions = ({ enabled = true } = {}) => {
       content: formData.content,
       song: { id: selectedSong.id },
       allowReplies: formData.allowReplies ?? true,
+      theme: formData.theme,
+      themeColor: formData.themeColor,
     });
     if (res.data?.status !== "success")
       throw new Error("Invalid submission response");
