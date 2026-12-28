@@ -1,7 +1,7 @@
 import { CardBoardSkeleton, Placeholder } from "../components/ui/Skeletons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { fetchTopSearches, fetchArchiveConfessions } from "../hooks";
+import { readyRows, fetchTopSearches, fetchArchiveConfessions } from "../hooks";
 import Vinyl from "../components/ui/Vinyl";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
 import { SearchIcon } from "../components/icons/Index";
@@ -27,6 +27,14 @@ const BrowseView = ({
   initialQuery = "",
   onQueryChange,
 }) => {
+  // A name search opened by link may already have its results.
+  useState(() => {
+    const query = initialQuery.trim();
+    const results = query && readyRows(`to:${query}`);
+    if (!results?.length) return;
+    cachedSearch = { query, results, hasMore: results.length >= 20 };
+    delete document.earlyRows;
+  });
   const isCachedSearch = Boolean(
     initialQuery &&
       initialQuery.trim() === cachedSearch.query &&
@@ -457,6 +465,7 @@ const BrowseView = ({
               ))}
             </div>
 
+            {isLoadingMoreSearch && <CardBoardSkeleton search count={3} />}
             {searchHasMore ? (
               <div className="col-span-full flex flex-col items-center justify-center mt-10 mb-4 px-4">
                 {searchLoadMoreError ? (
@@ -554,6 +563,7 @@ const BrowseView = ({
               ))}
             </div>
 
+            {isLoadingMoreArchive && <CardBoardSkeleton count={3} />}
             {archiveHasMore ? (
               <div className="col-span-full flex flex-col items-center justify-center mt-10 mb-4 px-4">
                 {archiveLoadMoreError ? (

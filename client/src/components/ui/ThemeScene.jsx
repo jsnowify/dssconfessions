@@ -1,10 +1,10 @@
 const DESKTOP = "(min-width: 1024px)";
 
-function Layer({ folder, layer, type, className, style }) {
+function Layer({ folder, layer, suffix = "", type, className, style }) {
   return (
     <picture>
-      <source media={DESKTOP} srcSet={`${folder}/d-${layer}.${type}`} />
-      <img className={className} style={style} src={`${folder}/m-${layer}.${type}`} alt="" decoding="async" />
+      <source media={DESKTOP} srcSet={`${folder}/d-${layer}${suffix}.${type}`} />
+      <img className={className} style={style} src={`${folder}/m-${layer}${suffix}.${type}`} alt="" decoding="async" />
     </picture>
   );
 }
@@ -12,7 +12,7 @@ function Layer({ folder, layer, type, className, style }) {
 // Hanging decorations. Flipped copies continue the garland past the drawing's edge.
 export function ThemeSky({ theme }) {
   if (theme.id === "notebook") return (
-    <div className="scene-layer scene-sky scene-paper" aria-hidden="true">
+    <div className="scene-layer scene-sky scene-paper" style={theme.rule && { "--rule": theme.rule }} aria-hidden="true">
       <Layer folder={theme.folder} layer="sky" type="svg" className="scene-art" />
       <Garland theme={theme} />
     </div>
@@ -37,7 +37,7 @@ function Garland({ theme }) {
 // The ground and landmarks, lined up with the bottom edge of the card.
 export function ThemeLand({ theme }) {
   const art = theme.plain ? null : { folder: theme.folder, layer: "art", type: "svg" };
-  const ground = { folder: theme.folder, layer: "ground", type: "webp" };
+  const ground = { folder: theme.folder, layer: "ground", suffix: theme.groundSuffix, type: "webp" };
   return (
     <div
       className="scene-layer scene-land"

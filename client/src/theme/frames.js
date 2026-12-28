@@ -1,5 +1,6 @@
 // Card outlines drawn at the card's real size, so a long message adds scallops,
 // beads or bricks instead of stretching them. Loaded on demand by CardFrame.
+import { PALETTES } from "./palettes.js";
 import { COLORS } from "./themes.js";
 
 const I="#1f2a44",SOFT="#56627f",B=44,KW=2;const k=(w=1)=>`stroke="${I}" stroke-width="${KW*w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -13,6 +14,7 @@ let pn=0;
 const pump=(x,y,s,face,out)=>{const lw=out/s,id="pk"+pn++,st=`stroke="${I}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round"`,b="M-6 -60C-14 -68 -30 -67 -37 -58C-54 -58 -62 -44 -61 -29C-60 -10 -48 1 -33 0C-26 5 -13 5 -6 1C-2 3 4 3 8 1C15 5 27 5 34 0C49 1 61 -10 62 -29C63 -44 54 -58 38 -58C31 -67 15 -68 7 -60Q0 -63 -6 -60Z";
  return`<g transform="translate(${x} ${y}) scale(${s})"><path d="${b}" fill="#ff9838"/><clipPath id="${id}"><path d="${b}"/></clipPath><g clip-path="url(#${id})"><path d="M20 -70C50 -50 44 -8 6 8H70V-70Z" fill="#e8742a" fill-opacity=".55"/></g><path d="M-33 -57C-45 -40 -45 -16 -32 -1M34 -57C46 -40 46 -16 33 -1M-9 -60C-19 -52 -21 -46 -22 -42M10 -60C20 -52 22 -46 23 -42" fill="none" stroke="#b9501c" stroke-width="${lw*.75}" stroke-linecap="round"/>`+(face?`<path d="M-28 -29Q-19 -46 -16 -45Q-12 -44 -8 -29Q-18 -25 -28 -29ZM9 -29Q13 -44 17 -45Q20 -46 29 -29Q19 -25 9 -29Z" fill="${I}"/><path d="M-32 -20Q0 -9 33 -20Q27 -1 0 -1Q-26 -1 -32 -20Z" fill="${I}"/><path d="M-12 -15.500L-2 -14.300V-8H-12ZM7 -1.500V-7.500H16V-3Z" fill="#ff9838"/>`:"")+`<path d="${b}" fill="none" ${st}/><path d="M-9 -59Q-7 -70 -15 -80L-3 -84Q6 -74 10 -59Q0 -55 -9 -59Z" fill="#5c9a63" ${st}/><path d="M10 -62C18 -78 38 -78 44 -66C34 -58 20 -56 10 -62Z" fill="#74b87a" ${st}/></g>`};
 const BAT="M0 -4L3 -8L5 -3C10 -10 18 -11 24 -7C19 -5 18 -1 18 3C14 0 11 1 9 5C6 2 3 3 0 8C-3 3 -6 2 -9 5C-11 1 -14 0 -18 3C-18 -1 -19 -5 -24 -7C-18 -11 -10 -10 -5 -3L-3 -8Z";
+const BERRY="#F0555F"; // capitals: stays red when a palette swaps the stripes
 const T={
 default:(w,h,c)=>{const d=rr(0,0,w,h,20);return[paper(d,w,h,c.tint,c.tint,.6)+PK(d,"none"),""]},
 notebook:(w,h,c)=>{let L="",r="";for(let y=c.mY+c.base;y<=c.mB;y+=c.pitch)L+=`M1 ${y}H${w-1}`;const n=Math.round((w-40)/28);for(let i=0;i<=n;i++){const x=20+i*(w-40)/n;r+=C(x,8,3,I,"")+PK(rr(x-3,-13,6,21,3),"#ffffff")}
@@ -44,7 +46,7 @@ halloween:(w,h)=>{const d=`M0 0H${w}V${h}H0Z`,side=x=>PK(`M${x} 0h9v${h}h-9Z`,"#
  const rx=w*.4,tomb=PK(`M${rx-15} ${h+24}V${h+3}a15 15 0 0 1 30 0V${h+24}Z`,"#d5dbea")+P(`M${rx-8} ${h+13}v-9h2.500a2.500 2.500 0 0 1 0 5h-2.500l5 4M${rx} ${h+4}v9M${rx+4} ${h+13}v-9h2.500a2.500 2.500 0 0 1 0 5h-2.500`,"none",k(.8));
  return[C(mx,-17,21,"#ffe689")+`<g transform="translate(${mx+1} -25) scale(.62)">${P(BAT,I)}</g>`+paper(d,w,h,"#ffcf9f","#d9ccff")+PK(d,"none")+side(0)+side(w-9)+P(sl,"none",`stroke="${I}" stroke-opacity=".45" stroke-width="1.400"`),roof+tower+gable+P(fence,I,k(1.15))+P(`M-8 ${h-2}H${w+8}M-8 ${h+12}H${w+8}`,"none",k(1.3))+PK(gr,"#43367f")+tomb+pump(w-50,h+27,.25,0,1.7)+pump(11,h+27,.36,1,2)+pump(w-13,h+27,.42,1,2)]},
 christmas:(w,h)=>{const d=rr(0,0,w,h,18),m=rr(6,6,w-12,h-12,13),n=Math.round(w/50),s=(w+8)/n,q=[13,8,15,10];let sn="M-4 2C-8 -12 6 -14 14 -12";for(let i=1;i<n;i++)sn+=`Q${-4+i*s-s*.3} ${-19-(i%2)*3} ${-4+i*s} -12`;sn+=`C${w-6} -15 ${w+8} -12 ${w+4} 2`;for(let i=n-1;i>=0;i--){const e=q[i%4],x=-4+i*s;sn+=`C${x+s} ${e+4} ${x+s*.55} ${e+4} ${x+s*.5} ${e*.5}C${x+s*.42} -1 ${x+s*.1} ${e} ${x} 2`}sn+="Z";
- const x=w-58,y=-13,leaf=a=>`<g transform="translate(${x} ${y}) rotate(${a})">${PK("M0 0Q5 -9 9 -6Q12 -13 17 -8Q23 -11 28 0Q23 11 17 8Q12 13 9 6Q5 9 0 0Z","#4fb582")}${P("M4 0H22","none",k(.75))}</g>`;return[paper(d,w,h,"#ffd4d4","#cdefe0")+P(m,"none",'stroke="#ffffff" stroke-width="11"')+P(m,"none",'stroke="#f0555f" stroke-width="11" stroke-dasharray="13 13"')+PK(d,"none")+PK(rr(12,12,w-24,h-24,8),"none"),PK(sn,"#ffffff")+leaf(-18)+leaf(198)+C(x-5,y+3,5,"#f0555f")+C(x+5,y+3,5,"#f0555f")+C(x,y-5,5,"#f0555f")]},
+ const x=w-58,y=-13,leaf=a=>`<g transform="translate(${x} ${y}) rotate(${a})">${PK("M0 0Q5 -9 9 -6Q12 -13 17 -8Q23 -11 28 0Q23 11 17 8Q12 13 9 6Q5 9 0 0Z","#4fb582")}${P("M4 0H22","none",k(.75))}</g>`;return[paper(d,w,h,"#ffd4d4","#cdefe0")+P(m,"none",'stroke="#ffffff" stroke-width="11"')+P(m,"none",'stroke="#f0555f" stroke-width="11" stroke-dasharray="13 13"')+PK(d,"none")+PK(rr(12,12,w-24,h-24,8),"none"),PK(sn,"#ffffff")+leaf(-18)+leaf(198)+C(x-5,y+3,5,BERRY)+C(x+5,y+3,5,BERRY)+C(x,y-5,5,BERRY)]},
 "new-year":(w,h)=>{const d=rr(0,0,w,h,18),cs=["#ffd44d","#ff6b6b","#5b98ee"],burst=(x,y,R,c,n)=>{let l="",q="";for(let i=0;i<=n;i++){const a=Math.PI+i*Math.PI/n,r=i%2?R*.72:R;l+=`M${x+R*.3*Math.cos(a)} ${y+R*.3*Math.sin(a)}L${x+r*.78*Math.cos(a)} ${y+r*.78*Math.sin(a)}`;q+=C((x+r*Math.cos(a)).toFixed(1),(y+r*Math.sin(a)).toFixed(1),2.6,c,k(.6))}return P(l,"none",k(2.5))+P(l,"none",`stroke="${c}" stroke-width="2.600" stroke-linecap="round"`)+q};
  return[burst(w-60,-4,30,cs[0],8)+burst(w-124,-4,20,cs[1],6)+burst(62,-4,25,cs[2],6)+paper(d,w,h,"#cfe3ff","#ffe689")+PK(d,"none")+P(rr(8,8,w-16,h-16,11),"none",'stroke="#b8860b" stroke-width="2.400" stroke-dasharray="1 8" stroke-linecap="round"'),poly(w-4,h-4,5,14,6.2,"#ffd44d")+poly(4,h-4,5,12,5.4,"#ffd44d")]},
 fiesta:(w,h)=>{const d=`M0 0H${w}V${h}H0Z`,cs=["#ff6b6b","#ffd44d","#5b98ee","#45b886","#ee6f9f","#8f73ea"];let mat="";const m=Math.round((h-10)/18),q=(h-10)/m;for(const x of [0,w-10]){mat+=PK(`M${x} 0h10v${h}h-10Z`,"#fff2b8");for(let i=0;i<m;i++){const y=i*q+q/2+6;mat+=P(`M${x+5} ${y-q/2}L${x+10} ${y}L${x+5} ${y+q/2}L${x} ${y}Z`,cs[(i+(x?3:0))%6],k(.7))}}
@@ -62,11 +64,20 @@ const uri = (w, h, scale, body) => body
     `<svg xmlns="http://www.w3.org/2000/svg" width="${(w + 2 * B) * scale}" height="${(h + 2 * B) * scale}" viewBox="${-B} ${-B} ${w + 2 * B} ${h + 2 * B}">${body}</svg>`)
   : "";
 
+// Recolors a finished drawing. Everything a palette does not name stays as it is.
+function repaint(theme, color) {
+  const palette = color !== "original" && Object.hasOwn(PALETTES[theme] ?? {}, color ?? "") && PALETTES[theme][color];
+  if (!palette) return (body) => body;
+  const { original } = PALETTES[theme];
+  const swap = { ...palette.swap, [original.card[0]]: palette.card[0], [original.card[1]]: palette.card[1] };
+  return (body) => body.replace(/#[0-9a-f]{6}/g, (hex) => swap[hex] ?? hex);
+}
+
 export const FRAME_BLEED = B;
 
 // w and h are the card's size before scaling. The first picture goes behind the
 // words, the second in front of the card's edge.
 export function cardFrame({ theme, color, w, h, scale = 1, lines }) {
   const context = { mY: 78, mB: h - 110, pitch: 31, base: 24, ...lines, tint: (COLORS[color] || COLORS.pink).tint };
-  return T[theme](w, h, context).map((body) => uri(w, h, scale, body));
+  return T[theme](w, h, context).map(repaint(theme, color)).map((body) => uri(w, h, scale, body));
 }

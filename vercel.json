@@ -81,6 +81,12 @@
       "destination": "/api/index"
     },
     {
+      "source": "/confession/:id([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})",
+      "has": [{ "type": "header", "key": "user-agent", "value": "Mozilla/5\\.0.*" }],
+      "missing": [{ "type": "header", "key": "user-agent", "value": ".*([Bb][Oo][Tt]|[Cc]rawl|[Ss]pider|[Ff]acebook|[Ww]hats[Aa]pp|[Ss]lack|[Pp]review|[Tt]elegram|[Dd]iscord|[Vv]iber|[Ss]kype|[Pp]interest|[Ee]mbed|[Ss]craper|[Ff]etch).*" }],
+      "destination": "/private.html"
+    },
+    {
       "source": "/confession/:id",
       "has": [
         {
@@ -171,6 +177,8 @@
     }
   ],
   "headers": [
+    { "source": "/themes/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { "source": "/art/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/", "has": [{ "type": "query", "key": "to" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/", "has": [{ "type": "query", "key": "search" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/", "has": [{ "type": "query", "key": "id" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },

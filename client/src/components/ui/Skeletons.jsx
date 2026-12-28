@@ -14,17 +14,17 @@ function TrackCopy() {
   );
 }
 
-export function CardSkeleton({ lines = 4, hero = false }) {
+export function CardSkeleton({ lines = 4, hero = false, full = false }) {
   return (
-    <div className="record-card card-skeleton" aria-hidden="true">
+    <div className={`record-card card-skeleton ${full ? "record-card--full" : ""}`} aria-hidden="true">
       <div className="record-card__face">
         <div className="record-card__header">
           <Placeholder className="w-2/5 h-8 rounded-full" />
           <Placeholder className="w-1/4 h-3" />
         </div>
         <div className="record-message">
-          {/* Only this text node can be filled by the Home bootstrap before hydration. */}
-          {hero && <p className="hero-excerpt read-text whitespace-pre-line line-clamp-5" suppressHydrationWarning>{" "}</p>}
+          {/* Only this text node can be filled by the page bootstrap before React starts. */}
+          {hero && <p className={`hero-excerpt read-text whitespace-pre-line ${full ? "" : "line-clamp-5"}`} suppressHydrationWarning>{" "}</p>}
           {Array.from({ length: lines }, (_, i) => (
             <div className="skeleton-line" key={i}>
               <Placeholder className={i === lines - 1 ? "w-3/5 h-1/2" : "w-full h-1/2"} />
@@ -45,11 +45,11 @@ export function CardSkeleton({ lines = 4, hero = false }) {
   );
 }
 
-export function CardBoardSkeleton({ marquee = false, search = false }) {
+export function CardBoardSkeleton({ marquee = false, search = false, count = 9 }) {
   const board = (
     <div className="pinboard" role="status" aria-busy="true"
       aria-label={search ? "Searching confessions" : "Loading confessions"}>
-      {[4, 3, 5, 3, 5, 4, 4, 5, 3].map((lines, i) => <CardSkeleton key={i} lines={lines} />)}
+      {(count < 9 ? Array(count).fill(4) : [4, 3, 5, 3, 5, 4, 4, 5, 3]).map((lines, i) => <CardSkeleton key={i} lines={lines} hero={!marquee} />)}
     </div>
   );
   return marquee ? <div className="crate-placeholder">{board}</div> : board;
@@ -76,12 +76,42 @@ export function DetailsSkeleton() {
   return (
     <div role="status" aria-label="Loading confession" aria-busy="true"
       className="w-full flex flex-col items-center">
+      <p className="hero-greeting text-5xl md:text-7xl font-handwritten wrap-break-word text-center mb-8 px-4 max-w-full" suppressHydrationWarning>{" "}</p>
       <Placeholder className="h-14 w-2/3 max-w-80 mb-8" />
-      <div className="detail-card-wrap"><CardSkeleton lines={5} /></div>
+      <div className="detail-card-wrap"><CardSkeleton lines={5} hero full /></div>
       <div className="w-full max-w-112.5 shadow-[6px_6px_0_var(--ink)] rounded-xl border-2 border-(--ink) overflow-hidden bg-(--surface) mb-8">
         <PlayerSkeleton />
       </div>
       <Placeholder className="mt-6 h-4 w-56" />
+      <div className="w-full max-w-2xl mt-8" aria-hidden="true">
+        <Placeholder className="h-12 w-28 mx-auto mb-6 rounded-full" />
+        <div className="song-tracklist w-full bg-(--bg-wash) border-2 border-(--ink) rounded-2xl p-3.5 sm:p-5 md:p-6 shadow-[4px_4px_0_var(--ink)] mt-8">
+          <Placeholder className="h-9 w-48" />
+          <TracklistRows />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// The picture being made: brand sticker, then the card with its song.
+export function ShareImageSkeleton({ height }) {
+  return (
+    <div role="status" aria-label="Preparing your image" aria-busy="true"
+      className="save-image share-placeholder" style={{ aspectRatio: "1080 / " + height }}>
+      <Placeholder className="share-placeholder__brand rounded-full" />
+      <div className="share-placeholder__card" aria-hidden="true">
+        <Placeholder className="h-5 w-1/2 rounded-full" />
+        <div className="space-y-3">
+          <Placeholder className="h-3 w-full" />
+          <Placeholder className="h-3 w-full" />
+          <Placeholder className="h-3 w-3/5" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Placeholder className="size-8 rounded-full" />
+          <TrackCopy />
+        </div>
+      </div>
     </div>
   );
 }
@@ -100,18 +130,27 @@ export function SongResultsSkeleton({ reply = false }) {
   );
 }
 
+// Same columns as the "Add your song" row, then the blank lines of a new tape.
+function TracklistRows() {
+  return (
+    <div className="mt-5 space-y-3">
+      <div className="tracklist-open pointer-events-none">
+        <Placeholder className="size-8 shrink-0 rounded-lg" />
+        <Placeholder className="tracklist-open__sleeve" />
+        <TrackCopy />
+        <Placeholder className="size-11 shrink-0 rounded-full" />
+      </div>
+      <div className="tracklist-lines">
+        <span />
+        <span />
+      </div>
+    </div>
+  );
+}
+
 export function TracklistSkeleton() {
   return (
-    <div className="mt-5 space-y-3" role="status" aria-label="Loading tracklist" aria-busy="true">
-      {[1, 2, 3].map(n => (
-        <div key={n} aria-hidden="true" className="p-3.5 md:p-4 rounded-xl border-2 border-(--ink) bg-(--surface) flex items-center gap-3 md:gap-4">
-          <Placeholder className="size-8 rounded-lg" />
-          <Placeholder className="size-12 rounded-lg" />
-          <TrackCopy />
-          <Placeholder className="size-11 rounded-full" />
-        </div>
-      ))}
-    </div>
+    <div role="status" aria-label="Loading tracklist" aria-busy="true"><TracklistRows /></div>
   );
 }
 

@@ -45,6 +45,87 @@ const { createServer } = await import(pathToFileURL(clientRequire.resolve("vite"
 const React = clientRequire("react");
 const { renderToString } = clientRequire("react-dom/server");
 
+// Ask for the page's first data before the stylesheets and app download.
+// `pick` is source text for a function returning [key, query] or nothing.
+const earlyRows = (pick) => process.env.VITE_API_BASE_URL ? "" : `<script>
+      (function () {
+        const want = window.AbortSignal?.timeout && (${pick})();
+        if (want) document.earlyRows = { key: want[0], rows:
+          fetch("/api/confessions?" + new URLSearchParams(want[1]), { signal: AbortSignal.timeout(35000) })
+            .then(response => response.ok ? response.json() : null)
+            .catch(() => null) };
+      })();
+    </script>`;
+
+// Paint plain text in the waiting cards while the app loads, never in HTML.
+const fillCards = (selector) => `
+        document.earlyRows?.rows.then(rows => {
+          if (!Array.isArray(rows)) return;
+          const normalize = ${normalizeWhitespace.toString()};
+          const fill = (node, text) => {
+            if (!node?.isConnected || typeof text !== "string" || !text.trim()) return;
+            node.textContent = text;
+            node.dataset.ready = "";
+          };
+          document.querySelectorAll("${selector} .hero-excerpt").forEach((node, i) => {
+            const text = normalize(rows[i]?.content || "").trim();
+            if (text) fill(node, '"' + (node.classList.contains("line-clamp-5") ? text.replace(/\\n+/g, "\\n") : text) + '"');
+          });
+          const row = rows[0];
+          if (row) fill(document.querySelector("${selector} .hero-greeting"), "Hello, " +
+            (row.is_automated || row.content?.startsWith("[Automated fiction]") ? "Short Stories" : row.recipient_to));
+        });`;
+
+// Opened confessions, name searches and admin share one unindexed file. It
+// carries each page's empty loading state and shows the one the address needs.
+async function writePrivateShell(shell, { App, load, chunks }) {
+  const query = "PRIVATE_QUERY";
+  const routes = {
+    details: ["src/views/DetailsView.jsx", { view: "details", confessionId: "loading", query: "" }],
+    browse: ["src/views/BrowseView.jsx", { view: "browse", confessionId: null, query }],
+    "bot-admin": ["src/views/BotAdminView.jsx", { view: "bot-admin", confessionId: null, query: "" }],
+  };
+  const files = {};
+  let templates = "";
+  for (const [view, [source, initialRoute]] of Object.entries(routes)) {
+    files[view] = chunks(source);
+    const body = renderToString(React.createElement(App, { initialRoute, initialViews: { [view]: (await load(source)).default } }));
+    if (body.includes("<!--$!-->")) throw new Error("SSR fallback on " + view);
+    templates += `<template data-shell="${view}">${body.replaceAll(query, "")}</template>\n`;
+  }
+  const head = earlyRows(`() => {
+          const id = location.pathname.match(/^\\/confessions?\\/([0-9a-f-]{36})\\/?$/i)?.[1];
+          if (id) return ["id:" + id.toLowerCase(), { id: id.toLowerCase() }];
+          const params = new URLSearchParams(location.search);
+          if (location.pathname.startsWith("/admin") || params.has("id") || params.has("confession")) return;
+          const to = (params.get("to") || params.get("search") || "").trim().slice(0, 50);
+          if (to) return ["to:" + to, { to, limit: 20 }];
+        }`);
+  const show = `<script>
+      (function () {
+        const params = new URLSearchParams(location.search);
+        const view = location.pathname.startsWith("/admin") ? "bot-admin"
+          : /^\\/confessions?\\//i.test(location.pathname) || params.get("confession") || params.get("id") ? "details" : "browse";
+        for (const file of ${JSON.stringify(files)}[view]) {
+          const link = document.createElement("link");
+          link.rel = "modulepreload";
+          link.crossOrigin = "";
+          link.href = "/" + file;
+          document.head.append(link);
+        }
+        const root = document.getElementById("root");
+        root.append(document.querySelector('template[data-shell="' + view + '"]').content.cloneNode(true));
+        const search = view === "browse" && root.querySelector("#browse-search-input");
+        if (search) search.value = params.get("to") || params.get("search") || "";
+${fillCards("#root")}
+      })();
+    </script>`;
+  const html = shell
+    .replace("<head>", () => "<head>" + head)
+    .replace('<div id="root"></div>', () => '<div id="root"></div>\n' + templates + show);
+  await fs.writeFile(path.join(distDir, "private.html"), html);
+}
+
 async function prerender() {
   console.log("⚡ Starting Say It Loud Prerender & Static Generation...");
 
@@ -65,8 +146,8 @@ async function prerender() {
     .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
     .replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, nofollow" />')
+    .replace(/<meta\s+property="og:url"[^>]*>/i, "")
     .replace(/<title>.*?<\/title>/, "<title>Say It Loud</title>");
-  await fs.writeFile(path.join(distDir, "private.html"), privateShell);
   const manifest = JSON.parse(await fs.readFile(path.join(distDir, ".vite/manifest.json"), "utf8"));
 
   const renderer = await createServer({
@@ -77,6 +158,19 @@ async function prerender() {
   try {
     const { default: App } = await renderer.ssrLoadModule("/src/App.jsx");
     const { parseCurrentLocation } = await renderer.ssrLoadModule("/src/utils/routing.js");
+    const chunks = (source) => {
+      const files = new Set();
+      const visit = (key) => {
+        const chunk = manifest[key];
+        if (!chunk || chunk.isEntry || files.has(chunk.file)) return;
+        files.add(chunk.file);
+        for (const imported of chunk.imports || []) visit(imported);
+      };
+      // A page that shares code with another is listed by name, not by source.
+      visit(manifest[source] ? source : Object.keys(manifest).find(key => manifest[key].name === path.basename(source ?? "", ".jsx")));
+      return [...files];
+    };
+    await writePrivateShell(privateShell, { App, chunks, load: source => renderer.ssrLoadModule("/" + source) });
     for (const [route, config] of Object.entries(ROUTES_CONFIG)) {
       const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
@@ -118,17 +212,13 @@ async function prerender() {
       }
     </script></body>`);
       }
+      if (route === "/browse") html = html.replace("<head>", () => "<head>" +
+        earlyRows(`() => location.search ? null : ["archive", { limit: 20 }]`))
+        .replace("</body>", () => `<script>${fillCards(".browse-results")}\n    </script></body>`);
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
-      const preloads = new Set();
-      const visit = (key) => {
-        const chunk = manifest[key];
-        if (!chunk || chunk.isEntry || preloads.has(chunk.file)) return;
-        preloads.add(chunk.file);
-        for (const imported of chunk.imports || []) visit(imported);
-      };
-      visit(routeModules[route]);
-      if (preloads.size) html = html.replace("</head>", [...preloads].map(file =>
+      const preloads = chunks(routeModules[route]);
+      if (preloads.length) html = html.replace("</head>", preloads.map(file =>
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 
       // 1. Language attribute

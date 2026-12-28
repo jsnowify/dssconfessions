@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Doodle from "./Doodle";
-import { COLORS, THEMES, THEME_GROUPS } from "../../theme/themes";
+import { colorsOf, THEMES, THEME_GROUPS } from "../../theme/themes";
 
 const Tick = () => (
   <span className="style-tick" aria-hidden="true">
@@ -11,6 +11,7 @@ const Tick = () => (
 export default function ThemePicker({ theme, color, onTheme, onColor }) {
   const [group, setGroup] = useState(() => THEME_GROUPS.find(([, ids]) => ids.includes(theme))[0]);
   const ids = THEME_GROUPS.find(([name]) => name === group)[1];
+  const colors = colorsOf(theme);
   return (
     <section className="style-picker" aria-labelledby="style-heading">
       <h2 id="style-heading" className="form-section-title"><span>4</span> Style your card</h2>
@@ -35,23 +36,19 @@ export default function ThemePicker({ theme, color, onTheme, onColor }) {
           </label>
         ))}
       </fieldset>
-      {theme === "default" ? (
-        <>
-          <p className="style-label"><strong>Color</strong> {COLORS[color].name}</p>
-          <fieldset className="style-options">
-            <legend className="sr-only">Card color</legend>
-            {Object.entries(COLORS).map(([id, { name, tint }]) => (
-              <label key={id} className="style-option">
-                <input type="radio" name="card-color" value={id} checked={color === id} onChange={() => onColor(id)} className="sr-only" />
-                <span className="style-swatch style-swatch--color" style={{ "--tint": tint }}>
-                  {color === id && <Tick />}
-                </span>
-                <span className="style-name">{name}</span>
-              </label>
-            ))}
-          </fieldset>
-        </>
-      ) : <p className="style-label"><strong>Color</strong> {THEMES[theme].name} has its own colors.</p>}
+      <p className="style-label" aria-live="polite"><strong>Color</strong> {colors.find(({ id }) => id === color)?.name}</p>
+      <fieldset className="style-options">
+        <legend className="sr-only">{THEMES[theme].name} colors</legend>
+        {colors.map(({ id, name, card }) => (
+          <label key={`${theme}-${id}`} className="style-option">
+            <input type="radio" name="card-color" value={id ?? "original"} checked={color === id} onChange={() => onColor(id)} className="sr-only" />
+            <span className="style-swatch style-swatch--color" style={{ "--tint": card[0], "--tint-end": card[1] }}>
+              {color === id && <Tick />}
+            </span>
+            <span className="style-name">{name}</span>
+          </label>
+        ))}
+      </fieldset>
     </section>
   );
 }

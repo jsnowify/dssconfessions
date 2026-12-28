@@ -125,7 +125,7 @@ async function check(browser, width) {
     await page.locator(".player-placeholder").waitFor({ state: "detached" });
     await page.locator('[aria-label="Loading tracklist"]').waitFor({ state: "detached" });
     await page.locator("button:visible", { hasText: "Save for IG" }).click();
-    await page.locator('img[alt="Confession share card preview"]').waitFor();
+    await page.locator('img[alt="Preview of the image you are saving"]').waitFor();
     await page.getByRole("button", { name: /^Close / }).click();
 
     await page.goto(origin + "/faq");

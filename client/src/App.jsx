@@ -7,7 +7,7 @@ import { lazy, useState, useEffect, useCallback, useRef, Suspense } from "react"
 import Navbar from "./components/layout/Navbar";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import HomeView from "./views/HomeView";
-import { useConfessions, fetchConfessionById } from "./hooks";
+import { useConfessions, fetchConfessionById, readyRows } from "./hooks";
 import DeleteKeyReceipt from "./components/ui/DeleteKeyReceipt";
 import Toast from "./components/ui/Toast";
 import Logo from "./components/ui/Logo";
@@ -58,8 +58,10 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const [view, setView] = useState(initialRouteRef.current.view);
   const EditorialView = Object.hasOwn(EDITORIAL_PAGES, view)
     ? initialViews[view] || routeViews[view] : null;
-  const [selectedConfession, setSelectedConfession] = useState(null);
-  const [isConfessionLoading, setIsConfessionLoading] = useState(view === "details");
+  const [selectedConfession, setSelectedConfession] = useState(
+    () => readyRows(`id:${initialRoute.confessionId}`)?.[0] ?? null,
+  );
+  const [isConfessionLoading, setIsConfessionLoading] = useState(view === "details" && !selectedConfession);
   const [confessionError, setConfessionError] = useState(null);
   const [fromView, setFromView] = useState("home");
   const [browseQuery, setBrowseQuery] = useState(initialRouteRef.current.query);
@@ -72,7 +74,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
     view,
     query: browseQuery,
     confessionId:
-      view === "details" ? selectedConfession?.id || parseCurrentLocation().confessionId : null,
+      view === "details" ? selectedConfession?.id ||
+        (typeof window === "undefined" ? initialRoute : parseCurrentLocation()).confessionId : null,
   });
 
   const {
@@ -113,7 +116,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     if (init.view === "details" && init.confessionId) {
-      loadConfessionDetails(init.confessionId);
+      if (readyRows(`id:${init.confessionId}`)?.length) delete document.earlyRows;
+      else loadConfessionDetails(init.confessionId);
     }
 
     // Set initial history state if empty

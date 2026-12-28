@@ -1,3 +1,5 @@
+import { PALETTES } from "./palettes.js";
+
 // The ids are stored with each confession: never rename or remove one.
 // sky: page gradient. land/landPhone: where the ground picture starts in the
 // 1280x1362 and 390x1802 scenes. rim: space the outline needs around the card
@@ -37,12 +39,26 @@ export const COLORS = {
   butter: { name: "Butter", tint: "#ffe689", sky: ["#ffe68c", "#fffaea"], ground: "#ebdb9d" },
 };
 
+// The choices shown for a theme. "original" is sent and stored as no color.
+export const colorsOf = (theme) => theme === "default"
+  ? Object.entries(COLORS).map(([id, { name, tint }]) => ({ id, name, card: [tint, tint] }))
+  : Object.entries(PALETTES[theme]).map(([id, { name, card }]) => ({ id: id === "original" ? null : id, name, card }));
+
 // Confessions posted before themes have none and keep their original design.
 export function themeOf(data) {
   if (!data?.theme || !Object.hasOwn(THEMES, data.theme)) return null;
   const id = data.theme;
-  if (id !== "default") return { ...THEMES[id], id, folder: `/themes/${id}` };
-  const color = Object.hasOwn(COLORS, data.theme_color ?? "") ? data.theme_color : "pink";
+  const chosen = data.theme_color ?? "";
+  if (id !== "default") {
+    const theme = { ...THEMES[id], id, folder: `/themes/${id}` };
+    if (chosen === "original" || !Object.hasOwn(PALETTES[id], chosen)) return theme;
+    const { sky, ground, rule } = PALETTES[id][chosen];
+    return {
+      ...theme, sky, rule, color: chosen, shareSuffix: `-${chosen}`,
+      ...(ground ? { ground, groundSuffix: `-${chosen}` } : {}),
+    };
+  }
+  const color = Object.hasOwn(COLORS, chosen) ? chosen : "pink";
   return {
     ...THEMES.default, ...COLORS[color], name: "Default",
     id, color, folder: `/themes/default-${color}`, land: 568, landPhone: 782, plain: true,

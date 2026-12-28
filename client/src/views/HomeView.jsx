@@ -49,7 +49,7 @@ function FreshBoard({ feed, onSelectConfession }) {
     observer.observe(placeholder.current);
     return () => observer.disconnect();
   }, []);
-  if (!nearby) return <div ref={placeholder} className="crate-placeholder" />;
+  if (!nearby) return <div ref={placeholder}><CardBoardSkeleton marquee /></div>;
   if (!feed.length) return <CardBoardSkeleton marquee />;
   return (
     <Suspense fallback={<CardBoardSkeleton marquee />}>

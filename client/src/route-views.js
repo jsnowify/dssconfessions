@@ -21,6 +21,16 @@ export const routeViews = Object.fromEntries(
   Object.entries(loaders).map(([view, load]) => [view, lazy(load)]),
 );
 
+// Fetch the likeliest next pages once this one is idle, so a tap opens them
+// without waiting on the network.
+export function warmNextViews() {
+  if (navigator.connection?.saveData) return;
+  const warm = () => ["details", "browse", "submit"].forEach(view => loaders[view]().catch(() => {}));
+  const idle = window.requestIdleCallback || (task => setTimeout(task, 1500));
+  if (document.readyState === "complete") idle(warm);
+  else window.addEventListener("load", () => idle(warm), { once: true });
+}
+
 export async function preloadInitialView(view) {
   if (!loaders[view]) return {};
   try {

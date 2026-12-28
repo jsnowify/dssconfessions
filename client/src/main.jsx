@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-import { preloadInitialView } from './route-views'
+import { preloadInitialView, warmNextViews } from './route-views'
 import { parseCurrentLocation } from './utils/routing'
 import { applyReaderFontToDocument, getInitialReaderFont } from './hooks/useReaderFont'
 
@@ -14,6 +14,9 @@ async function mount() {
   // lazy fallback first would erase the page and cause a second layout shift.
   const initialRoute = parseCurrentLocation()
   const initialViews = await preloadInitialView(initialRoute.view)
+  // If the first data has already arrived, start with it instead of a skeleton.
+  const early = document.earlyRows
+  if (early) await Promise.race([early.rows.then(rows => { early.ready = rows }), new Promise(done => setTimeout(done))])
   const root = document.getElementById('root')
   const app = (
     <StrictMode>
@@ -27,5 +30,6 @@ async function mount() {
   } else {
     createRoot(root).render(app)
   }
+  warmNextViews()
 }
 void mount()

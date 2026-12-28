@@ -11,6 +11,8 @@
   --tile: color-mix(in srgb, var(--mint) 38%, var(--surface));
 }
 .hero-excerpt:not([data-ready]),
+.hero-greeting:not([data-ready]),
+.hero-greeting[data-ready] + .placeholder-shape,
 .hero-excerpt[data-ready] ~ .skeleton-line {
   display: none;
 }
@@ -25,6 +27,8 @@
 }
 .player-placeholder.compact { height: 80px; }
 .crate-placeholder {
+  /* Below the first screen: skip its layout and paint until it is near. */
+  content-visibility: auto;
   height: var(--crate-window);
   overflow: clip;
 }
@@ -50,9 +54,22 @@
   .details-view .card-skeleton .record-card__face { padding: 18px; }
 }
 .share-placeholder {
-  display: grid;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5%;
   padding: 6%;
   overflow: hidden;
-  background: var(--bg-wash);
+}
+.share-placeholder__brand { flex-shrink: 0; height: 9%; }
+.share-placeholder__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 58%;
+  padding: 8%;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }

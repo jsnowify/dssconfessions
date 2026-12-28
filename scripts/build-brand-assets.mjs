@@ -1,10 +1,7 @@
-import { canonicalOrigin } from "./seo-assets.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { chromium } from "playwright";
-import { C, box, ink, pen, record, reseed, turn } from "./build-illustrations.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -121,54 +118,8 @@ async function main() {
       .toFile(path.join(publicDir, `icon-maskable-${size}.png`));
   }
 
-  // 6. Generate og-default.png (1200x630) using Playwright for exact font fidelity
-  console.log("Generating og-default.png (1200x630) with Playwright...");
-  reseed(73);
-  const sleeve = pts => turn(pts, 5, [790, 320]);
-  const note = pts => turn(pts, -5, [715, 380]);
-  const art = [
-    record(950, 292, 212, C.coral),
-    box(sleeve([[618, 138], [956, 138], [956, 500], [618, 500]]), C.blue, { w: 7, off: [7, 7] }),
-    pen(sleeve([[642, 166], [642, 320], [643, 474]]), { w: 3 }, "#9fb6ff"),
-    box(note([[560, 268], [868, 268], [868, 496], [560, 496]]), null, { w: 6 }),
-    // A torn strip of tape holds the note to the sleeve.
-    `<path fill="${C.pink}" d="M${note([[660, 250], [764, 250], [758, 259], [765, 268], [759, 277], [764, 288], [660, 288], [666, 278], [659, 269], [665, 260]]).map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}Z"/>`,
-  ].join("");
-  const ogHtml = `<!DOCTYPE html>
-<html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #FFE08A; color: #1F2A44; font-family: Inter, sans-serif; }
-  svg { position: absolute; inset: 0; }
-  .words { position: absolute; left: 76px; top: 76px; width: 460px; }
-  h1 { font: 700 158px/.86 Caveat, cursive; margin-left: -6px; }
-  .tagline { margin-top: 66px; font-size: 32px; font-weight: 600; line-height: 1.35; width: 420px; }
-  .site { position: absolute; left: 76px; bottom: 60px; font-size: 22px; font-weight: 500; }
-  .note { position: absolute; left: 594px; top: 312px; width: 262px; font: 47px/1.05 "Reenie Beanie", cursive; transform: rotate(-5deg); }
-</style></head><body>
-  <svg viewBox="0 0 1200 630" width="1200" height="630">${art}<path fill="${C.coral}" d="${ink([[82, 372], [160, 362], [240, 367], [330, 358]], { w: 12, wobble: 1.5, taper: .25, gap: 9 })}"/></svg>
-  <div class="words"><h1>say it<br>loud.</h1><p class="tagline">Some things are easier to say with a song.</p></div>
-  <p class="note">I saved you a seat every single morning.</p>
-  <p class="site">${new URL(canonicalOrigin(process.env.VITE_SITE_URL)).host}</p>
-</body></html>`;
-
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
-  const page = await browser.newPage({
-    viewport: { width: 1200, height: 630 },
-    deviceScaleFactor: 1,
-  });
-
-  await page.setContent(ogHtml, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  const ogBuffer = await page.screenshot({ type: "png" });
-  await browser.close();
-
-  await sharp(ogBuffer)
-    .png({ quality: 90 })
-    .toFile(path.join(publicDir, "og-default.png"));
-  // Keep the historical public preview URL working for older shares.
-  await fs.copyFile(path.join(publicDir, "og-default.png"), path.join(publicDir, "og-image.png"));
+  // og-default.png and og-image.png (the same picture) are exported from the
+  // approved Figma frame "Approved share image", so this script leaves them alone.
 
   console.log("✅ Brand assets built successfully!");
 }

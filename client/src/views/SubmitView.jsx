@@ -366,7 +366,7 @@ const SubmitView = ({ submitConfession, fetchFeed, onPosted }) => {
           <ThemePicker
             theme={formData.theme}
             color={formData.themeColor}
-            onTheme={(theme) => setFormData((previous) => ({ ...previous, theme }))}
+            onTheme={(theme) => setFormData((previous) => ({ ...previous, theme, themeColor: theme === "default" ? "pink" : null }))}
             onColor={(themeColor) => setFormData((previous) => ({ ...previous, themeColor }))}
           />
         </div>

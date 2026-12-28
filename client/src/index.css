@@ -2355,7 +2355,7 @@ a:focus-visible .logo-mark .logo-heart,
   content: "";
   position: absolute;
   inset: 104px -100vw 0;
-  background: repeating-linear-gradient(rgb(179 210 255 / .6) 0 1.5px, transparent 1.5px 39px);
+  background: repeating-linear-gradient(color-mix(in srgb, var(--rule, #b3d2ff) 60%, transparent) 0 1.5px, transparent 1.5px 39px);
 }
 .scene-lower {
   position: relative;
@@ -2465,12 +2465,12 @@ input:focus-visible + .style-swatch,
 .style-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px 8px; margin-bottom: 20px; }
 .style-option { display: grid; justify-items: center; gap: 4px; min-width: 0; cursor: pointer; text-align: center; }
 .style-swatch { position: relative; display: block; border-radius: 12px; }
-.style-swatch img { display: block; width: 82px; max-width: 100%; height: auto; }
+.style-swatch img { display: block; width: 82px; max-width: 100%; height: auto; border-radius: inherit; background: color-mix(in srgb, var(--ink-soft) 17%, var(--surface)); }
 .style-swatch--color {
   width: 72px;
   height: 46px;
   border: var(--border);
-  background: linear-gradient(135deg, var(--tint), white 60%, var(--tint));
+  background: linear-gradient(135deg, var(--tint), white 60%, var(--tint-end, var(--tint)));
 }
 input:checked + .style-swatch { box-shadow: 0 0 0 3px var(--primary); }
 input:checked ~ .style-name { font-weight: var(--fw-bold); }

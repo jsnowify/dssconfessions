@@ -30,7 +30,7 @@ export async function createThemedShareCard(data, theme, height) {
   });
   const words = `"${normalizeWhitespace(data.content || "").trim() || "Your untold words..."}"`;
   const [scene, back, front, cover] = await Promise.all([
-    artwork(`${theme.folder}/${layout.file}.webp`),
+    artwork(`${theme.folder}/${layout.file}${theme.shareSuffix ?? ""}.webp`),
     artwork(shape),
     trim ? artwork(trim) : null,
     artwork(data.album_art),

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { THEMES, THEME_COLORS, parseTheme } = require("../config/themes");
+const { THEMES, THEME_COLORS, THEME_PALETTES, parseTheme } = require("../config/themes");
 const { readVisibleConfessions } = require("../utils/visible-confessions");
 const { startFixture } = require("../../scripts/performance/fixture.cjs");
 
@@ -23,6 +23,36 @@ test("server and client offer the same themes, each with its artwork", async () 
   }
 });
 
+test("every theme color is known to the server and has its artwork", async () => {
+  const { PALETTES } = await load("palettes.js");
+  const { themeOf } = await load("themes.js");
+  assert.deepEqual(Object.keys(PALETTES).sort(), THEMES.filter(id => id !== "default").sort());
+  for (const [theme, colors] of Object.entries(PALETTES)) {
+    assert.ok(colors.original, theme);
+    assert.deepEqual(Object.keys(colors).filter(id => id !== "original").sort(), [...THEME_PALETTES[theme]].sort(), theme);
+    for (const theme_color of THEME_PALETTES[theme]) {
+      const look = themeOf({ theme, theme_color });
+      const files = ["story", "post"].map(file => file + look.shareSuffix);
+      if (look.groundSuffix) files.push(...["d-ground", "m-ground"].map(file => file + look.groundSuffix));
+      for (const file of files)
+        assert.ok(existsSync(join(root, "client/public", look.folder, `${file}.webp`)), `${theme}/${file}`);
+    }
+  }
+});
+
+test("a themed confession without a color keeps the theme's original artwork", async () => {
+  const { themeOf } = await load("themes.js");
+  const { cardFrame } = await load("frames.js");
+  const size = { theme: "love", w: 340, h: 300 };
+  for (const theme_color of [null, "pink", "original", "constructor"]) {
+    const look = themeOf({ theme: "love", theme_color });
+    assert.equal(look.color, undefined);
+    assert.deepEqual(look.sky, ["#ffb3cc", "#ffe9f0"]);
+    assert.deepEqual(cardFrame({ ...size, color: theme_color }), cardFrame(size));
+  }
+  assert.notDeepEqual(cardFrame({ ...size, color: "red" }), cardFrame(size));
+});
+
 test("a confession without a known theme keeps the original design", async () => {
   const { themeOf } = await load("themes.js");
   for (const data of [{}, { theme: null }, { theme: null, theme_color: "pink" }, { theme: "removed" }, { theme: "constructor" }])
@@ -33,6 +63,9 @@ test("a confession without a known theme keeps the original design", async () =>
 test("theme choices are validated", () => {
   assert.deepEqual(parseTheme({}), { columns: {} });
   assert.deepEqual(parseTheme({ theme: "eid", themeColor: "pink" }), { columns: { theme: "eid" } });
+  assert.deepEqual(parseTheme({ theme: "eid", themeColor: "gold" }), { columns: { theme: "eid", theme_color: "gold" } });
+  assert.deepEqual(parseTheme({ theme: "eid", themeColor: null }), { columns: { theme: "eid" } });
+  assert.deepEqual(parseTheme({ theme: "eid", themeColor: "sunset" }), { columns: { theme: "eid" } });
   assert.deepEqual(parseTheme({ theme: "default" }), { columns: { theme: "default", theme_color: "pink" } });
   for (const bad of [{ theme: "x" }, { theme: ["love"] }, { theme: {} }, { theme: "" }, { theme: "default", themeColor: "red" }])
     assert.ok(parseTheme(bad).error, JSON.stringify(bad));

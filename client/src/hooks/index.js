@@ -6,6 +6,21 @@ export const api = axios.create({
   timeout: 35000,
 });
 
+// The page's HTML may already be fetching its first data (scripts/prerender.mjs).
+// Use that response once; anything else goes through the normal request.
+export const readyRows = (key) =>
+  typeof document !== "undefined" && document.earlyRows?.key === key ? document.earlyRows.ready : null;
+
+const firstRows = async (key, params, signal) => {
+  const early = document.earlyRows;
+  if (early?.key === key) {
+    delete document.earlyRows;
+    const rows = await early.rows;
+    if (Array.isArray(rows)) return rows;
+  }
+  return (await api.get("/api/confessions", { params, signal })).data;
+};
+
 // --- HOOK: Fetch & manage confession feed ---
 export const fetchTopSearches = async (signal) => {
   try {
@@ -166,12 +181,9 @@ export const useConfessions = ({ enabled = true } = {}) => {
     const params = { to: query.trim(), limit };
     if (before) params.before = before;
 
-    const res = await api.get("/api/confessions", {
-      params,
-      signal,
-    });
-    if (!Array.isArray(res.data)) throw new Error("Invalid search response");
-    return res.data;
+    const rows = await firstRows(before ? null : `to:${params.to}`, params, signal);
+    if (!Array.isArray(rows)) throw new Error("Invalid search response");
+    return rows;
   }, []);
 
   return {
@@ -193,21 +205,15 @@ export const fetchArchiveConfessions = async ({
 } = {}) => {
   const params = { limit };
   if (before) params.before = before;
-  const res = await api.get("/api/confessions", { params, signal });
-  if (!Array.isArray(res.data)) throw new Error("Invalid archive response");
-  return res.data;
+  const rows = await firstRows(before ? null : "archive", params, signal);
+  if (!Array.isArray(rows)) throw new Error("Invalid archive response");
+  return rows;
 };
 
 export const fetchConfessionById = async (id, signal) => {
   if (!id || typeof id !== "string") return null;
-  const res = await api.get("/api/confessions", {
-    params: { id: id.trim() },
-    signal,
-  });
-  if (Array.isArray(res.data) && res.data.length > 0) {
-    return res.data[0];
-  }
-  return null;
+  const rows = await firstRows(`id:${id.trim()}`, { id: id.trim() }, signal);
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 };
 
 // --- HOOK: Spotify song search ---

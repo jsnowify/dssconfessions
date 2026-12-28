@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
+import { ShareImageSkeleton } from "./Skeletons";
 import { createShareCard, downloadBlob } from "../../utils/shareCard";
 
 const SIZES = [
@@ -99,8 +100,7 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 192
               style={{ aspectRatio: "1080 / " + height }}
             />
           ) : (
-            <div role="status" aria-label="Preparing your image" className="save-image save-image--waiting"
-              style={{ aspectRatio: "1080 / " + height }} />
+            <ShareImageSkeleton height={height} />
           )}
         </div>
         <fieldset className="save-sizes">
