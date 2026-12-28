@@ -114,7 +114,7 @@
   }
   .new-year-sticker .new-year-disc { --disc: 38px; order: 1; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
   .new-year-sticker .new-year-disc > span { border-width: 1px; }
-  .new-year-tag { margin: 0 -8px 0 0; padding: 0 10px 0 6px; font-size: var(--fs-body-sm); transform: rotate(-3deg); }
+  .new-year-tag { margin: 0 -4px 0 0; padding: 0 8px 0 6px; font-size: var(--fs-body-sm); transform: rotate(-3deg); }
   /* On a phone it would sit on top of the fields being filled in. */
   .new-year--form .new-year-sticker { display: none; }
   .new-year-card { right: 16px; }
