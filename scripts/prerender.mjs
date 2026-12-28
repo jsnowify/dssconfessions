@@ -101,7 +101,7 @@ async function writePrivateShell(shell, { App, load, chunks }) {
           const params = new URLSearchParams(location.search);
           if (location.pathname.startsWith("/admin") || params.has("id") || params.has("confession")) return;
           const to = (params.get("to") || params.get("search") || "").trim().slice(0, 50);
-          if (to) return ["to:" + to, { to, limit: 20 }];
+          if (to) return ["to:" + to, { to, limit: 21 }];
         }`);
   const show = `<script>
       (function () {
