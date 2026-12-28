@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "./Skeletons.css";
 import { smallCover } from "../../utils/cover";
 
@@ -246,6 +246,10 @@ export function Cover({ src, size, onError, ...props }) {
 
 export function PlayerFrame({ src, title, ...props }) {
   const [ready, setReady] = useState(null);
+  // A removed player stops its song, but cannot say so itself.
+  useEffect(() => () => {
+    window.dispatchEvent(new CustomEvent("song-player-removed", { detail: src }));
+  }, [src]);
   return (
     <div className="relative" style={{ height: Number(props.height) }}>
       {ready !== src && <PlayerSkeleton compact={Number(props.height) === 80} />}

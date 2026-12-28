@@ -14,7 +14,7 @@ const whenIdle = (task) =>
     ? window.requestIdleCallback(task, { timeout: 2000 })
     : setTimeout(task, 300);
 
-export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" }) {
+export default function MixtapeScrubber({ isActive = false, onClose, isMenuOpen = false, activeView = "" }) {
   const [isScrollable, setIsScrollable] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -138,10 +138,13 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     return () => observer.disconnect();
   }, []);
 
+  // Shown only with a song, never over a dialog or the open menu.
+  const isHidden = !isActive || !isScrollable || isModalOpen || isMenuOpen;
+
   // Spawn a heart particle using the pre-allocated pool
   const spawnHeart = useCallback(
     (xPercent, swayBias = 0) => {
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion || isHidden) return;
       const maxParticles = isCoarse
         ? SCRUBBER_CONFIG.MAX_PARTICLES_MOBILE
         : SCRUBBER_CONFIG.MAX_PARTICLES_DESKTOP;
@@ -179,7 +182,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
         { duration: dur, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     },
-    [prefersReducedMotion, isCoarse],
+    [prefersReducedMotion, isCoarse, isHidden],
   );
 
   // Spawn a celebratory burst of hearts around the playhead
@@ -195,8 +198,6 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
     [prefersReducedMotion, spawnHeart],
   );
 
-  // Visibility logic
-  const isHidden = !isScrollable || isModalOpen || isMenuOpen;
   const isExpanded = isHovered || isFocused || isDragging || isScrolling;
 
   // Reset idle timer on any user activity
@@ -572,6 +573,7 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
 
       <aside
         aria-label="Mixtape audio scrubber scroll controller"
+        inert={isHidden}
         onMouseEnter={() => {
           setIsHovered(true);
           resetIdle();
@@ -784,6 +786,16 @@ export default function MixtapeScrubber({ isMenuOpen = false, activeView = "" })
           >
             00:00
           </span>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Hide this control. The song keeps playing"
+            title="Hide"
+            className="w-11 h-11 -ml-2 -mr-1 flex items-center justify-center shrink-0 rounded-full hover:bg-(--butter) text-(--ink) text-button cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--primary)"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
         </div>
       </aside>
     </>
