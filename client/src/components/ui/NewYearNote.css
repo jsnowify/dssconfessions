@@ -119,6 +119,10 @@
   .new-year--form .new-year-sticker { display: none; }
   .new-year-card { right: 16px; }
 }
+/* No room for the label beside the logo. */
+@media (max-width: 359px) {
+  .new-year-sticker .new-year-tag { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .new-year-sticker { transition: none; }
 }

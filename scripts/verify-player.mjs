@@ -105,7 +105,7 @@ async function space(width, routes) {
 try {
   const routes = [...INDEXABLE_ROUTES, "/browse?to=Missing", `/confession/${id}`, "/not-a-page"].map(r => r.path ?? r);
   const half = Math.ceil(routes.length / 2);
-  const [, , ...gaps] = await Promise.all([song(390), song(1280), space(390, routes.slice(0, half)), space(390, routes.slice(half)), space(360, routes.slice(0, 1)), space(1280, routes.slice(0, 3))]);
+  const [, , ...gaps] = await Promise.all([song(390), song(1280), space(390, routes.slice(0, half)), space(390, routes.slice(half)), space(360, routes.slice(0, 1)), space(320, routes.slice(0, 1)), space(1280, routes.slice(0, 3))]);
   console.log(`Floating player passed: start, pause, hide, restart, end and leaving; ${routes.length} pages, at least ${Math.round(Math.min(...gaps))}px spare under the last link.`);
 } finally {
   await browser.close();
