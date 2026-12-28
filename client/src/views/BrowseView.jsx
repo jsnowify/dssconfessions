@@ -370,24 +370,25 @@ const BrowseView = ({
           <p className="chart-label text-overline mb-4 flex items-center justify-center gap-1.5">
             <Doodle /> TOP CHARTS
           </p>
-          <div className="trend-chips no-scrollbar">
+          <ul className="trend-chips no-scrollbar">
             {topSearches === null ? [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-              <Placeholder key={i} className="h-11 w-24 shrink-0 rounded-full" />
+              <li key={i} className="flex shrink-0"><Placeholder className="h-11 w-24 rounded-full" /></li>
             )) : topSearches.map(({ term }, index) => (
-              <button
-                key={term}
-                type="button"
-                onClick={() => handleChipClick(term)}
-                className="chip font-bold capitalize"
-                style={{
-                  "--chip": `var(--${["sky", "mint", "lilac", "peach", "butter", "pink"][index % 6]})`,
-                }}
-              >
-                <span className="chart-number">{index + 1}.</span>
-                <span>{term}</span>
-              </button>
+              <li key={term} className="flex shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleChipClick(term)}
+                  className="chip font-bold capitalize"
+                  style={{
+                    "--chip": `var(--${["sky", "mint", "lilac", "peach", "butter", "pink"][index % 6]})`,
+                  }}
+                >
+                  <span className="chart-number">{index + 1}.</span>
+                  <span>{term}</span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
 
@@ -434,7 +435,7 @@ const BrowseView = ({
         </div>
       </div>
 
-      <div className="browse-results" data-nosnippet="">
+      <section className="browse-results" aria-label="Confessions" data-nosnippet="">
         {isLoading ? (
           <CardBoardSkeleton search />
         ) : searchError ? (
@@ -624,7 +625,7 @@ const BrowseView = ({
             <p className="text-sm">Be the first to send a confession.</p>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

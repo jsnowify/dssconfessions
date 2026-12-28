@@ -77,7 +77,6 @@ const WEBAPP_NODE = (siteUrl) => ({
   inLanguage: DEFAULT_LANG,
   isAccessibleForFree: true,
   audience: AUDIENCE,
-  areaServed: "Worldwide",
   about: TOPIC,
   creator: CREATOR_PERSON,
   browserRequirements: "Requires modern web browser with JavaScript enabled",
@@ -268,7 +267,7 @@ export const ROUTES_CONFIG = {
   },
   "/about": {
     path: "/about",
-    title: "About Say It Loud",
+    title: "About Say It Loud, a Free Song Confession Site",
     description:
       "Meet Say It Loud, formerly dssconfessions. Learn how public song dedications, anonymous replies and removal requests work.",
     robots: "index, follow",

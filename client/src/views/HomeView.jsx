@@ -120,7 +120,7 @@ const HomeView = ({
         <p className="text-body-sm text-(--ink-soft) text-center max-w-md mx-auto mb-8">
           Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own. You’ll find plenty of Tagalog and Taglish here, and OPM is always welcome. Write in any language, from anywhere.
         </p>
-        <div className="steps-grid">
+        <ol className="steps-grid">
           <StepCard
             number="01"
             title="Write it"
@@ -139,7 +139,7 @@ const HomeView = ({
             description="When replies are open, add a song and an optional note to the mixtape."
             art="cassette"
           />
-        </div>
+        </ol>
       </section>
       <section className="fresh-feed" data-nosnippet="">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10 max-w-6xl mx-auto px-4">
@@ -180,9 +180,12 @@ const HomeView = ({
         )}
       </section>
       <section className="bottom-cta">
-        <h2 className="font-script text-4xl md:text-5xl font-bold">
-          Got something you never said?
-        </h2>
+        <div>
+          <h2 className="font-script text-4xl md:text-5xl font-bold">
+            Got something you never said?
+          </h2>
+          <p className="mt-2">You don’t need an account. Save your Delete Key and you can take the post down later.</p>
+        </div>
         {tellStory}
         <Doodle kind="heart" />
       </section>

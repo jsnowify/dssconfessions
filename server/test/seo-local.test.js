@@ -48,7 +48,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     assert.ok(content.includes('SITE_NAME = "Say It Loud"'), "SITE_NAME must be Say It Loud");
     assert.ok(content.includes('DEFAULT_LANG = "en"'), "DEFAULT_LANG must be en");
     assert.ok(content.includes('DEFAULT_LOCALE = "en_US"'), "DEFAULT_LOCALE must be en_US");
-    assert.ok(content.includes('areaServed: "Worldwide"'));
+    assert.equal(content.split('areaServed: "Worldwide"').length - 1, 1, "areaServed belongs to the Organization only");
 
     // Verify every indexable route is listed in routes.js
     for (const route of EXPECTED_ROUTES) {
