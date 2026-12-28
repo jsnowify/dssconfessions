@@ -5,7 +5,8 @@ import { createRequire } from "node:module";
 import { canonicalOrigin, sitemapXml, urlInventoryCsv } from "./seo-assets.mjs";
 import { robotsForEnvironment } from "../client/src/seo/indexing.js";
 import { EDITORIAL_PAGES } from "../client/src/seo/pages.js";
-import { normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs";
+import { messageSize, normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs";
+import { THEMES } from "../client/src/theme/themes.js";
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
@@ -216,14 +217,20 @@ async function prerender() {
     </script>`);
         html = html.replace("</body>", `<script>
       if (document.homeFeed) {
+        ${messageSize.toString()}
+        const rims = ${JSON.stringify(Object.fromEntries(Object.entries(THEMES).map(([id, { rim }]) => [id, rim[1]])))};
         const slots = document.querySelectorAll(".hero-cluster[data-nosnippet] .hero-excerpt");
         const normalize = ${normalizeWhitespace.toString()};
         document.homeFeed.then(rows => {
           if (!Array.isArray(rows)) return;
           slots.forEach((node, i) => {
-            const text = rows[i]?.content;
-            if (!node.isConnected || typeof text !== "string" || !text.trim()) return;
-            node.textContent = '"' + normalize(text).trim() + '"';
+            if (!node.isConnected || typeof rows[i]?.content !== "string") return;
+            const text = normalize(rows[i].content).trim().replace(/\\n+/g, "\\n");
+            if (!text) return;
+            const size = messageSize(text);
+            if (size) node.dataset.size = size;
+            if (rims[rows[i].theme]) node.style.setProperty("--rim-side", rims[rows[i].theme]);
+            node.textContent = '"' + text + '"';
             node.dataset.ready = "";
           });
         });

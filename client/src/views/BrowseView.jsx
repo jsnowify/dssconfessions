@@ -308,6 +308,8 @@ const BrowseView = ({
     submitSearch(name);
   };
 
+  const isSearch = isLoading || hasSearched || Boolean(searchError);
+
   return (
     <div className="browse-view max-w-6xl mx-auto px-6 text-center">
       <h1 className="browse-title text-5xl md:text-6xl font-script mb-8 font-bold">
@@ -356,12 +358,34 @@ const BrowseView = ({
           <span>Search</span>
         </button>
       </div>
-      <p className="browse-helper">
-        Search a name or nickname to find a song dedicated to you.
-      </p>
+      {isSearch ? (
+        <div className="browse-status">
+          <h2 className="result-count">
+            {isLoading ? "Searching…" : searchError ? "Search did not finish" : (
+              <>
+                {searchResults.length}{" "}
+                {searchResults.length === 1 ? "confession" : "confessions"} for{" "}
+                <span data-nosnippet="" className="underline decoration-2">{initialQuery.trim()}</span>
+              </>
+            )}
+          </h2>
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            className="text-meta"
+            aria-label="Clear search and view all crate stories"
+          >
+            Clear search
+          </button>
+        </div>
+      ) : (
+        <p className="browse-helper">
+          Search a name or nickname to find a song dedicated to you.
+        </p>
+      )}
 
       {/* Top Charts Trending Chips (visible when not searching) */}
-      {!hasSearched && !isLoading && topSearches?.length !== 0 ? (
+      {!isSearch && topSearches?.length !== 0 ? (
         <section
           data-nosnippet=""
           aria-label="Trending searches"
@@ -393,43 +417,17 @@ const BrowseView = ({
       ) : null}
 
       {/* Unified Toolbar with exactly one ReaderFontToggle (crucial invariant for typography test) */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 text-center sm:text-left">
-        <div>
-          {isLoading ? (
-              <h2 className="text-2xl sm:text-3xl font-script font-bold">Search Results</h2>
-            ) : hasSearched && searchResults.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="result-count m-0 text-xl font-bold">
-                {searchResults.length}{" "}
-                {searchResults.length === 1 ? "confession" : "confessions"} for{" "}
-                <span data-nosnippet="" className="font-bold underline decoration-2">
-                  {searchQuery}
-                </span>
-              </p>
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="text-meta text-(--ink-soft) hover:text-(--ink) underline font-bold"
-                aria-label="Clear search and view all crate stories"
-              >
-                Clear search
-              </button>
-            </div>
-          ) : hasSearched ? (
-            <h2 className="text-2xl sm:text-3xl font-script font-bold">
-              Search Results
+      <div className={`flex flex-col sm:flex-row items-center ${isSearch ? "justify-end" : "justify-between"} gap-4 mb-6 text-center sm:text-left`}>
+        {!isSearch && (
+          <div>
+            <h2 className="text-3xl sm:text-4xl font-script font-bold mb-1">
+              The Crate Archive
             </h2>
-          ) : (
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-script font-bold mb-1">
-                The Crate Archive
-              </h2>
-              <p className="text-body-sm text-(--ink-soft)">
-                Browse all whispered letters in chronological order.
-              </p>
-            </div>
-          )}
-        </div>
+            <p className="text-body-sm text-(--ink-soft)">
+              Browse all whispered letters in chronological order.
+            </p>
+          </div>
+        )}
         <div className="w-full sm:w-auto flex flex-col items-center sm:items-end">
           <ReaderFontToggle variant="list" />
         </div>

@@ -57,6 +57,10 @@
   --fs-message-hand: clamp(1.5rem, 1.25rem + 1vw, 1.875rem); /* 24px - 30px Reenie Beanie */
   --fs-message-inter: 1.0625rem;                             /* 17px Inter Easy-Read */
 
+  /* Short letters on the Home pile, before the reader's font is applied */
+  --fs-message-short: 2rem;                                  /* 32px, about 60 characters or fewer */
+  --fs-message-medium: 1.625rem;                             /* 26px, about 120 characters or fewer */
+
   /* Reading Measure (WCAG 2.2 maximum recommended line length for narrative) */
   --measure-long: 65ch;
 
@@ -91,6 +95,8 @@
 [data-reader-font="inter"] {
   --font-message: var(--font-sans);
   --fs-message: var(--fs-message-inter);
+  --fs-message-short: 1.5rem;                                /* 24px */
+  --fs-message-medium: 1.1875rem;                            /* 19px */
   --lh-message: var(--lh-relaxed);
   --ls-message: 0.005em;
   --fw-message: var(--fw-normal);
@@ -1305,8 +1311,18 @@ select:focus-visible {
     flex-direction: column;
     height: 100%;
   }
-  /* A short message sits in the middle of the taller sheet. */
-  .hero-tile .record-message { margin-block: auto; padding-block: 0 18px; }
+  /* A short message sits in the middle of the taller sheet, on every theme. */
+  .hero-tile .record-card .record-message { margin-block: auto; padding-block: 0 18px; }
+  /* The first text keeps the side space of the outline its card will get. */
+  .hero-excerpt { padding-inline: calc((var(--rim-side, -4) + 4) * 1px); }
+  /* Shorter letters are written larger, within the same card height. */
+  .hero-tile [data-size] {
+    font-size: var(--fs-message-short);
+    line-height: var(--lh-tight);
+    -webkit-line-clamp: 4;
+  }
+  .hero-tile [data-size="medium"] { font-size: var(--fs-message-medium); line-height: 1.17; -webkit-line-clamp: 5; }
+  .hero-tile .record-message:has(.read-actions) [data-size] { -webkit-line-clamp: 3; }
   .hero-dots {
     display: flex;
     justify-content: center;
@@ -1464,11 +1480,32 @@ select:focus-visible {
   margin: 20px auto 36px;
   font-size: var(--fs-body-sm);
 }
-.result-count {
-  text-align: left;
-  margin: 24px 8px;
+/* Takes the helper's place during a search. The first line of text starts
+   about 20px under the search box, whatever the row wraps to. */
+.browse-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+  margin: 9px auto 16px;
   color: var(--ink-soft);
 }
+.browse-status h2 {
+  min-width: 0;
+  padding-block: 9px;
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-bold);
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+.browse-status button {
+  min-height: 44px;
+  padding-inline: 8px;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+}
+.browse-status button:hover { color: var(--ink); }
 .chart-label {
   color: var(--ink);
 }

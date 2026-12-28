@@ -34,7 +34,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .placeholder-shape { animation: placeholder-pulse 2s ease-in-out infinite; }
-  .media-ready, .fresh-feed .pinboard:not([aria-busy]), .browse-results .pinboard:not([aria-busy]), .hero-tile > article {
+  .media-ready, .fresh-feed .pinboard:not([aria-busy]), .browse-results .pinboard:not([aria-busy]) {
     animation: content-reveal 160ms ease-out;
   }
 }
