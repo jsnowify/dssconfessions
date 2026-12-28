@@ -63,6 +63,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   );
   const [isConfessionLoading, setIsConfessionLoading] = useState(view === "details" && !selectedConfession);
   const [confessionError, setConfessionError] = useState(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [fromView, setFromView] = useState("home");
   const [browseQuery, setBrowseQuery] = useState(initialRouteRef.current.query);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -92,6 +93,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const loadConfessionDetails = useCallback(async (id, signal) => {
     setIsConfessionLoading(true);
     setConfessionError(null);
+    setCanRetry(false);
     try {
       const confession = await fetchConfessionById(id, signal);
       if (!confession) {
@@ -102,8 +104,9 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       }
     } catch {
       setConfessionError(
-        "Unable to load confession. Please check your connection.",
+        "Please check your connection, then try again.",
       );
+      setCanRetry(true);
       setSelectedConfession(null);
     } finally {
       setIsConfessionLoading(false);
@@ -145,7 +148,9 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
                           ? "/guides/is-it-safe-to-send-an-anonymous-confession"
                           : window.location.pathname + window.location.search;
       window.history.replaceState(
-        { view: init.view, query: init.query, fromView: "home", scrollY: 0 },
+        // No fromView: a link opened from another site has no page of ours behind
+        // it, so Back must go Home instead of leaving the site.
+        { view: init.view, query: init.query, scrollY: 0 },
         "",
         targetUrl + window.location.hash,
       );
@@ -208,6 +213,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       if (targetView === "details") {
         const confession = options.confession;
         if (!confession) return;
+        // A second quick tap must not add the same page to history again.
+        if (window.location.pathname === `/confession/${confession.id}`) return;
 
         const currentScrollY = window.scrollY;
         const origin = options.fromView || view || "home";
@@ -264,7 +271,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       }
 
       const state = { view: targetView, query: options.query || "" };
-      if (options.replace) {
+      if (options.replace || targetUrl === window.location.pathname + window.location.search) {
         window.history.replaceState(state, "", targetUrl);
       } else {
         window.history.pushState(state, "", targetUrl);
@@ -359,6 +366,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
                 onRetry={fetchFeed}
                 onSelectConfession={handleSelectConfession}
                 setView={handleNavigate}
+                onToast={setNotice}
               />
             )}
             {view === "browse" && (
@@ -367,6 +375,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
                 searchConfessions={searchConfessions}
                 initialQuery={browseQuery}
                 onQueryChange={setBrowseQuery}
+                onToast={setNotice}
               />
             )}
             {view === "submit" && (
@@ -401,6 +410,8 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
                 fromView={fromView}
                 isLoading={isConfessionLoading}
                 error={confessionError}
+                onRetry={canRetry && confessionError ? () => loadConfessionDetails(parseCurrentLocation().confessionId) : undefined}
+                onToast={setNotice}
                 onDeleted={() => {
                   fetchFeed();
                   handleNavigate("home", { replace: true });

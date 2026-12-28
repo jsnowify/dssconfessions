@@ -7,7 +7,7 @@
   pointer-events: none;
 }
 .card-skeleton:nth-child(3n + 2),
-.hero-tile:nth-of-type(2) .card-skeleton {
+.hero-tile:nth-child(2) .card-skeleton {
   --tile: color-mix(in srgb, var(--mint) 38%, var(--surface));
 }
 .hero-excerpt:not([data-ready]),
@@ -48,7 +48,6 @@
 .placeholder-shape:not([class*="rounded"]):not(img) {
   border-radius: var(--radius-sm);
 }
-.hero-cluster[aria-busy="true"] .hero-tile:last-child { animation: none; }
 .details-view .card-skeleton .record-card__face { padding: 28px; }
 @media (max-width: 767px) {
   .details-view .card-skeleton .record-card__face { padding: 18px; }

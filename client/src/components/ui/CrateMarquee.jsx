@@ -232,18 +232,18 @@ function mountMarquee(board, feed, setStories) {
   };
 }
 
-const Story = memo(function Story({ story, select }) {
-  return <ConfessionCard data={story} onClick={() => select(story, { fromView: "home" })} />;
+const Story = memo(function Story({ story, select, onToast }) {
+  return <ConfessionCard data={story} onToast={onToast} onClick={() => select(story, { fromView: "home" })} />;
 });
 
-export default function CrateMarquee({ feed, onSelectConfession }) {
+export default function CrateMarquee({ feed, onSelectConfession, onToast }) {
   const board = useRef(null);
   const [stories, setStories] = useState(feed);
   useLayoutEffect(() => mountMarquee(board.current, feed, setStories), [feed]);
   return (
     <div className="pinboard crate-marquee" ref={board}>
       {stories.map(c => (
-        <Story key={c.id} story={c} select={onSelectConfession} />
+        <Story key={c.id} story={c} select={onSelectConfession} onToast={onToast} />
       ))}
     </div>
   );

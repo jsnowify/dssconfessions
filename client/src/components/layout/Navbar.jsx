@@ -68,6 +68,7 @@ const Navbar = ({ view, setView, isMenuOpen, setIsMenuOpen }) => {
           <MenuIcon />
         </button>
       </div>
+      {isMenuOpen && <div className="menu-backdrop" aria-hidden="true" onClick={() => setIsMenuOpen(false)} />}
       {isMenuOpen && (
         <div ref={sheet} id="mobile-navigation" className="mobile-menu">
           {NAV_ITEMS.map((item) => (

@@ -17,6 +17,8 @@ const DetailsView = ({
   isLoading = false,
   error = null,
   onDeleted,
+  onRetry,
+  onToast,
 }) => {
   const [isSaveOpen, setIsSaveOpen] = useState(false);
 
@@ -24,12 +26,21 @@ const DetailsView = ({
     return (
       <div className="details-view min-h-screen flex flex-col items-center justify-center px-4 text-center">
         <h1 className="text-4xl md:text-5xl font-script font-bold mb-3 text-(--ink)">
-          Confession not found
+          {onRetry ? "Couldn’t open this confession" : "Confession not found"}
         </h1>
         <p className="text-(--ink-soft) text-base mb-6 max-w-md">
           {error ||
             "This confession might have been removed, or the link may be incorrect."}
         </p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="btn btn-primary mb-4 px-6 py-2.5 text-button font-bold uppercase tracking-widest"
+          >
+            Try again
+          </button>
+        )}
         <button
           type="button"
           onClick={onBack}
@@ -107,6 +118,7 @@ const DetailsView = ({
             <ConfessionCard
               data={selectedConfession}
               full
+              onToast={onToast}
               onClick={() =>
                 document.querySelector('iframe[title="Spotify Player"]')?.focus()
               }

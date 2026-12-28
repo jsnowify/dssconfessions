@@ -70,7 +70,7 @@ async function check(browser, width) {
     const cover = hold("cover");
     await page.goto(origin);
     await show(".crate-placeholder");
-    assert.equal(await page.locator(".hero-tile .card-skeleton").count(), 3);
+    assert.equal(await page.locator(".hero-tile .card-skeleton").count(), 5);
     assert.equal(await page.locator(".crate-marquee").count(), 0);
     if (mobile) assert.equal(await page.locator(".placeholder-shape").first()
       .evaluate(e => getComputedStyle(e).animationName), "none");

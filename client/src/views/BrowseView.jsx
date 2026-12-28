@@ -26,6 +26,7 @@ const BrowseView = ({
   searchConfessions,
   initialQuery = "",
   onQueryChange,
+  onToast,
 }) => {
   // A name search opened by link may already have its results.
   useState(() => {
@@ -455,6 +456,7 @@ const BrowseView = ({
                 <ConfessionCard
                   key={c.id}
                   data={c}
+                  onToast={onToast}
                   onClick={() =>
                     onSelectConfession(c, {
                       fromView: "browse",
@@ -553,6 +555,7 @@ const BrowseView = ({
                 <ConfessionCard
                   key={c.id}
                   data={c}
+                  onToast={onToast}
                   onClick={() =>
                     onSelectConfession(c, {
                       fromView: "browse",

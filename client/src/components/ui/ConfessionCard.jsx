@@ -21,6 +21,7 @@ export const ConfessionCard = React.memo(
     const [isExpanded, setIsExpanded] = useState(false);
     const [failedImage, setFailedImage] = useState(null);
     const [hasOverflow, setHasOverflow] = useState(false);
+    const [isCut, setIsCut] = useState(false);
     const [songFirst, setSongFirst] = useState(false);
     const messageRef = useRef(null);
     const theme = themeOf(data);
@@ -38,12 +39,30 @@ export const ConfessionCard = React.memo(
       if (full || isExpanded || isTall) return;
       const node = messageRef.current;
       if (!node) return;
+      let active = true;
+      const measure = () => {
+        if (active) setHasOverflow(node.scrollHeight > node.clientHeight + 1);
+      };
+      const observer = new ResizeObserver(measure);
+      observer.observe(node);
+      // A late font can shorten the text without changing the clamped height.
+      document.fonts?.ready.then(measure);
+      return () => {
+        active = false;
+        observer.disconnect();
+      };
+    }, [content, isExpanded, full, isTall]);
+    // An opened card in a feed stops at a set number of lines. Longer letters
+    // continue on their own page, so one card can never take over the feed.
+    useEffect(() => {
+      if (full || !isExpanded) return;
+      const node = messageRef.current;
       const observer = new ResizeObserver(() =>
-        setHasOverflow(node.scrollHeight > node.clientHeight + 1),
+        setIsCut(node.scrollHeight > node.clientHeight + 2),
       );
       observer.observe(node);
       return () => observer.disconnect();
-    }, [content, isExpanded, full, isTall]);
+    }, [content, isExpanded, full]);
     const songTitle =
       data?.song_name || (isPreview ? "Choose a soundtrack" : "Untitled Track");
     const artistName =
@@ -156,7 +175,7 @@ export const ConfessionCard = React.memo(
             {theme && full ? <ThemedMessage content={content} onLong={setSongFirst} /> : <div className="record-message">
               <p
                 ref={messageRef}
-                className={`read-text whitespace-pre-line ${!isExpanded && !full ? "line-clamp-5" : theme ? "line-clamp-120" : ""}`}
+                className={`read-text whitespace-pre-line ${full ? "" : isExpanded ? "message-open" : "line-clamp-5"}`}
               >
                 {theme && isExpanded ? `"${content}"` : full || isExpanded
                   ? content.split("\n\n").map((text, i, all) => (
@@ -167,6 +186,7 @@ export const ConfessionCard = React.memo(
                   : `"${preview || "Your untold words..."}"`}
               </p>
               {isLongContent && !full && (
+                <div className="read-actions">
                 <button
                   type="button"
                   className="read-more"
@@ -182,6 +202,19 @@ export const ConfessionCard = React.memo(
                   </span>
                   <Doodle kind="unfold" className="read-more__arrow" />
                 </button>
+                {isExpanded && isCut && onClick && (
+                  <button
+                    type="button"
+                    className="btn btn-paper read-full"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onClick();
+                    }}
+                  >
+                    Read full letter
+                  </button>
+                )}
+                </div>
               )}
             </div>}
             <div className="record-card__bottom">

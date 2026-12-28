@@ -38,7 +38,7 @@
      Typography Scale Tokens (Single Source of Truth)
      1rem = 16px. All values in rem or clamp(). Respects browser font preferences.
      ========================================================================== */
-  --fs-display: clamp(2.75rem, 1.5rem + 6vw, 5.5rem);      /* 44px - 88px (Hero display) */
+  --fs-display: clamp(4.5rem, 3.4rem + 7.5vw, 8.25rem);    /* 72px - 132px (Hero display) */
   --fs-h1: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem);        /* 36px - 60px (Page titles) */
   --fs-h2: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);          /* 28px - 40px (Section titles) */
   --fs-h3: 1.375rem;                                        /* 22px (Card/dialog/panel titles) */
@@ -661,6 +661,12 @@ button:disabled {
   justify-content: center;
   border-radius: 50%;
 }
+/* Catches the tap that closes the menu, so it can't open what is behind it. */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
 .mobile-menu {
   position: absolute;
   inset: calc(100% + 12px) 0 auto;
@@ -927,6 +933,21 @@ select:focus-visible {
 /* A small gap reads as a new paragraph; a full blank line is too much here. */
 .read-paragraph { display: block; }
 .read-paragraph + .read-paragraph { margin-top: .45em; }
+/* Home shows less of an opened letter, so the page keeps its shape. */
+.hero-tile, .crate-marquee { --lines: 8; }
+@media (max-height: 700px) { .hero-tile, .crate-marquee { --lines: 7; } }
+.read-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.read-full {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: var(--fs-button-sm);
+}
 /* A pen note under the letter. The arrow points where the letter opens. */
 .read-more {
   display: inline-flex;
@@ -1139,22 +1160,30 @@ select:focus-visible {
   scroll-margin-top: 24px;
 }
 .hero {
-  max-width: 1180px;
-  margin: 0 auto 80px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 48px;
-  padding: 32px 16px 24px;
+  position: relative;
+  isolation: isolate;
+  margin: 0 -16px;
+  padding: 0 16px 56px;
+  text-align: center;
+}
+/* Soft ground under the letters. It runs into the steps section below. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 50% 0 auto;
+  width: 125%;
+  height: 220px;
+  transform: translateX(50%);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--bg-wash);
 }
 .hero h1 {
   font-size: var(--fs-display);
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
-.hero-copy p {
-  color: var(--ink-soft);
-  max-width: 360px;
-}
+.hero-copy p { text-wrap: balance; }
+.hero-actions { justify-content: center; }
 .hero-loud {
   position: relative;
   display: inline-block;
@@ -1167,63 +1196,109 @@ select:focus-visible {
   height: 22px;
   color: var(--coral);
 }
+/* Newest letter in the middle, the next ones to its left and right. */
 .hero-cluster {
-  position: relative;
-  min-width: 0;
   display: grid;
-  place-items: center;
-  padding: 30px 28px;
-}
-.hero-cluster--cards {
-  min-height: 430px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  max-width: 1400px;
+  margin: 40px auto 0;
+  padding-inline: 14px;
 }
 .hero-tile {
-  grid-area: 1/1;
-  width: 100%;
-  max-width: 350px;
+  grid-row: 1;
+  grid-column: 3;
   min-width: 0;
-  transform: translate(-22px, -22px) rotate(-1.5deg);
-}
-.hero-tile:nth-of-type(2) {
-  transform: translate(22px, 12px) rotate(1.5deg);
-}
-.hero-tile:nth-of-type(3) {
-  transform: translate(0, 36px) rotate(-1.5deg);
-}
-.hero-tile:last-child {
-  z-index: 2;
-  animation: float 6s ease-in-out infinite;
-  will-change: transform;
-}
-.hero-tile:focus-within {
+  margin-inline: -10px;
   z-index: 3;
-  animation: none;
-  transform: none;
 }
-.hero-star,
-.hero-note {
-  position: absolute;
-  width: 48px;
-  height: 48px;
+.hero-tile:nth-child(2) { grid-column: 2; z-index: 2; transform: translateY(22px) rotate(-3deg); }
+.hero-tile:nth-child(3) { grid-column: 4; z-index: 2; transform: translateY(22px) rotate(3deg); }
+.hero-tile:nth-child(4) { grid-column: 1; z-index: 1; transform: translateY(66px) rotate(-6deg); }
+.hero-tile:nth-child(5) { grid-column: 5; z-index: 1; transform: translateY(66px) rotate(6deg); }
+.hero-tile:nth-child(n + 4) { margin-bottom: 66px; }
+.hero-tile .line-clamp-5 { -webkit-line-clamp: 3; }
+.hero-tile:has(:focus-visible),
+.hero-tile:has([aria-expanded="true"]) {
+  z-index: 4;
 }
-.hero-star {
-  top: -8px;
-  left: 12px;
-}
-.hero-note {
-  right: 0;
-  bottom: 0;
-  color: var(--primary);
-  transform: rotate(12deg);
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(-6px) rotate(-1.5deg);
+.hero-tile:has(:focus-visible) { transform: none; }
+.hero-dots { display: none; }
+@media (min-width: 640px) {
+  /* A short feed or a narrower screen gets a fan of three, or fewer. */
+  .hero-cluster:is([data-count="1"], [data-count="2"], [data-count="3"], [data-count="4"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 920px;
   }
-  50% {
-    transform: translateY(6px) rotate(-1.5deg);
+  .hero-cluster:not([data-count="5"]) .hero-tile { grid-column: 2; }
+  .hero-cluster:not([data-count="5"]) .hero-tile:nth-child(2) { grid-column: 1; }
+  .hero-cluster:not([data-count="5"]) .hero-tile:nth-child(3) { grid-column: 3; }
+  .hero-cluster:not([data-count="5"]) .hero-tile:nth-child(4) { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1199px) {
+  .hero-cluster { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 920px; }
+  .hero-cluster .hero-tile { grid-column: 2; }
+  .hero-cluster .hero-tile:nth-child(2) { grid-column: 1; }
+  .hero-cluster .hero-tile:nth-child(3) { grid-column: 3; }
+  .hero-cluster .hero-tile:nth-child(n + 4) { display: none; }
+}
+@media (max-width: 359px) {
+  .hero-actions { gap: 8px; }
+  .hero-actions .btn { padding-inline: 14px; }
+}
+/* Phones: a pile. Every letter is as tall as the tallest, so only the edges of
+   the ones behind show. */
+@media (max-width: 639px) {
+  .hero { padding: 0 16px 24px; }
+  .hero h1 { margin-bottom: 24px; }
+  .hero-cluster {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    max-width: 330px;
+    margin-top: 40px;
+    padding: 0;
+    touch-action: pan-y pinch-zoom;
   }
+  .hero-cluster .hero-tile {
+    display: grid;
+    grid-column: 1;
+    margin: 0;
+    transition: transform 240ms var(--ease);
+  }
+  .hero-cluster .hero-tile:nth-child(n + 4) { display: none; }
+  .hero-cluster .hero-tile[data-place="0"] { z-index: 3; transform: none; }
+  .hero-cluster .hero-tile[data-place="1"] { z-index: 2; transform: rotate(4deg); }
+  .hero-cluster .hero-tile[data-place="2"] { z-index: 1; transform: rotate(-4deg); }
+  .hero-tile .record-card { height: 100%; }
+  .hero-tile .record-card__clip { height: 100%; }
+  .hero-tile .record-card__face {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  /* A short message sits in the middle of the taller sheet. */
+  .hero-tile .record-message { margin-block: auto; padding-block: 0 18px; }
+  .hero-dots {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 28px;
+  }
+  .hero-dots button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .hero-dots button::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .hero-dots [aria-current]::before { background: var(--primary); }
 }
 .steps-section {
   position: relative;
@@ -1559,10 +1634,7 @@ input[type="radio"] {
   accent-color: var(--primary);
 }
 @media (hover: hover) {
-  .hero-tile:hover {
-    animation-play-state: paused;
-    z-index: 3;
-  }
+  .hero-tile:hover { z-index: 4; }
   .nav-link:hover:not([aria-current="page"]) {
     color: var(--ink);
     background: var(--bg-wash);
@@ -1596,12 +1668,6 @@ input[type="radio"] {
   .pinboard {
     columns: 2;
   }
-  .hero {
-    gap: 20px;
-  }
-  .hero-cluster {
-    padding: 24px 12px;
-  }
   .steps-grid {
     gap: 20px;
   }
@@ -1610,34 +1676,6 @@ input[type="radio"] {
   }
 }
 @media (max-width: 767px) {
-  .hero {
-    grid-template-columns: 1fr;
-    text-align: center;
-    padding: 16px 8px;
-    margin-bottom: 48px;
-    gap: 36px;
-  }
-  .hero-copy p {
-    margin-inline: auto;
-  }
-  .hero-actions {
-    justify-content: center;
-  }
-  .hero-cluster {
-    width: 100%;
-    max-width: 400px;
-    margin: auto;
-    padding: 24px 12px;
-  }
-  .hero-cluster--cards {
-    min-height: 380px;
-  }
-  .hero-tile {
-    transform: translate(-12px, -16px) rotate(-1.5deg);
-  }
-  .hero-tile:nth-of-type(2) {
-    transform: translate(12px, 12px) rotate(1.5deg);
-  }
   .steps-section {
     --steps-fade: 84px;
     padding: 36px 24px var(--steps-fade);
@@ -2266,11 +2304,11 @@ a:focus-visible .logo-mark .logo-heart,
   box-shadow: var(--shadow);
 }
 .record-card--themed .record-message { margin-bottom: 16px; }
-.line-clamp-120,
+.message-open,
 .themed-message {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--lines, 120);
+  -webkit-line-clamp: var(--lines, 24);
   overflow: hidden;
 }
 .themed-message { -webkit-line-clamp: var(--lines, 10); outline: none; }

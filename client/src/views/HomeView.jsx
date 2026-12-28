@@ -1,7 +1,7 @@
-import { CardSkeleton, CardBoardSkeleton } from "../components/ui/Skeletons";
+import { CardBoardSkeleton } from "../components/ui/Skeletons";
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from "react";
 import "../components/ui/CrateMarquee.css";
-import { ConfessionCard } from "../components/ui/ConfessionCard";
+import HeroLetters from "../components/ui/HeroLetters";
 import Vinyl from "../components/ui/Vinyl";
 import Doodle from "../components/ui/Doodle";
 import StepCard from "../components/ui/StepCard";
@@ -13,7 +13,7 @@ import ReaderFontToggle from "../components/ui/ReaderFontToggle";
 const loadBoard = () => import("../components/ui/CrateMarquee");
 const CrateMarquee = lazy(loadBoard);
 
-function FreshBoard({ feed, onSelectConfession }) {
+function FreshBoard({ feed, onSelectConfession, onToast }) {
   const placeholder = useRef(null);
   const [nearby, setNearby] = useState(false);
   // Building twenty cards mid-swipe freezes a phone, so build them in the first
@@ -53,7 +53,7 @@ function FreshBoard({ feed, onSelectConfession }) {
   if (!feed.length) return <CardBoardSkeleton marquee />;
   return (
     <Suspense fallback={<CardBoardSkeleton marquee />}>
-      <CrateMarquee key={feed[0].id} feed={feed} onSelectConfession={onSelectConfession} />
+      <CrateMarquee key={feed[0].id} feed={feed} onSelectConfession={onSelectConfession} onToast={onToast} />
     </Suspense>
   );
 }
@@ -65,13 +65,14 @@ const HomeView = ({
   onRetry,
   onSelectConfession,
   setView,
+  onToast,
 }) => {
   const tellStory = (
     <PageLink
       href="/confess"
       view="submit"
       setView={setView}
-      className="btn btn-primary px-7 py-3.5 font-bold text-sm"
+      className="btn btn-primary px-6 sm:px-7 py-3.5 font-bold text-sm"
     >
       Tell Your Story
     </PageLink>
@@ -87,58 +88,37 @@ const HomeView = ({
               <Doodle kind="underline" />
             </span>
           </h1>
-          <p className="text-lg md:text-xl mb-3">
+          <p className="text-lg md:text-xl font-semibold mb-7">
             Some things are easier to say with a song.
           </p>
-          <p className="text-body-sm text-(--ink-soft) mb-8">
-            Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own.
-          </p>
-          <div className="hero-actions flex flex-wrap gap-4">
+          <div className="hero-actions flex flex-wrap gap-3 sm:gap-4">
             {tellStory}
             <PageLink
               href="/browse"
               view="browse"
               setView={setView}
-              className="btn btn-paper px-7 py-3.5 font-bold text-sm"
+              className="btn btn-paper px-6 sm:px-7 py-3.5 font-bold text-sm"
             >
               Browse Stories
             </PageLink>
           </div>
         </div>
-        <div
-          className={`hero-cluster ${feed.length || isFeedLoading ? "hero-cluster--cards" : ""}`}
-          data-nosnippet=""
-          role="group"
-          aria-label="Latest confessions"
-          aria-busy={isFeedLoading}
-        >
-          <Doodle className="hero-star" />
-          <Doodle kind="note" className="hero-note" />
-          {isFeedLoading && !feed.length ? (
-            [3, 5, 4].map(lines => (
-              <div className="hero-tile" key={lines}><CardSkeleton hero lines={lines} /></div>
-            ))
-          ) : feed.length ? (
-            feed.slice(0, 3).map((c) => (
-              <div className="hero-tile" key={c.id}>
-                <ConfessionCard
-                  data={c}
-                  onClick={() => onSelectConfession(c, { fromView: "home" })}
-                />
-              </div>
-            ))
-          ) : (
-            <div className="vinyl-illustration">
-              <Vinyl size="200px" />
-              <Doodle kind="heart" />
-            </div>
-          )}
-        </div>
+        {feed.length || isFeedLoading ? (
+          <HeroLetters letters={feed} isLoading={isFeedLoading} onSelect={onSelectConfession} onToast={onToast} />
+        ) : (
+          <div className="vinyl-illustration">
+            <Vinyl size="200px" />
+            <Doodle kind="heart" />
+          </div>
+        )}
       </section>
       <section className="steps-section">
-        <h2 className="steps-heading text-overline text-center mb-8">
+        <h2 className="steps-heading text-overline text-center mb-2">
           <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="/guides/how-to-send-an-anonymous-song-confession">How It Works</a>
         </h2>
+        <p className="text-body-sm text-(--ink-soft) text-center max-w-md mx-auto mb-8">
+          Confess with a song. Pair an anonymous public message with a Spotify track and invite someone to reply with a song of their own.
+        </p>
         <div className="steps-grid">
           <StepCard
             number="01"
@@ -195,7 +175,7 @@ const HomeView = ({
             {tellStory}
           </div>
         ) : (
-          <FreshBoard feed={feed} onSelectConfession={onSelectConfession} />
+          <FreshBoard feed={feed} onSelectConfession={onSelectConfession} onToast={onToast} />
         )}
       </section>
       <section className="bottom-cta">
