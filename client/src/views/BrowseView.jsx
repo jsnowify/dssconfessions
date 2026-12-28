@@ -1,6 +1,6 @@
 import { CardBoardSkeleton, Placeholder } from "../components/ui/Skeletons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import axios from "axios";
+import { isCancel } from "../utils/http";
 import { readyRows, fetchTopSearches, fetchArchiveConfessions } from "../hooks";
 import Vinyl from "../components/ui/Vinyl";
 import { ConfessionCard } from "../components/ui/ConfessionCard";
@@ -105,7 +105,7 @@ const BrowseView = ({
       setArchiveItems(items);
       setArchiveHasMore(hasMore);
     } catch (e) {
-      if (axios.isCancel(e) || e.name === "AbortError") return;
+      if (isCancel(e)) return;
       console.error("Archive Load Error", e);
       setArchiveError("Unable to load the crate archive. Tap to retry.");
     } finally {
@@ -164,11 +164,7 @@ const BrowseView = ({
           };
         }
       } catch (e) {
-        if (
-          axios.isCancel(e) ||
-          e.name === "AbortError" ||
-          e.name === "CanceledError"
-        ) {
+        if (isCancel(e)) {
           return; // Stale request was canceled; do not overwrite UI
         }
         console.error("Search Error", e);

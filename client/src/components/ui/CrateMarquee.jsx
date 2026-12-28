@@ -120,6 +120,8 @@ function mountMarquee(board, feed, setStories) {
     paint(column);
   }
 
+  // Runs from the ResizeObserver, when layout is already done, and reads every
+  // size before changing anything. Cards are as wide in the ring as before it.
   function measure() {
     const count = Number(getComputedStyle(board).columnCount);
     // Short feeds cannot fill a loop without showing the same card twice.
@@ -127,6 +129,10 @@ function mountMarquee(board, feed, setStories) {
       if (columns.length) reset();
       return;
     }
+
+    const gap = parseFloat(getComputedStyle(cards[0]).marginBottom);
+    const desired = parseFloat(getComputedStyle(board).getPropertyValue("--crate-window")) || innerHeight * 0.86;
+    for (const item of items) item.size = item.node.offsetHeight + gap;
 
     board.dataset.flow = "true";
     board.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
@@ -136,20 +142,17 @@ function mountMarquee(board, feed, setStories) {
     items.forEach(({ node }, i) => {
       node.style.gridColumn = String(i % count + 1);
     });
-    const gap = parseFloat(getComputedStyle(cards[0]).marginBottom);
     items.forEach((item, i) => {
       const column = next[i % count];
       const expanded = item.node.querySelector('.read-more[aria-expanded="true"]');
       if (expanded) column.expanded = item;
       item.start = column.length;
-      item.size = item.node.offsetHeight + gap;
       column.items.push(item);
       column.length += item.size;
       column.tallest = Math.max(column.tallest, item.size);
     });
 
     // Reserve one whole offscreen slot so even the tallest card can wrap.
-    const desired = parseFloat(getComputedStyle(board).maxHeight);
     height = Math.min(desired, ...next.map(c => c.length - c.tallest - 32));
     board.style.setProperty("--crate-height", height + "px");
     next.forEach((column, index) => {
@@ -217,10 +220,8 @@ function mountMarquee(board, feed, setStories) {
       byNode.set(node, item);
       resize.observe(node);
     }
-    measure();
   });
   replacements.observe(board, { childList: true });
-  measure();
   for (const card of cards) resize.observe(card);
   intersection.observe(board);
   return () => {

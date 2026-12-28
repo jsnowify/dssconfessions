@@ -1,153 +1,3 @@
-// Only public routes receive keywords. Keep each list specific to its intent.
-export const PAGE_KEYWORDS = {
-  "/": [
-    "song confession",
-    "confession website with song",
-    "anonymous song confession",
-    "anonymous message with song",
-    "confess with a song",
-    "confession website Philippines",
-    "online confession wall",
-  ],
-  "/confess": [
-    "send a song to someone",
-    "send a song anonymously",
-    "send a song with a message",
-    "dedicate a song online",
-    "send a song to your crush",
-    "send a song to a friend",
-    "confess anonymously online",
-  ],
-  "/browse": [
-    "song dedications",
-    "browse anonymous confessions",
-    "find a song dedicated to you",
-    "unsent messages with songs",
-    "did someone send me a song",
-  ],
-  "/about": [
-    "about Say It Loud",
-    "formerly dssconfessions",
-    "Say It Loud creator",
-    "Say It Loud Philippines",
-    "Say It Loud history",
-  ],
-  "/dssc-confessions": [
-    "Say It Loud community guidelines",
-    "confession wall rules",
-    "report harmful posts",
-    "respectful song replies",
-    "song dedication etiquette",
-  ],
-  "/privacy": [
-    "Say It Loud privacy policy",
-    "public message privacy",
-    "recipient search data",
-    "confession data storage",
-    "post removal requests",
-  ],
-  "/faq": [
-    "how to delete a confession",
-    "does the recipient get notified",
-    "delete key help",
-    "remove a confession about me",
-    "song reply questions",
-  ],
-  "/guides/how-to-send-an-anonymous-song-confession": [
-    "how to send an anonymous song",
-    "how to confess to your crush anonymously",
-    "confess to someone with a song",
-    "share a song anonymously",
-    "how to send an anonymous song confession",
-  ],
-  "/guides/how-to-choose-a-song-for-your-confession": [
-    "songs to confess your feelings",
-    "how to choose a dedication song",
-    "OPM songs for a confession",
-    "what song should I dedicate",
-    "choosing a confession song",
-  ],
-  "/guides/is-it-safe-to-send-an-anonymous-confession": [
-    "are anonymous confessions really anonymous",
-    "is this confession site safe",
-    "anonymous confession safety",
-    "are confessions private",
-    "public message safety",
-  ],
-  "/guides/unsent-message-with-a-song": [
-    "unsent message",
-    "unsent message with song",
-    "messages I never sent",
-    "unsent letter with a song",
-    "letters never sent",
-  ],
-  "/guides/school-confessions": [
-    "school confession website",
-    "anonymous school confessions",
-    "confession page for students",
-    "school confession safety",
-    "student confession wall",
-  ],
-  "/guides/send-the-song-alternatives": [
-    "send the song alternative",
-    "websites like send the song",
-    "sites like sendthesong",
-    "send the song not working",
-    "sites like the unsent project",
-    "anonymous song message website",
-  ],
-  "/guides/confession-messages": [
-    "confession message for crush",
-    "anonymous confession examples",
-    "what to say in a confession",
-    "confession message for an ex",
-    "short love confession",
-    "song dedication message",
-  ],
-  "/songs/love": [
-    "songs to dedicate to your girlfriend",
-    "songs to dedicate to your boyfriend",
-    "OPM love songs to dedicate",
-    "love songs for your partner",
-    "love song dedication",
-  ],
-  "/songs/missing-someone": [
-    "songs for someone you miss",
-    "OPM songs about missing someone",
-    "songs about missing a friend",
-    "long distance songs",
-    "I miss you songs",
-  ],
-  "/songs/crush": [
-    "songs for your crush",
-    "OPM songs for crush",
-    "songs about having a crush",
-    "OPM crush songs",
-    "songs for a first crush",
-  ],
-  "/songs/friendship": [
-    "songs for best friend",
-    "thank you songs for a friend",
-    "friendship songs",
-    "OPM songs for friends",
-    "best friend song dedication",
-  ],
-  "/songs/apology": [
-    "apology songs",
-    "sorry songs OPM",
-    "songs for an apology",
-    "songs to say sorry",
-    "OPM apology songs",
-  ],
-  "/songs/closure": [
-    "closure songs",
-    "move on songs OPM",
-    "goodbye songs",
-    "songs for moving on",
-    "songs about letting go",
-  ],
-};
-
 // Update dateModified only when the visible copy changes.
 export const EDITORIAL_PAGES = {
   "/guides/send-the-song-alternatives": {
@@ -221,3 +71,21 @@ export const EDITORIAL_PAGES = {
     dateModified: "2026-12-27",
   },
 };
+
+// Every public page: the name the app uses for it, its address and heading.
+const PAGES = [
+  ["home", "/", "say it loud."],
+  ["browse", "/browse", "Browse Song Dedications"],
+  ["submit", "/confess", "Send a Song With a Message"],
+  ["about", "/about", "About Say It Loud"],
+  ["dssc-landing", "/dssc-confessions", "Community Guidelines"],
+  ["faq", "/faq", "Frequently Asked Questions"],
+  ["privacy", "/privacy", "Privacy Policy"],
+  ["guide-how-to-send", "/guides/how-to-send-an-anonymous-song-confession", "How to Send an Anonymous Song Confession"],
+  ["guide-choose-song", "/guides/how-to-choose-a-song-for-your-confession", "How to Choose a Song for Your Confession"],
+  ["guide-is-it-safe", "/guides/is-it-safe-to-send-an-anonymous-confession", "Is It Safe to Send an Anonymous Confession?"],
+  ...Object.entries(EDITORIAL_PAGES).map(([path, { h1 }]) => [path, path, h1]),
+];
+export const VIEW_PATHS = Object.fromEntries(PAGES.map(([view, path]) => [view, path]));
+export const PAGE_VIEWS = Object.fromEntries(PAGES.map(([view, path]) => [path, view]));
+export const PAGE_HEADINGS = Object.fromEntries(PAGES.map(([, path, h1]) => [path, h1]));

@@ -1,10 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import axios from "axios";
+import { api, isCancel } from "../utils/http";
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") || "",
-  timeout: 35000,
-});
+export { api };
 
 // The page's HTML may already be fetching its first data (scripts/prerender.mjs).
 // Use that response once; anything else goes through the normal request.
@@ -247,7 +244,7 @@ export const useSongSearch = () => {
         setSongs(safeResults);
         setHasSearched(true);
       } catch (e) {
-        if (axios.isCancel(e) || e.name === "CanceledError") return;
+        if (isCancel(e)) return;
         console.error("Spotify Error", e);
         setSongs([]);
         setHasSearched(true);

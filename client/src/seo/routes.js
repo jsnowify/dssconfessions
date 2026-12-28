@@ -14,7 +14,8 @@ import {
 import { SEND_STEPS } from "../content/how-to-send.js";
 import { FAQ_ITEMS } from "../content/faq.js";
 import { SONG_PICKS } from "../content/songs.js";
-import { EDITORIAL_PAGES, PAGE_KEYWORDS } from "./pages.js";
+import { EDITORIAL_PAGES } from "./pages.js";
+import { PAGE_KEYWORDS } from "./keywords.js";
 export * from "./identity.js";
 
 const TOPIC = { "@type": "Thing", name: "Anonymous messages and song dedications" };

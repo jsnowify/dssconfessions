@@ -177,6 +177,7 @@
     }
   ],
   "headers": [
+    { "source": "/assets/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/themes/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/art/:path*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
     { "source": "/", "has": [{ "type": "query", "key": "to" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },

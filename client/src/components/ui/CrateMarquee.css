@@ -1,3 +1,5 @@
+/* Registered so the script can read it as pixels. */
+@property --crate-window { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .crate-marquee[data-flow] {
   display: grid;
   /* Extend the mask past the tilted edges without moving the cards. */

@@ -1363,7 +1363,8 @@ select:focus-visible {
   width: min(230px, 100%);
   height: auto;
 }
-.step-number { color: var(--primary); }
+.step-number { /* A little darker than the brand blue, which is too light on the wash. */
+  color: color-mix(in srgb, var(--primary) 85%, var(--ink)); }
 .fresh-feed {
   max-width: 1180px;
   margin: auto;

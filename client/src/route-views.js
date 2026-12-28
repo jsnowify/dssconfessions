@@ -25,7 +25,8 @@ export const routeViews = Object.fromEntries(
 // without waiting on the network.
 export function warmNextViews() {
   if (navigator.connection?.saveData) return;
-  const warm = () => ["details", "browse", "submit"].forEach(view => loaders[view]().catch(() => {}));
+  const warm = () => [loaders.details, loaders.browse, loaders.submit, () => import("./seo/routes")]
+    .forEach(load => load().catch(() => {}));
   const idle = window.requestIdleCallback || (task => setTimeout(task, 1500));
   if (document.readyState === "complete") idle(warm);
   else window.addEventListener("load", () => idle(warm), { once: true });
