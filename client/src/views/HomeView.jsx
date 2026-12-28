@@ -106,7 +106,7 @@ const HomeView = ({
         {feed.length || isFeedLoading ? (
           <HeroLetters letters={feed} isLoading={isFeedLoading} onSelect={onSelectConfession} onToast={onToast} />
         ) : (
-          <div className="vinyl-illustration">
+          <div className="vinyl-illustration hero-empty">
             <Vinyl size="200px" />
             <Doodle kind="heart" />
           </div>

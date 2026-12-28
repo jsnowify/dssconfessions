@@ -72,8 +72,7 @@
   --ls-wide: 0.025em;
   --ls-uppercase: 0.08em;
 
-  /* Loaded Font Weights Only (Inter: 300, 400, 500, 600, 700, 800; Caveat: 400-700; Reenie: 400) */
-  --fw-light: 300;
+  /* Loaded Font Weights Only, see fonts.css (Inter: 400-800; Caveat: 400, 700; Reenie: 400) */
   --fw-normal: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
@@ -302,10 +301,10 @@ html.font-switching .read-text {
 }
 
 @theme {
-  --font-script: "Caveat", cursive;
-  --font-handwritten: "Reenie Beanie", cursive;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "Inter", sans-serif;
+  --font-script: "Caveat", "Caveat Fallback", "Caveat Fallback Android", cursive;
+  --font-handwritten: "Reenie Beanie", "Reenie Beanie Fallback", "Reenie Beanie Fallback Android", cursive;
+  --font-sans: "Inter", "Inter Fallback", "Inter Fallback Android", sans-serif;
+  --font-mono: "Inter", "Inter Fallback", "Inter Fallback Android", sans-serif;
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
@@ -1163,8 +1162,15 @@ select:focus-visible {
   position: relative;
   isolation: isolate;
   margin: 0 -16px;
-  padding: 0 16px 56px;
+  padding: 0 16px 32px;
   text-align: center;
+  /* The most a letter can need: padding, a name and date on two rows, three
+     lines with Read more, the song and the sender. Held before letters load,
+     so nothing below moves. Outlines get the room around the card instead. */
+  --letter: calc(44px + 82px + 3 * var(--fs-message) * var(--lh-heading) + 44px + 18px + 122px);
+  --letter-above: 44;
+  --letter-below: 34;
+  --letter-room: calc(var(--letter) + (var(--letter-above) + var(--letter-below)) * 1px);
 }
 /* Soft ground under the letters. It runs into the steps section below. */
 .hero::before {
@@ -1201,9 +1207,27 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: start;
+  grid-template-rows: minmax(calc(var(--letter-room) + 66px), auto);
   max-width: 1400px;
-  margin: 40px auto 0;
+  margin: 8px auto 0;
   padding-inline: 14px;
+}
+.hero-tile > .record-card {
+  margin-top: calc((var(--letter-above) - var(--rim-top, 0)) * 1px);
+  margin-bottom: calc((var(--letter-below) - var(--rim-bottom, 0)) * 1px);
+}
+.hero-tile .record-card__to { flex-wrap: nowrap; }
+.hero-tile .special-role-tag { flex-shrink: 0; }
+/* The same letters show their replies in the crate below. */
+.hero-tile .reply-badge { display: none; }
+.hero-tile .card-skeleton .record-card__face {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: var(--letter);
+}
+.hero-empty {
+  min-height: calc(var(--letter-room) + 74px);
 }
 .hero-tile {
   grid-row: 1;
@@ -1228,7 +1252,7 @@ select:focus-visible {
   /* A short feed or a narrower screen gets a fan of three, or fewer. */
   .hero-cluster:is([data-count="1"], [data-count="2"], [data-count="3"], [data-count="4"]) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 920px;
+    padding-inline: max(14px, calc((100% - 892px) / 2));
   }
   .hero-cluster:not([data-count="5"]) .hero-tile { grid-column: 2; }
   .hero-cluster:not([data-count="5"]) .hero-tile:nth-child(2) { grid-column: 1; }
@@ -1249,13 +1273,17 @@ select:focus-visible {
 /* Phones: a pile. Every letter is as tall as the tallest, so only the edges of
    the ones behind show. */
 @media (max-width: 639px) {
-  .hero { padding: 0 16px 24px; }
+  .hero {
+    padding: 0 16px 24px;
+    /* As above, plus the message block's own padding in the pile. */
+    --letter: calc(44px + 82px + 3 * var(--fs-message) * var(--lh-heading) + 44px + 34px + 122px);
+  }
   .hero h1 { margin-bottom: 24px; }
   .hero-cluster {
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
+    grid-template-rows: minmax(var(--letter-room), auto);
     max-width: 330px;
-    margin-top: 40px;
     padding: 0;
     touch-action: pan-y pinch-zoom;
   }
@@ -1269,7 +1297,8 @@ select:focus-visible {
   .hero-cluster .hero-tile[data-place="0"] { z-index: 3; transform: none; }
   .hero-cluster .hero-tile[data-place="1"] { z-index: 2; transform: rotate(4deg); }
   .hero-cluster .hero-tile[data-place="2"] { z-index: 1; transform: rotate(-4deg); }
-  .hero-tile .record-card { height: 100%; }
+  .hero-tile .record-card { align-self: stretch; }
+  .hero-empty { min-height: calc(var(--letter-room) + 56px); }
   .hero-tile .record-card__clip { height: 100%; }
   .hero-tile .record-card__face {
     display: flex;
@@ -1282,7 +1311,7 @@ select:focus-visible {
     display: flex;
     justify-content: center;
     min-height: 44px;
-    margin-top: 28px;
+    margin-top: 4px;
   }
   .hero-dots button {
     display: grid;
@@ -1441,6 +1470,27 @@ select:focus-visible {
 }
 .chart-label {
   color: var(--ink);
+}
+/* One swipeable row on phones and two rows above, so the page below stays put
+   whatever people searched for. */
+.trend-chips {
+  display: flex;
+  align-content: flex-start;
+  gap: 12px;
+  height: 58px;
+  margin: -3px -4px;
+  padding: 3px 4px;
+  overflow-x: auto;
+}
+.trend-chips .chip { flex-shrink: 0; }
+@media (min-width: 640px) {
+  .trend-chips {
+    flex-wrap: wrap;
+    justify-content: center;
+    height: auto;
+    min-height: 118px;
+    overflow: visible;
+  }
 }
 .chip {
   display: inline-flex;

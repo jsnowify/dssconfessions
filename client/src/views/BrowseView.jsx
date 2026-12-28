@@ -371,9 +371,9 @@ const BrowseView = ({
           <p className="chart-label text-overline mb-4 flex items-center justify-center gap-1.5">
             <Doodle /> TOP CHARTS
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {topSearches === null ? [1, 2, 3, 4].map(i => (
-              <Placeholder key={i} className="h-11 w-24 rounded-full" />
+          <div className="trend-chips no-scrollbar">
+            {topSearches === null ? [1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+              <Placeholder key={i} className="h-11 w-24 shrink-0 rounded-full" />
             )) : topSearches.map(({ term }, index) => (
               <button
                 key={term}

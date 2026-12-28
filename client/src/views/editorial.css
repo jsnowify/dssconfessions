@@ -1,5 +1,6 @@
 .editorial {
-  max-width: var(--measure-long);
+  /* 65 characters of Inter at 16px. Fixed, so the column holds still while the font loads. */
+  max-width: 41rem;
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 4rem) 1.25rem 5rem;
   color: var(--ink);
