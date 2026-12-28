@@ -88,7 +88,8 @@ const HomeView = ({
               <Doodle kind="underline" />
             </span>
           </h1>
-          <p className="text-lg md:text-xl font-semibold mb-7">
+          {/* Narrow enough to take two lines in every font, so nothing moves when Inter loads. */}
+          <p className="text-lg md:text-xl font-semibold mb-7 max-w-md mx-auto text-balance">
             Anonymous confessions with songs, for things that are hard to say out loud.
           </p>
           <div className="hero-actions flex flex-wrap gap-3 sm:gap-4">
