@@ -15,11 +15,11 @@ export default function HowToChooseSongGuide() {
       <p>Decide what you want to say before you look for a track. A first confession needs a different song from a goodbye. These lists include Original Pilipino Music (OPM) along with some English songs.</p>
       <ul>
         <li><a className="inline-flex min-h-11 items-center" href="/songs/crush">Songs for your crush</a> when you’re ready to admit a feeling</li>
-        <li><a className="inline-flex min-h-11 items-center" href="/songs/love">Love songs to dedicate</a> to a partner</li>
+        <li><a className="inline-flex min-h-11 items-center" href="/songs/love">OPM love songs</a> to dedicate to a partner</li>
         <li><a className="inline-flex min-h-11 items-center" href="/songs/missing-someone">Songs for someone you miss</a>, near or far</li>
-        <li><a className="inline-flex min-h-11 items-center" href="/songs/friendship">Songs for a best friend</a> who made a hard week easier</li>
+        <li><a className="inline-flex min-h-11 items-center" href="/songs/friendship">Friendship songs</a> for someone who made a hard week easier</li>
         <li><a className="inline-flex min-h-11 items-center" href="/songs/apology">Apology songs</a> to go with a specific apology</li>
-        <li><a className="inline-flex min-h-11 items-center" href="/songs/closure">Goodbye songs</a> for a chapter you’re closing</li>
+        <li><a className="inline-flex min-h-11 items-center" href="/songs/closure">Moving on songs</a> for a chapter you’re closing</li>
       </ul>
       <h2>Start with a memory</h2>
       <p>Was there a song you played on the way home together? A familiar intro can bring back a moment you both remember.</p>

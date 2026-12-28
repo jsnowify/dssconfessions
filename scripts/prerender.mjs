@@ -9,6 +9,7 @@ import { normalizeWhitespace } from "../client/src/utils/confession-spacing.mjs"
 import {
   ROUTES_CONFIG,
   DEFAULT_SITE_URL,
+  LOCALES,
 } from "../client/src/seo/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -239,7 +240,8 @@ async function prerender() {
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 
       // 1. Language attribute
-      html = html.replace(/<html[^>]*>/i, '<html lang="en">');
+      html = html.replace(/<html[^>]*>/i, `<html lang="${config.lang}">`);
+      html = html.replace(/(<meta\s+property="og:locale"\s+content=")[^"]*/i, `$1${LOCALES[config.lang]}`);
 
       // 2. Title & Descriptions
       html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(config.title)}</title>`);
@@ -256,7 +258,7 @@ async function prerender() {
       // 3. Canonical & Hreflang
       html = html.replace(
         /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/i,
-        `<link rel="canonical" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="en" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`,
+        `<link rel="canonical" href="${canonicalUrl}" />` + (config.lang === "en" ? `\n    <link rel="alternate" hreflang="en" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />` : ""),
       );
 
       // 4. Open Graph & Twitter

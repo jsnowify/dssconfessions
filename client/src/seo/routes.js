@@ -13,7 +13,7 @@ import {
 } from "./identity.js";
 import { SEND_STEPS } from "../content/how-to-send.js";
 import { FAQ_ITEMS } from "../content/faq.js";
-import { SONG_PICKS } from "../content/songs.js";
+import { SONG_PICKS, spotifyTrack } from "../content/songs.js";
 import { EDITORIAL_PAGES, GUIDE_PAGES } from "./pages.js";
 import { PAGE_KEYWORDS } from "./keywords.js";
 export * from "./identity.js";
@@ -107,7 +107,7 @@ function breadcrumbList(siteUrl, items) {
   };
 }
 
-function guideArticleNode(siteUrl, { path, headline, description, datePublished, dateModified, image = DEFAULT_IMAGE }) {
+function guideArticleNode(siteUrl, { path, headline, description, datePublished, dateModified, image = DEFAULT_IMAGE, lang = DEFAULT_LANG }) {
   const url = `${siteUrl}${path}`;
   return {
     "@context": "https://schema.org",
@@ -125,7 +125,7 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
     image: siteUrl + image.src,
     datePublished,
     dateModified,
-    inLanguage: DEFAULT_LANG,
+    inLanguage: lang,
     isAccessibleForFree: true,
     author: CREATOR_PERSON,
     publisher: PUBLISHER_ORG(siteUrl),
@@ -143,12 +143,13 @@ function songListNode(siteUrl, path, name) {
     "@type": "ItemList",
     "@id": `${siteUrl}${path}#songs`,
     name,
-    itemListElement: SONG_PICKS[path].map(([title, artist], i) => ({
+    itemListElement: SONG_PICKS[path].map(([title, artist, , id], i) => ({
       "@type": "ListItem",
       position: i + 1,
       item: {
         "@type": "MusicRecording",
         name: title,
+        url: spotifyTrack(id),
         byArtist: { "@type": "MusicGroup", name: artist },
       },
     })),
@@ -433,20 +434,20 @@ export const ROUTES_CONFIG = {
   },
 };
 
-for (const [path, { label, h1, title, description, datePublished, dateModified }] of Object.entries(EDITORIAL_PAGES)) {
-  const image = SONG_PICKS[path] ? {
+for (const [path, { label, h1, title, description, datePublished, dateModified, lang }] of Object.entries(EDITORIAL_PAGES)) {
+  const image = path.startsWith("/songs/") ? {
     src: `/og${path}.png`,
     alt: `${label} on Say It Loud, written beside a vinyl record.`,
   } : undefined;
   const breadcrumbs = [{ name: "Home", item: "/" }, { name: label, item: path }];
   ROUTES_CONFIG[path] = {
     path, h1, description, breadcrumbs, datePublished, dateModified,
-    image,
+    image, lang,
     title: title || h1 + " | Say It Loud",
     robots: "index, follow",
     ogType: "article",
     getJsonLd: siteUrl => [
-      guideArticleNode(siteUrl, { path, headline: h1, description, datePublished, dateModified, image }),
+      guideArticleNode(siteUrl, { path, headline: h1, description, datePublished, dateModified, image, lang }),
       ...(SONG_PICKS[path] ? [songListNode(siteUrl, path, h1)] : []),
       breadcrumbList(siteUrl, breadcrumbs),
     ],
@@ -456,5 +457,6 @@ for (const [path, { label, h1, title, description, datePublished, dateModified }
 export const INDEXABLE_ROUTES = Object.keys(ROUTES_CONFIG);
 for (const path of INDEXABLE_ROUTES) {
   ROUTES_CONFIG[path].image ??= DEFAULT_IMAGE;
+  ROUTES_CONFIG[path].lang ??= DEFAULT_LANG;
   ROUTES_CONFIG[path].keywords = PAGE_KEYWORDS[path].join(", ");
 }

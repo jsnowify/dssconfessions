@@ -191,9 +191,10 @@ async function main() {
       }
       keywordSets.add(key);
       if (/davao del sur|portal\.dssc|PH-DAS|student portal/i.test(html)) throw new Error(route + " contains obsolete local targeting");
+      const { lang } = ROUTES_CONFIG[route];
       const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
       const alternates = [...html.matchAll(/hreflang="en"/g)];
-      if (blocks.length !== 1 || alternates.length !== 1 || !html.includes(`name="robots" content="${robotsForEnvironment(ROUTES_CONFIG[route].robots, build.environment)}`)) {
+      if (blocks.length !== 1 || alternates.length !== (lang === "en" ? 1 : 0) || !html.includes(`<html lang="${lang}"`) || !html.includes(`name="robots" content="${robotsForEnvironment(ROUTES_CONFIG[route].robots, build.environment)}`)) {
         throw new Error(`${route} must have one route graph, one language alternate, and indexable metadata`);
       }
       const title = html.match(/<title>(.*?)<\/title>/i)?.[1];

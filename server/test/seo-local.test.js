@@ -27,6 +27,8 @@ const EXPECTED_ROUTES = [
   "/guides/school-confessions",
   "/guides/send-the-song-alternatives",
   "/guides/confession-messages",
+  "/guides/messages-for-boyfriend-or-girlfriend",
+  "/guides/paano-umamin-sa-crush",
   "/songs/love",
   "/songs/missing-someone",
   "/songs/crush",
@@ -48,7 +50,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     assert.ok(content.includes('DEFAULT_LOCALE = "en_US"'), "DEFAULT_LOCALE must be en_US");
     assert.ok(content.includes('areaServed: "Worldwide"'));
 
-    // Verify all 20 indexable routes are listed in routes.js
+    // Verify every indexable route is listed in routes.js
     for (const route of EXPECTED_ROUTES) {
       assert.ok(content.includes(`"${route}"`), `routes.js must configure route ${route}`);
     }
@@ -92,7 +94,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
     );
   });
 
-  await t.test("sitemap.xml has all 20 indexable routes, 0 confession URLs", () => {
+  await t.test("sitemap.xml has every indexable route, 0 confession URLs", () => {
     const sitemapPath = path.join(publicDir, "sitemap.xml");
     assert.ok(fs.existsSync(sitemapPath), "sitemap.xml must exist");
     const sitemap = fs.readFileSync(sitemapPath, "utf8");

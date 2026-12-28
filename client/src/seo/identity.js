@@ -6,6 +6,7 @@ export const CANONICAL_DEFINITION =
 export const DEFAULT_SITE_URL = "https://sayit-loud.vercel.app";
 export const DEFAULT_LANG = "en";
 export const DEFAULT_LOCALE = "en_US";
+export const LOCALES = { en: DEFAULT_LOCALE, tl: "tl_PH" };
 
 export const CREATOR_INFO = {
   name: 'Joshua "Snowi" Cambronero',

@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { robotsForEnvironment } from "./indexing";
-import { DEFAULT_SITE_URL, SITE_NAME, DEFAULT_LANG, DEFAULT_LOCALE } from "./identity";
-import { VIEW_PATHS } from "./pages";
+import { DEFAULT_SITE_URL, SITE_NAME, DEFAULT_LANG, DEFAULT_LOCALE, LOCALES } from "./identity";
+import { EDITORIAL_PAGES, VIEW_PATHS } from "./pages";
 
 function setMetaTag(selector, attribute, value) {
   if (typeof document === "undefined") return;
@@ -68,7 +68,7 @@ export function useSeo({ view, query = "", confessionId = null }) {
 
     // Set document language
     if (typeof document !== "undefined" && document.documentElement) {
-      document.documentElement.lang = DEFAULT_LANG;
+      document.documentElement.lang = EDITORIAL_PAGES[view]?.lang || DEFAULT_LANG;
     }
 
     // Optional search console verification tags
@@ -130,8 +130,13 @@ export function useSeo({ view, query = "", confessionId = null }) {
       setMetaTag('meta[name="description"]', "content", config.description);
       setMetaTag('meta[name="robots"]', "content", privateSearch ? "noindex, nofollow" : robotsForEnvironment(config.robots, import.meta.env.VITE_DEPLOYMENT_ENV));
       setCanonical(canonicalUrl);
-      setHreflang(DEFAULT_LANG, canonicalUrl);
-      setHreflang("x-default", canonicalUrl);
+      setMetaTag('meta[property="og:locale"]', "content", LOCALES[config.lang]);
+      if (config.lang === DEFAULT_LANG) {
+        setHreflang(DEFAULT_LANG, canonicalUrl);
+        setHreflang("x-default", canonicalUrl);
+      } else {
+        document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+      }
 
       // Open Graph
       setMetaTag('meta[property="og:title"]', "content", config.title);

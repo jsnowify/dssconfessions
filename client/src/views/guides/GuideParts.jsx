@@ -11,23 +11,23 @@ export function Breadcrumb({ label }) {
   );
 }
 
-export function Byline({ dateModified }) {
+export function Byline({ dateModified, lang }) {
   return (
     <p className="text-meta text-(--ink-soft)">
-      By <a href="/about">{CREATOR_INFO.name}</a>. Updated <time dateTime={dateModified}>
+      {lang === "tl" ? "Isinulat ni" : "By"} <a href="/about">{CREATOR_INFO.name}</a>. {lang === "tl" ? "Huling binago:" : "Updated"} <time dateTime={dateModified}>
         {new Date(dateModified).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
       </time>
     </p>
   );
 }
 
-export function Related({ path }) {
+export function Related({ path, lang }) {
   return (
     <nav aria-labelledby="related-heading" className="editorial-related">
-      <h2 id="related-heading">Related songs and guides</h2>
+      <h2 id="related-heading">{lang === "tl" ? "Basahin mo rin" : "Related songs and guides"}</h2>
       <ul>
         {RELATED[path].map((href) => (
-          <li key={href}><a className="inline-flex min-h-11 items-center" href={href}>{LINK_TEXT[href]}</a></li>
+          <li key={href} lang={lang && href !== path ? "en" : undefined}><a className="inline-flex min-h-11 items-center" href={href}>{LINK_TEXT[href]}</a></li>
         ))}
       </ul>
     </nav>
