@@ -57,7 +57,7 @@ export default function HeroLetters({ letters, isLoading, onSelect, onToast }) {
         {shown.map((letter, i) => (
           <div className="hero-tile" key={letter?.id || i} data-letter={i} data-place={place(i)}>
             {letter ? (
-              <ConfessionCard data={letter} onToast={onToast} onClick={() => onSelect(letter, { fromView: "home" })} />
+              <ConfessionCard inHero data={letter} onToast={onToast} onClick={() => onSelect(letter, { fromView: "home" })} />
             ) : (
               <CardSkeleton hero lines={3} />
             )}

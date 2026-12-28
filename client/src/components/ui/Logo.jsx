@@ -7,6 +7,7 @@ export function LogoMark({ size = 32, className = "", decorative = true }) {
       src="/logo.svg"
       width={size}
       height={size}
+      loading="lazy"
       alt={decorative ? "" : "Say It Loud"}
       className={`logo-mark shrink-0 select-none object-contain ${className}`}
     />

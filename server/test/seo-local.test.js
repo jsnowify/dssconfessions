@@ -129,7 +129,8 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       const html = fs.readFileSync(path.join(distDir, route, "index.html"), "utf8");
       const links = [...html.matchAll(/rel="modulepreload"[^>]*href="([^"]+)"/g)].map(m => m[1]);
       if (expected) assert.ok(links.some(link => link.includes(expected)), route);
-      else assert.equal(links.length, 0);
+      // Home needs no page code, only the outlines its first letters are drawn with.
+      else assert.deepEqual(links.map(link => link.replace(/-[^/]*$/, "")), ["/assets/frames"]);
       for (const link of links) {
         assert.ok(fs.existsSync(path.join(distDir, link.replace(/^\//, ""))));
         assert.ok(!/BotAdmin|DetailsView/.test(link));

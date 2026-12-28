@@ -138,6 +138,15 @@ async function prerender() {
     process.exit(1);
   }
 
+  // The whole stylesheet is small once compressed. In the page itself, the first
+  // paint does not wait for another request, and the browser finds the fonts at
+  // once. Do not preload them: that delayed the first paint by half a second.
+  const sheet = templateHtml.match(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/);
+  if (!sheet) throw new Error("Stylesheet link not found");
+  const css = await fs.readFile(path.join(distDir, sheet[1]), "utf8");
+  if (/<\/style/i.test(css)) throw new Error("Stylesheet cannot be inlined");
+  templateHtml = templateHtml.replace(sheet[0], () => `<style>${css.trim()}</style>`);
+
   const siteUrl = canonicalOrigin(process.env.VITE_SITE_URL || DEFAULT_SITE_URL);
   const environment = process.env.VERCEL_ENV || "";
   const pages = {};
@@ -158,12 +167,6 @@ async function prerender() {
   try {
     const { default: App } = await renderer.ssrLoadModule("/src/App.jsx");
     const { parseCurrentLocation } = await renderer.ssrLoadModule("/src/utils/routing.js");
-    // Only the fonts the first screen uses. The rest load when text needs them.
-    const fonts = (...names) => names.map(name => {
-      const font = manifest[`src/assets/fonts/${name}-latin.woff2`];
-      if (!font) throw new Error("Missing font " + name);
-      return `    <link rel="preload" as="font" type="font/woff2" crossorigin href="/${font.file}" />\n`;
-    }).join("");
     const chunks = (source) => {
       const files = new Set();
       const visit = (key) => {
@@ -176,7 +179,7 @@ async function prerender() {
       visit(manifest[source] ? source : Object.keys(manifest).find(key => manifest[key].name === path.basename(source ?? "", ".jsx")));
       return [...files];
     };
-    await writePrivateShell(privateShell.replace("</head>", () => fonts("inter", "reenie-beanie") + "  </head>"), { App, chunks, load: source => renderer.ssrLoadModule("/" + source) });
+    await writePrivateShell(privateShell, { App, chunks, load: source => renderer.ssrLoadModule("/" + source) });
     for (const [route, config] of Object.entries(ROUTES_CONFIG)) {
       const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
@@ -223,9 +226,7 @@ async function prerender() {
         .replace("</body>", () => `<script>${fillCards(".browse-results")}\n    </script></body>`);
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
-      html = html.replace("</head>", () =>
-        fonts("inter", "caveat-700", ...(route === "/" || route === "/browse" ? ["reenie-beanie"] : [])) + "  </head>");
-      const preloads = chunks(routeModules[route]);
+      const preloads = chunks(route === "/" ? "src/theme/frames.js" : routeModules[route]);
       if (preloads.length) html = html.replace("</head>", preloads.map(file =>
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 

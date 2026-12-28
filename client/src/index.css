@@ -2345,6 +2345,7 @@ a:focus-visible .logo-mark .logo-heart,
   max-width: none;
   pointer-events: none;
 }
+.card-frame > svg { display: block; width: 100%; height: 100%; }
 .card-frame--trim { z-index: 1; }
 .card-frame--waiting {
   inset: 0;
