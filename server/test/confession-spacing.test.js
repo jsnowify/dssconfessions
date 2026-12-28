@@ -40,3 +40,15 @@ test("confession spacing collapses before length validation and keeps paragraphs
   });
   assert.equal(result.data.content, "Hello there\n\nMiss you");
 });
+
+test("only short letters are written larger on the Home pile", async () => {
+  const { messageSize } = await import("../../client/src/utils/confession-spacing.mjs");
+  assert.equal(messageSize("Hi"), "short");
+  assert.equal(messageSize("a".repeat(60)), "short");
+  assert.equal(messageSize("a".repeat(61)), "medium");
+  assert.equal(messageSize("a".repeat(120)), "medium");
+  assert.equal(messageSize("a".repeat(121)), undefined);
+  // Many short lines need as much height as a longer letter.
+  assert.equal(messageSize("a\nb\nc\nd\ne"), "medium");
+  assert.equal(messageSize("a\nb\nc\nd\ne\nf"), undefined);
+});

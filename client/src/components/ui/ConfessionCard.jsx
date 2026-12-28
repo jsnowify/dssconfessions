@@ -7,7 +7,7 @@ import CardFrame from "./CardFrame";
 import ThemedMessage from "./ThemedMessage";
 import { themeOf } from "../../theme/themes";
 import { cardPastel } from "../../utils/pastel";
-import { normalizeWhitespace } from "../../utils/confession-spacing.mjs";
+import { messageSize, normalizeWhitespace } from "../../utils/confession-spacing.mjs";
 import { recipientLabel, getSpecialRecipientRole } from "../../utils/confession-labels";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -174,6 +174,7 @@ export const ConfessionCard = React.memo(
             {theme && full ? <ThemedMessage content={content} onLong={setSongFirst} /> : <div className="record-message">
               <p
                 ref={messageRef}
+                data-size={full ? undefined : messageSize(preview)}
                 className={`read-text whitespace-pre-line ${full ? "" : isExpanded ? "message-open" : "line-clamp-5"}`}
               >
                 {theme && isExpanded ? `"${content}"` : full || isExpanded

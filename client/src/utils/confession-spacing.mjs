@@ -11,6 +11,15 @@ export function normalizeWhitespace(text) {
     .replace(/\n{3,}/g, "\n\n");
 }
 
+// Short letters are written larger on the Home pile. The page bootstrap uses this
+// function as source text, so keep it free of outside names.
+export function messageSize(text) {
+  // Lines the text needs when a line holds about this many letters.
+  const lines = (width) => text.split("\n").reduce((sum, row) => sum + Math.ceil(row.length / width), 0);
+  if (text.length <= 60 && lines(22) <= 4) return "short";
+  if (text.length <= 120 && lines(24) <= 5) return "medium";
+}
+
 export function normalizeMessageField(field) {
   const { value, selectionStart, selectionEnd, selectionDirection, scrollTop } = field;
   const content = normalizeWhitespace(value);
