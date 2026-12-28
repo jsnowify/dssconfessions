@@ -50,7 +50,7 @@ export function parseCurrentLocation(location = window.location) {
     return { view: PAGE_VIEWS[pathname], query: "", confessionId: null };
   }
 
-  // Default: Home
-  return { view: "home", query: "", confessionId: null };
+  // Anything else has no page.
+  return { view: "not-found", query: "", confessionId: null };
 }
 

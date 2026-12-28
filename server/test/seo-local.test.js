@@ -17,7 +17,7 @@ const FORBIDDEN_SCHEMAS = [
 
 const EXPECTED_ROUTES = [
   "/",
-  "/dssc-confessions",
+  "/community-guidelines",
   "/browse",
   "/confess",
   "/about",
@@ -125,7 +125,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
 
   await t.test("route preloads fetch only the current screen and keep archive code on demand", () => {
     if (!fs.existsSync(path.join(distDir, ".vite/manifest.json"))) return;
-    for (const [route, expected] of [["", null], ["browse", "BrowseView"], ["confess", "SubmitView"], ["faq", "FaqView"], ["dssc-confessions", "DsscLandingView"]]) {
+    for (const [route, expected] of [["", null], ["browse", "BrowseView"], ["confess", "SubmitView"], ["faq", "FaqView"], ["community-guidelines", "GuidelinesView"]]) {
       const html = fs.readFileSync(path.join(distDir, route, "index.html"), "utf8");
       const links = [...html.matchAll(/rel="modulepreload"[^>]*href="([^"]+)"/g)].map(m => m[1]);
       if (expected) assert.ok(links.some(link => link.includes(expected)), route);
@@ -139,7 +139,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
   });
   await t.test("informational pages ship their full content before JavaScript runs", () => {
     const expected = {
-      "dssc-confessions": ["Community Guidelines", "Report a post"],
+      "community-guidelines": ["Community Guidelines", "Report a post"],
       "faq": ["faq-panel-how-many-song-replies", "up to 500 anonymous song replies"],
       "privacy": ["What the site stores"],
       "guides/how-to-send-an-anonymous-song-confession": ["Write your message", "Pick a song"],
@@ -164,7 +164,7 @@ test("Global SEO, GEO, AEO & Schema Invariants Suite", async (t) => {
       assert.ok(html.includes('rel="canonical"'), route);
       if (route === "/") assert.ok(html.includes('"Worldwide"'));
       if (route.includes("how-to-send")) assert.ok(html.includes('"HowTo"'));
-      if (route === "/dssc-confessions") assert.ok(!html.includes("<table"));
+      if (route === "/community-guidelines") assert.ok(!html.includes("<table"));
     }
   });
 });

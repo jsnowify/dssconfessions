@@ -49,6 +49,10 @@ test("old host aliases and API take priority over the general page redirect", ()
     ["/guides/how-to-send-an-anonymous-confession", "https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession", 301],
     ["/api/:path*", "https://sayit-loud.vercel.app/api/:path*", 308],
     ["/", "https://sayit-loud.vercel.app/", 301],
+    ["/dssc-confessions(/?)", "https://sayit-loud.vercel.app/community-guidelines", 301],
+    ["/index.html", "https://sayit-loud.vercel.app/", 301],
+    ["/:path(.+)/index.html", "https://sayit-loud.vercel.app/:path", 301],
+    ["/:path((?!api/).+)/", "https://sayit-loud.vercel.app/:path", 301],
     ["/:path((?!googledeb4d018bddb3f5c[.]html$).+)", "https://sayit-loud.vercel.app/:path", 301],
   ]);
 });
@@ -61,13 +65,33 @@ test("old homepage redirects directly and Google verification stays a static fil
   assert.equal(home.destination, "https://sayit-loud.vercel.app/");
 
   const file = "googledeb4d018bddb3f5c.html";
-  const fallback = redirects.at(-1);
+  const fallback = redirects.findLast(rule => rule.has);
   const pattern = new RegExp("^/" + fallback.source.slice("/:path".length) + "$");
   assert.ok(!pattern.test("/" + file));
   assert.ok(pattern.test("/about"));
   assert.ok(pattern.test("/guides/" + file));
   assert.equal(fs.readFileSync(path.join(root, "client/public", file), "utf8").trim(),
     "google-site-verification: " + file);
+});
+
+test("duplicate addresses redirect once, straight to the page", () => {
+  const { redirects } = require("../../vercel.json");
+  const go = (url) => {
+    for (const { source, destination, statusCode } of redirects.filter(rule => !rule.has)) {
+      const named = source.replace(/:path(\(.+\))(?=\/)/, (_, group) => "(?<path>" + group.slice(1, -1) + ")");
+      const match = url.match(new RegExp("^" + named + "$"));
+      if (match) return { to: destination.replace(":path", match.groups?.path), statusCode };
+    }
+    return null;
+  };
+  for (const [from, to] of [
+    ["/about/", "/about"], ["/songs/crush/", "/songs/crush"], ["/index.html", "/"], ["/about/index.html", "/about"],
+    ["/dssc-confessions", "/community-guidelines"], ["/dssc-confessions/", "/community-guidelines"],
+  ]) {
+    assert.deepEqual(go(from), { to, statusCode: 301 }, from);
+    assert.equal(go(to), null, to + " must not redirect again");
+  }
+  for (const url of ["/", "/about", "/api/confessions/", "/songs/crush"]) assert.equal(go(url), null, url);
 });
 
 test("sitemap follows current route configuration and excludes noindex pages and previews", async () => {

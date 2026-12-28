@@ -32,7 +32,7 @@ export const PAGE_KEYWORDS = {
     "Say It Loud Philippines",
     "Say It Loud history",
   ],
-  "/dssc-confessions": [
+  "/community-guidelines": [
     "Say It Loud community guidelines",
     "confession wall rules",
     "report harmful posts",

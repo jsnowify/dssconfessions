@@ -54,7 +54,7 @@ const screens = [
   ['Home', '/', '.pinboard .record-card'], ['Browse', '/browse', '.browse-view'],
   ['Browse results', '/browse?to=SAMPLE', '.search-results, .confession-grid, .record-card'],
   ['Confess', '/confess', '.submit-view'], ['Confession', `/confession/${fixture.id}?_spa=1`, '.detail-card-wrap'],
-  ['About', '/about', 'main h1'], ['DSSC', '/dssc-confessions', 'main h1'],
+  ['About', '/about', 'main h1'], ['Guidelines', '/community-guidelines', 'main h1'],
   ['FAQ', '/faq', 'main h1'], ['Privacy', '/privacy', 'main h1'],
   ['Send guide', '/guides/how-to-send-an-anonymous-song-confession', 'main h1'],
   ['Song guide', '/guides/how-to-choose-a-song-for-your-confession', 'main h1'],

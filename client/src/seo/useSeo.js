@@ -90,6 +90,13 @@ export function useSeo({ view, query = "", confessionId = null }) {
       document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
       return;
     }
+    if (view === "not-found") {
+      document.title = `Page not found | ${SITE_NAME}`;
+      setMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+      document.head.querySelector('script[id="dynamic-jsonld"]')?.remove();
+      return;
+    }
     if (view === "details" || confessionId) {
       const detailUrl = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(confessionId)
         ? siteUrl + "/confession/" + confessionId : siteUrl + "/";
@@ -132,7 +139,8 @@ export function useSeo({ view, query = "", confessionId = null }) {
       setMetaTag('meta[property="og:url"]', "content", canonicalUrl);
       setMetaTag('meta[property="og:type"]', "content", config.ogType || "website");
       setMetaTag('meta[property="og:site_name"]', "content", SITE_NAME);
-      setMetaTag('meta[property="og:image"]', "content", `${siteUrl}/og-default.png`);
+      setMetaTag('meta[property="og:image"]', "content", siteUrl + config.image.src);
+      setMetaTag('meta[property="og:image:alt"]', "content", config.image.alt);
       setMetaTag('meta[property="og:image:width"]', "content", "1200");
       setMetaTag('meta[property="og:image:height"]', "content", "630");
 
@@ -140,7 +148,8 @@ export function useSeo({ view, query = "", confessionId = null }) {
       setMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
       setMetaTag('meta[name="twitter:title"]', "content", config.title);
       setMetaTag('meta[name="twitter:description"]', "content", config.description);
-      setMetaTag('meta[name="twitter:image"]', "content", `${siteUrl}/og-default.png`);
+      setMetaTag('meta[name="twitter:image"]', "content", siteUrl + config.image.src);
+      setMetaTag('meta[name="twitter:image:alt"]', "content", config.image.alt);
 
       // Dynamic JSON-LD structured data
       if (privateSearch) {

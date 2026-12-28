@@ -9,7 +9,7 @@ People anywhere can write a message, choose a Spotify track and share a public l
 - [Send a message](https://sayit-loud.vercel.app/confess)
 - [About](https://sayit-loud.vercel.app/about)
 - [FAQ](https://sayit-loud.vercel.app/faq)
-- [Community Guidelines](https://sayit-loud.vercel.app/dssc-confessions)
+- [Community Guidelines](https://sayit-loud.vercel.app/community-guidelines)
 - [Privacy Policy](https://sayit-loud.vercel.app/privacy)
 - [How to post](https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession)
 - [Choosing a song](https://sayit-loud.vercel.app/guides/how-to-choose-a-song-for-your-confession)

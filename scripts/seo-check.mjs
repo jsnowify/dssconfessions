@@ -33,6 +33,9 @@ const REQUIRED_BRAND_ASSETS = [
   { file: "og-default.png", type: "png", width: 1200, height: 630 },
 ];
 
+// Search results cut longer titles. The school guide keeps its title by choice.
+const LONG_TITLES = { "/guides/school-confessions": 63 };
+
 const FORBIDDEN_SCHEMAS = [
   "CollegeOrUniversity",
   "EducationalOrganization",
@@ -147,18 +150,18 @@ async function main() {
 
   // 4. Verify Prerendered Static Pages (client/dist/)
   console.log("\n[4/5] Verifying Prerendered HTML Outputs & Global SEO Invariants...");
-  const dsscLandingPath = path.join(distDir, "dssc-confessions", "index.html");
+  const guidelinesPath = path.join(distDir, "community-guidelines", "index.html");
 
   try {
-    const landingHtml = await fs.readFile(dsscLandingPath, "utf8");
+    const landingHtml = await fs.readFile(guidelinesPath, "utf8");
 
     // 5.1 One and only one <h1>
     const h1Matches = landingHtml.match(/<h1\b[^>]*>/gi);
     if (!h1Matches || h1Matches.length !== 1) {
-      console.error(`  ❌ /dssc-confessions expected exactly 1 <h1>, found ${h1Matches ? h1Matches.length : 0}`);
+      console.error(`  ❌ /community-guidelines expected exactly 1 <h1>, found ${h1Matches ? h1Matches.length : 0}`);
       passed = false;
     } else {
-      console.log("  ✓ /dssc-confessions has exactly one <h1>");
+      console.log("  ✓ /community-guidelines has exactly one <h1>");
     }
 
     if (!landingHtml.includes("Community Guidelines")) throw new Error("Missing community guidelines");
@@ -169,11 +172,12 @@ async function main() {
         landingHtml.includes(`"@type": "${forbidden}"`) ||
         landingHtml.includes(`"@type":"${forbidden}"`)
       ) {
-        console.error(`  ❌ Forbidden schema type found in /dssc-confessions: ${forbidden}`);
+        console.error(`  ❌ Forbidden schema type found in /community-guidelines: ${forbidden}`);
         passed = false;
       }
     }
 
+    const inbound = Object.fromEntries(INDEXABLE_ROUTES.map(route => [route, new Set()]));
     // Require one consistent metadata graph and complete public page content.
     for (const route of INDEXABLE_ROUTES) {
       const html = await fs.readFile(path.join(distDir, route === "/" ? "" : route.slice(1), "index.html"), "utf8");
@@ -197,17 +201,37 @@ async function main() {
       if (!title || !description || titles.has(title) || descriptions.has(description)) {
         throw new Error(`${route} needs a unique title and description`);
       }
+      if (title.length > (LONG_TITLES[route] || 60)) throw new Error(`${route} title has ${title.length} characters`);
+      const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] || "";
+      if (route.startsWith("/songs/") && !image.endsWith(`/og${route}.png`)) throw new Error(route + " needs its own share image");
+      await fs.access(path.join(distDir, new URL(image).pathname));
+      for (const [, href] of html.matchAll(/<a\b[^>]*\shref="(\/[^"]*)"/g)) {
+        const target = href.split(/[?#]/)[0];
+        if (!inbound[target]) throw new Error(`${route} links to ${href}, which has no page`);
+      }
+      const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] || "";
+      for (const [, href] of main.matchAll(/<a\b[^>]*\shref="(\/[^"#?]*)/g)) if (href !== route) inbound[href].add(route);
       titles.add(title);
       descriptions.add(description);
       if ((html.match(/<h1\b/gi) || []).length !== 1) throw new Error(`${route} needs exactly one H1`);
       if (!html.includes(`rel="canonical" href="${build.siteUrl}${route}"`)) throw new Error(`${route} canonical mismatch`);
       const nodes = JSON.parse(blocks[0][1]);
       const text = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+      if (nodes.some(node => node["@type"] === "BreadcrumbList") !== text.includes('aria-label="Breadcrumb"')) {
+        throw new Error(route + " must describe a breadcrumb only when the page shows one");
+      }
       const faq = nodes.find(node => node["@type"] === "FAQPage");
       if (faq) for (const question of faq.mainEntity) {
         const escaped = question.acceptedAnswer.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;");
         if (!text.includes(escaped)) throw new Error(`FAQ answer missing from HTML: ${question.name}`);
       }
+    }
+    for (const [route, from] of Object.entries(inbound)) {
+      if (/^\/(songs|guides)\//.test(route) && from.size < 5) throw new Error(`${route} has only ${from.size} linking pages`);
+    }
+    const missing = await fs.readFile(path.join(distDir, "404.html"), "utf8");
+    if (!missing.includes('content="noindex, nofollow"') || !missing.includes('href="/browse"') || /rel="canonical"/.test(missing)) {
+      throw new Error("404.html must be unindexed and link back to the site");
     }
     console.log("  OK All public routes have consistent metadata; FAQ answers exist in page HTML");
 

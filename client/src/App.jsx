@@ -2,7 +2,7 @@ import { RouteSkeleton } from "./components/ui/Skeletons";
 import { EDITORIAL_PAGES, PAGE_HEADINGS, PAGE_VIEWS, VIEW_PATHS } from "./seo/pages";
 import PageLink from "./components/ui/PageLink";
 import "./views/editorial.css";
-import { lazy, useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { lazy, useState, useEffect, useCallback, Suspense } from "react";
 import Navbar from "./components/layout/Navbar";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import HomeView from "./views/HomeView";
@@ -44,17 +44,18 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const DetailsView = initialViews["details"] || routeViews["details"];
   const FaqView = initialViews["faq"] || routeViews["faq"];
   const PrivacyView = initialViews["privacy"] || routeViews["privacy"];
-  const DsscLandingView =
-    initialViews["dssc-landing"] || routeViews["dssc-landing"];
+  const GuidelinesView =
+    initialViews["guidelines"] || routeViews["guidelines"];
   const HowToSendGuide =
     initialViews["guide-how-to-send"] || routeViews["guide-how-to-send"];
   const HowToChooseSongGuide =
     initialViews["guide-choose-song"] || routeViews["guide-choose-song"];
   const IsItSafeGuide =
     initialViews["guide-is-it-safe"] || routeViews["guide-is-it-safe"];
+  const NotFoundView = initialViews["not-found"] || routeViews["not-found"];
   const BotAdminView = initialViews["bot-admin"] || routeViews["bot-admin"];
-  const initialRouteRef = useRef(initialRoute);
-  const [view, setView] = useState(initialRouteRef.current.view);
+  const [firstRoute] = useState(initialRoute);
+  const [view, setView] = useState(firstRoute.view);
   const EditorialView = Object.hasOwn(EDITORIAL_PAGES, view)
     ? initialViews[view] || routeViews[view] : null;
   const [selectedConfession, setSelectedConfession] = useState(
@@ -64,7 +65,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
   const [confessionError, setConfessionError] = useState(null);
   const [canRetry, setCanRetry] = useState(false);
   const [fromView, setFromView] = useState("home");
-  const [browseQuery, setBrowseQuery] = useState(initialRouteRef.current.query);
+  const [browseQuery, setBrowseQuery] = useState(firstRoute.query);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [deleteReceipt, setDeleteReceipt] = useState(null);
   const [notice, setNotice] = useState("");
@@ -114,11 +115,12 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
 
   // Sync initial state and handle deep links on initial page load
   useEffect(() => {
-    const init = initialRouteRef.current;
+    const init = firstRoute;
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     if (init.view === "details" && init.confessionId) {
       if (readyRows(`id:${init.confessionId}`)?.length) delete document.earlyRows;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for this fetch
       else loadConfessionDetails(init.confessionId);
     }
 
@@ -138,7 +140,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
     return () => {
       window.history.scrollRestoration = previousRestoration;
     };
-  }, [loadConfessionDetails]);
+  }, [firstRoute, loadConfessionDetails]);
 
   // Handle browser back and forward button events
   useEffect(() => {
@@ -314,7 +316,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
           >
             {view === "bot-admin" && (
               <BotAdminView
-                initialTab={initialRouteRef.current.adminTab || "moderation"}
+                initialTab={firstRoute.adminTab || "moderation"}
                 setView={handleNavigate}
               />
             )}
@@ -348,9 +350,10 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
             )}
             {view === "about" && <AboutView />}
             {EditorialView && <EditorialView path={view} />}
-            {view === "dssc-landing" && (
-              <DsscLandingView setView={handleNavigate} />
+            {view === "guidelines" && (
+              <GuidelinesView setView={handleNavigate} />
             )}
+            {view === "not-found" && <NotFoundView />}
             {view === "faq" && <FaqView setView={handleNavigate} />}
             {view === "privacy" && <PrivacyView setView={handleNavigate} />}
             {view === "guide-how-to-send" && (
@@ -395,7 +398,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
           <div className="grid grid-cols-2 sm:flex sm:items-start gap-x-8 gap-y-6 sm:gap-12 md:gap-16 lg:gap-20">
             {[
               ["Explore", [["Home", "/", "home"], ["Browse", "/browse", "browse"], ["Send a Message", "/confess", "submit"], ["About", "/about", "about"]]],
-              ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/dssc-confessions", "dssc-landing"], ["Privacy Policy", "/privacy", "privacy"]]],
+              ["Help", [["FAQ", "/faq", "faq"], ["Community Guidelines", "/community-guidelines", "guidelines"], ["Privacy Policy", "/privacy", "privacy"]]],
               ["Songs & Words", [
                 "/guides/confession-messages", "/songs/crush", "/songs/love", "/songs/missing-someone",
                 "/guides/send-the-song-alternatives",

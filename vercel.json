@@ -19,61 +19,19 @@
     }
   },
   "redirects": [
-    {
-      "source": "/submit",
-      "has": [
-        {
-          "type": "host",
-          "value": "dssconfessions.vercel.app"
-        }
-      ],
-      "destination": "https://sayit-loud.vercel.app/confess",
-      "statusCode": 301
-    },
-    {
-      "source": "/guides/how-to-send-an-anonymous-confession",
-      "has": [
-        {
-          "type": "host",
-          "value": "dssconfessions.vercel.app"
-        }
-      ],
-      "destination": "https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession",
-      "statusCode": 301
-    },
-    {
-      "source": "/api/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "dssconfessions.vercel.app"
-        }
-      ],
-      "destination": "https://sayit-loud.vercel.app/api/:path*",
-      "statusCode": 308
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "dssconfessions.vercel.app"
-        }
-      ],
-      "destination": "https://sayit-loud.vercel.app/",
-      "statusCode": 301
-    },
-    {
-      "source": "/:path((?!googledeb4d018bddb3f5c[.]html$).+)",
-      "has": [
-        {
-          "type": "host",
-          "value": "dssconfessions.vercel.app"
-        }
-      ],
-      "destination": "https://sayit-loud.vercel.app/:path",
-      "statusCode": 301
-    }
+    {"source":"/submit","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/confess","statusCode":301},
+    {"source":"/guides/how-to-send-an-anonymous-confession","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/guides/how-to-send-an-anonymous-song-confession","statusCode":301},
+    {"source":"/api/:path*","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/api/:path*","statusCode":308},
+    {"source":"/","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/","statusCode":301},
+    {"source":"/dssc-confessions(/?)","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/community-guidelines","statusCode":301},
+    {"source":"/index.html","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/","statusCode":301},
+    {"source":"/:path(.+)/index.html","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/:path","statusCode":301},
+    {"source":"/:path((?!api/).+)/","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/:path","statusCode":301},
+    {"source":"/:path((?!googledeb4d018bddb3f5c[.]html$).+)","has":[{"type":"host","value":"dssconfessions.vercel.app"}],"destination":"https://sayit-loud.vercel.app/:path","statusCode":301},
+    {"source":"/dssc-confessions(/?)","destination":"/community-guidelines","statusCode":301},
+    {"source":"/index.html","destination":"/","statusCode":301},
+    {"source":"/:path(.+)/index.html","destination":"/:path","statusCode":301},
+    {"source":"/:path((?!api/).+)/","destination":"/:path","statusCode":301}
   ],
   "rewrites": [
     {
@@ -132,8 +90,8 @@
       "destination": "/about/index.html"
     },
     {
-      "source": "/dssc-confessions",
-      "destination": "/dssc-confessions/index.html"
+      "source": "/community-guidelines",
+      "destination": "/community-guidelines/index.html"
     },
     {
       "source": "/faq",

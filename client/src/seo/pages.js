@@ -1,4 +1,16 @@
 // Update dateModified only when the visible copy changes.
+// Dates come from the last commit that changed the copy.
+export const GUIDE_PAGES = {
+  "/guides/how-to-send-an-anonymous-song-confession": {
+    label: "How to Send a Confession", datePublished: "2026-10-18", dateModified: "2026-12-27",
+  },
+  "/guides/how-to-choose-a-song-for-your-confession": {
+    label: "Choose a Song", datePublished: "2026-10-18", dateModified: "2026-12-27",
+  },
+  "/guides/is-it-safe-to-send-an-anonymous-confession": {
+    label: "Safety Guide", datePublished: "2026-10-18", dateModified: "2026-12-26",
+  },
+};
 export const EDITORIAL_PAGES = {
   "/guides/send-the-song-alternatives": {
     label: "Send the Song Alternatives",
@@ -16,7 +28,7 @@ export const EDITORIAL_PAGES = {
   },
   "/songs/love": {
     label: "Love Songs to Dedicate",
-    h1: "Love Songs to Dedicate to Your Partner: OPM Picks",
+    h1: "Tagalog and OPM Love Songs to Dedicate",
     description: "Six OPM love songs to dedicate to a girlfriend, boyfriend or spouse, with a note on when each one fits and what to write with it.",
     datePublished: "2026-12-27",
     dateModified: "2026-12-27",
@@ -45,13 +57,15 @@ export const EDITORIAL_PAGES = {
   "/songs/crush": {
     label: "Songs for Your Crush",
     h1: "Songs for Your Crush: OPM Picks for a First Confession",
+    title: "Songs for Your Crush: OPM Picks | Say It Loud",
     description: "Choose between a playful hint and a direct confession. Compare two OPM songs for your crush and write a message without asking for an answer.",
     datePublished: "2026-12-26",
     dateModified: "2026-12-27",
   },
   "/songs/friendship": {
     label: "Songs for a Best Friend",
-    h1: "Songs for Your Best Friend: OPM Friendship Picks",
+    h1: "Friendship Songs: OPM, Tagalog and English Picks",
+    title: "Friendship Songs: OPM, Tagalog and English | Say It Loud",
     description: "Choose a song for a best friend who showed up when it mattered. Try a thank-you note or a dedication for a friend moving away.",
     datePublished: "2026-12-26",
     dateModified: "2026-12-27",
@@ -78,7 +92,7 @@ const PAGES = [
   ["browse", "/browse", "Browse Song Dedications"],
   ["submit", "/confess", "Send a Song With a Message"],
   ["about", "/about", "About Say It Loud"],
-  ["dssc-landing", "/dssc-confessions", "Community Guidelines"],
+  ["guidelines", "/community-guidelines", "Community Guidelines"],
   ["faq", "/faq", "Frequently Asked Questions"],
   ["privacy", "/privacy", "Privacy Policy"],
   ["guide-how-to-send", "/guides/how-to-send-an-anonymous-song-confession", "How to Send an Anonymous Song Confession"],

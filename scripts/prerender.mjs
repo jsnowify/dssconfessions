@@ -21,7 +21,7 @@ const routeModules = {
   "/browse": "src/views/BrowseView.jsx",
   "/confess": "src/views/SubmitView.jsx",
   "/about": "src/views/AboutView.jsx",
-  "/dssc-confessions": "src/views/DsscLandingView.jsx",
+  "/community-guidelines": "src/views/GuidelinesView.jsx",
   "/faq": "src/views/FaqView.jsx",
   "/privacy": "src/views/PrivacyView.jsx",
   "/guides/how-to-send-an-anonymous-song-confession": "src/views/guides/HowToSendGuide.jsx",
@@ -180,6 +180,14 @@ async function prerender() {
       return [...files];
     };
     await writePrivateShell(privateShell, { App, chunks, load: source => renderer.ssrLoadModule("/" + source) });
+    // Vercel answers unknown addresses with this file and a 404 status.
+    const { default: NotFoundView } = await renderer.ssrLoadModule("/src/views/NotFoundView.jsx");
+    const missing = renderToString(React.createElement(App, {
+      initialRoute: { view: "not-found", query: "", confessionId: null }, initialViews: { "not-found": NotFoundView },
+    }));
+    await fs.writeFile(path.join(distDir, "404.html"), privateShell
+      .replace(/<title>.*?<\/title>/, "<title>Page not found | Say It Loud</title>")
+      .replace('<div id="root"></div>', () => `<div id="root" data-view="not-found">${missing}</div>`));
     for (const [route, config] of Object.entries(ROUTES_CONFIG)) {
       const canonicalUrl = `${siteUrl}${config.path === "/" ? "/" : config.path}`;
       const jsonLdData = config.getJsonLd ? config.getJsonLd(siteUrl) : null;
@@ -272,6 +280,11 @@ async function prerender() {
         /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/i,
         `<meta name="twitter:description" content="${escapeHtml(config.description)}" />`,
       );
+
+      for (const [attribute, name] of [["property", "og:image"], ["name", "twitter:image"]]) {
+        html = html.replace(new RegExp(`<meta\\s+${attribute}="${name}(?::alt)?"[^>]*>\\s*`, "gi"), "")
+          .replace("</head>", () => `  <meta ${attribute}="${name}" content="${siteUrl}${config.image.src}" />\n    <meta ${attribute}="${name}:alt" content="${escapeHtml(config.image.alt)}" />\n  </head>`);
+      }
 
       // 5. Injected JSON-LD
       if (jsonLdData) {

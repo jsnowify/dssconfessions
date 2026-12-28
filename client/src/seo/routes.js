@@ -14,10 +14,15 @@ import {
 import { SEND_STEPS } from "../content/how-to-send.js";
 import { FAQ_ITEMS } from "../content/faq.js";
 import { SONG_PICKS } from "../content/songs.js";
-import { EDITORIAL_PAGES } from "./pages.js";
+import { EDITORIAL_PAGES, GUIDE_PAGES } from "./pages.js";
 import { PAGE_KEYWORDS } from "./keywords.js";
 export * from "./identity.js";
 
+// The picture shown when a page is shared. Song lists have their own.
+const DEFAULT_IMAGE = {
+  src: "/og-default.png",
+  alt: "The words say it loud on a white sticker, surrounded by colorful anonymous confession cards that each carry a song.",
+};
 const TOPIC = { "@type": "Thing", name: "Anonymous messages and song dedications" };
 const AUDIENCE = { "@type": "Audience", audienceType: "People worldwide" };
 
@@ -102,7 +107,7 @@ function breadcrumbList(siteUrl, items) {
   };
 }
 
-function guideArticleNode(siteUrl, { path, headline, description, datePublished, dateModified }) {
+function guideArticleNode(siteUrl, { path, headline, description, datePublished, dateModified, image = DEFAULT_IMAGE }) {
   const url = `${siteUrl}${path}`;
   return {
     "@context": "https://schema.org",
@@ -117,7 +122,7 @@ function guideArticleNode(siteUrl, { path, headline, description, datePublished,
     about: [TOPIC, { "@id": `${siteUrl}/#app` }],
     headline,
     url,
-    image: `${siteUrl}/og-default.png`,
+    image: siteUrl + image.src,
     datePublished,
     dateModified,
     inLanguage: DEFAULT_LANG,
@@ -150,6 +155,11 @@ function songListNode(siteUrl, path, name) {
   };
 }
 
+const datesOf = (path) => {
+  const { datePublished, dateModified } = GUIDE_PAGES[path];
+  return { datePublished, dateModified };
+};
+
 export const ROUTES_CONFIG = {
   "/": {
     path: "/",
@@ -159,7 +169,6 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "website",
     h1: "say it loud.",
-    breadcrumbs: [{ name: "Home", item: "/" }],
     getJsonLd: (siteUrl) => [
       WEBSITE_NODE(siteUrl),
       WEBAPP_NODE(siteUrl),
@@ -177,25 +186,21 @@ export const ROUTES_CONFIG = {
       },
     ],
   },
-  "/dssc-confessions": {
-    path: "/dssc-confessions",
+  "/community-guidelines": {
+    path: "/community-guidelines",
     title: "Community Guidelines | Say It Loud",
     description:
       "Read the Say It Loud community guidelines for posting messages, respecting privacy and reporting harmful content.",
     robots: "index, follow",
     ogType: "website",
     h1: "Community Guidelines",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "Community Guidelines", item: "/dssc-confessions" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "@id": `${siteUrl}/dssc-confessions#webpage`,
+        "@id": `${siteUrl}/community-guidelines#webpage`,
         name: "Community Guidelines | Say It Loud",
-        url: `${siteUrl}/dssc-confessions`,
+        url: `${siteUrl}/community-guidelines`,
         description: "How to respect privacy and report harmful posts on Say It Loud.",
         inLanguage: DEFAULT_LANG,
         isPartOf: {
@@ -212,30 +217,22 @@ export const ROUTES_CONFIG = {
           cssSelector: ["h1", ".geo-answer-box"],
         },
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "Community Guidelines", item: "/dssc-confessions" },
-      ]),
     ],
   },
   "/browse": {
     path: "/browse",
-    title: "Browse Anonymous Confessions and Song Dedications | Say It Loud",
+    title: "Anonymous Confessions and Song Dedications | Say It Loud",
     description:
       "Find a song dedicated to you. Search a name or nickname, or browse anonymous confessions and messages paired with songs.",
     robots: "index, follow",
     ogType: "website",
     h1: "Browse Song Dedications",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "Browse", item: "/browse" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": `${siteUrl}/browse#webpage`,
-        name: "Browse Anonymous Confessions and Song Dedications | Say It Loud",
+        name: "Anonymous Confessions and Song Dedications | Say It Loud",
         url: `${siteUrl}/browse`,
         description:
           "Search anonymous confessions and Spotify song dedications by recipient name.",
@@ -243,10 +240,6 @@ export const ROUTES_CONFIG = {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: TOPIC,
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "Browse", item: "/browse" },
-      ]),
     ],
   },
   "/confess": {
@@ -257,10 +250,6 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "website",
     h1: "Send a Song With a Message",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "Confess", item: "/confess" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
@@ -274,10 +263,6 @@ export const ROUTES_CONFIG = {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: TOPIC,
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "Confess", item: "/confess" },
-      ]),
     ],
   },
   "/about": {
@@ -288,10 +273,6 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "website",
     h1: "About Say It Loud",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "About", item: "/about" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
@@ -306,30 +287,22 @@ export const ROUTES_CONFIG = {
         about: TOPIC,
         mainEntity: CREATOR_PERSON,
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "About", item: "/about" },
-      ]),
     ],
   },
   "/faq": {
     path: "/faq",
-    title: "Song Confession FAQ: Notifications and Deletion | Say It Loud",
+    title: "Song Confession FAQ: Alerts and Deletion | Say It Loud",
     description:
       "Learn how to send a message, find a song, delete a post or report a problem on Say It Loud.",
     robots: "index, follow",
     ogType: "website",
     h1: "Frequently Asked Questions",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "FAQ", item: "/faq" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "@id": `${siteUrl}/faq#webpage`,
-        name: "Song Confession FAQ: Notifications and Deletion | Say It Loud",
+        name: "Song Confession FAQ: Alerts and Deletion | Say It Loud",
         url: `${siteUrl}/faq`,
         inLanguage: DEFAULT_LANG,
         isPartOf: { "@id": `${siteUrl}/#website` },
@@ -341,10 +314,6 @@ export const ROUTES_CONFIG = {
           acceptedAnswer: { "@type": "Answer", text: answer },
         })),
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "FAQ", item: "/faq" },
-      ]),
     ],
   },
   "/privacy": {
@@ -355,10 +324,6 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "website",
     h1: "Privacy Policy",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      { name: "Privacy", item: "/privacy" },
-    ],
     getJsonLd: (siteUrl) => [
       {
         "@context": "https://schema.org",
@@ -372,10 +337,6 @@ export const ROUTES_CONFIG = {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: TOPIC,
       },
-      breadcrumbList(siteUrl, [
-        { name: "Home", item: "/" },
-        { name: "Privacy", item: "/privacy" },
-      ]),
     ],
   },
   "/guides/how-to-send-an-anonymous-song-confession": {
@@ -386,23 +347,14 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "article",
     h1: "How to Send an Anonymous Song Confession",
-    datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-27T00:00:00Z",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      {
-        name: "How to Send a Confession",
-        item: "/guides/how-to-send-an-anonymous-song-confession",
-      },
-    ],
+    ...datesOf("/guides/how-to-send-an-anonymous-song-confession"),
     getJsonLd: (siteUrl) => [
       guideArticleNode(siteUrl, {
         path: "/guides/how-to-send-an-anonymous-song-confession",
         headline: "How to Send an Anonymous Song Confession",
         description:
           "How to write a message, attach a song and save your Delete Key.",
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-27T00:00:00Z",
+        ...datesOf("/guides/how-to-send-an-anonymous-song-confession"),
       }),
       {
         "@context": "https://schema.org",
@@ -435,23 +387,14 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "article",
     h1: "How to Choose a Song for Your Confession",
-    datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-27T00:00:00Z",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      {
-        name: "Choose a Song",
-        item: "/guides/how-to-choose-a-song-for-your-confession",
-      },
-    ],
+    ...datesOf("/guides/how-to-choose-a-song-for-your-confession"),
     getJsonLd: (siteUrl) => [
       guideArticleNode(siteUrl, {
         path: "/guides/how-to-choose-a-song-for-your-confession",
         headline: "How to Choose a Song for Your Confession",
         description:
           "Choose songs to confess your feelings, thank a friend or say goodbye. Compare OPM picks and match the tone of your dedication to the moment.",
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-27T00:00:00Z",
+        ...datesOf("/guides/how-to-choose-a-song-for-your-confession"),
       }),
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -470,23 +413,14 @@ export const ROUTES_CONFIG = {
     robots: "index, follow",
     ogType: "article",
     h1: "Is It Safe to Send an Anonymous Confession?",
-    datePublished: "2026-10-18T00:00:00Z",
-    dateModified: "2026-12-24T00:00:00Z",
-    breadcrumbs: [
-      { name: "Home", item: "/" },
-      {
-        name: "Safety Guide",
-        item: "/guides/is-it-safe-to-send-an-anonymous-confession",
-      },
-    ],
+    ...datesOf("/guides/is-it-safe-to-send-an-anonymous-confession"),
     getJsonLd: (siteUrl) => [
       guideArticleNode(siteUrl, {
         path: "/guides/is-it-safe-to-send-an-anonymous-confession",
         headline: "Is It Safe to Send an Anonymous Confession?",
         description:
           "Learn what readers can see and how to keep private details out of a public song dedication.",
-        datePublished: "2026-10-18T00:00:00Z",
-        dateModified: "2026-12-24T00:00:00Z",
+        ...datesOf("/guides/is-it-safe-to-send-an-anonymous-confession"),
       }),
       breadcrumbList(siteUrl, [
         { name: "Home", item: "/" },
@@ -499,15 +433,20 @@ export const ROUTES_CONFIG = {
   },
 };
 
-for (const [path, { label, h1, description, datePublished, dateModified }] of Object.entries(EDITORIAL_PAGES)) {
+for (const [path, { label, h1, title, description, datePublished, dateModified }] of Object.entries(EDITORIAL_PAGES)) {
+  const image = SONG_PICKS[path] ? {
+    src: `/og${path}.png`,
+    alt: `${label} on Say It Loud, written beside a vinyl record.`,
+  } : undefined;
   const breadcrumbs = [{ name: "Home", item: "/" }, { name: label, item: path }];
   ROUTES_CONFIG[path] = {
     path, h1, description, breadcrumbs, datePublished, dateModified,
-    title: h1 + " | Say It Loud",
+    image,
+    title: title || h1 + " | Say It Loud",
     robots: "index, follow",
     ogType: "article",
     getJsonLd: siteUrl => [
-      guideArticleNode(siteUrl, { path, headline: h1, description, datePublished, dateModified }),
+      guideArticleNode(siteUrl, { path, headline: h1, description, datePublished, dateModified, image }),
       ...(SONG_PICKS[path] ? [songListNode(siteUrl, path, h1)] : []),
       breadcrumbList(siteUrl, breadcrumbs),
     ],
@@ -516,5 +455,6 @@ for (const [path, { label, h1, description, datePublished, dateModified }] of Ob
 
 export const INDEXABLE_ROUTES = Object.keys(ROUTES_CONFIG);
 for (const path of INDEXABLE_ROUTES) {
+  ROUTES_CONFIG[path].image ??= DEFAULT_IMAGE;
   ROUTES_CONFIG[path].keywords = PAGE_KEYWORDS[path].join(", ");
 }

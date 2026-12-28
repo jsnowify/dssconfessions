@@ -122,10 +122,12 @@ try {
     assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute("content"), "Say It Loud");
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), build.siteUrl + "/og-default.png");
   }
+  // The built page also asks for large image previews.
+  const plain = robots => robots.replace(", max-image-preview:large", "");
   await page.setViewportSize({ width: 360, height: 800 });
   for (const route of INDEXABLE_ROUTES) {
     await page.goto(origin + route);
-    await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
+    await page.waitForFunction(() => !!document.querySelector("#dynamic-jsonld, #prerendered-jsonld"));
     await page.locator('aside[aria-label*="scrubber"]').waitFor({ state: "attached" });
     assert.deepEqual(await page.evaluate(publicContent), snapshots.get(route), route);
     assert.equal(await page.locator('meta[name="keywords"]').getAttribute("content"), ROUTES_CONFIG[route].keywords);
@@ -135,7 +137,7 @@ try {
     assert.equal(await page.locator("h1").count(), 1, route);
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1, route);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), build.siteUrl + route, route);
-    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment), route);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content").then(plain), robotsForEnvironment("index, follow", build.environment), route);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route}: mobile overflow`);
   }
   const publicRobots = robotsForEnvironment("index, follow", build.environment);
@@ -153,7 +155,7 @@ try {
     const search = route.includes("?");
     if (search) assert.doesNotMatch(await response.text(), /name="keywords"/i);
     assert.equal(await page.locator('meta[name="keywords"]').count(), search ? 0 : 1);
-    assert.equal(await robotsMeta.getAttribute("content"), search ? "noindex, nofollow" : publicRobots);
+    assert.equal(await robotsMeta.getAttribute("content").then(plain), search ? "noindex, nofollow" : publicRobots);
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), search ? 0 : 1);
     if (route === "/browse") await page.getByText(/FixtureTrend/).first().waitFor();
     const publicText = await page.evaluate(() => {
@@ -176,7 +178,7 @@ try {
       await assertCleanHead();
       await page.getByLabel("Clear search text").click();
       assert.equal(await page.locator('meta[name="keywords"]').getAttribute("content"), ROUTES_CONFIG["/browse"].keywords);
-      assert.equal(await robotsMeta.getAttribute("content"), publicRobots);
+      assert.equal(await robotsMeta.getAttribute("content").then(plain), publicRobots);
     }
   }
   for (const route of ["/admin", "/confession/" + fixture.id + "?_spa=1", "/?search=FixtureRecipient"]) {
@@ -199,7 +201,7 @@ try {
       assert.deepEqual([...reads].sort(), route === "/" ? ["/api/confessions"] : ["/api/confessions", "/api/top-searches"]);
       assert.doesNotMatch(await page.content(), /Fixture|Show (latest )?confessions/);
       assert.equal(await page.locator(".card-skeleton, .read-text").count(), 0);
-      assert.equal(await robotsMeta.getAttribute("content"), publicRobots);
+      assert.equal(await robotsMeta.getAttribute("content").then(plain), publicRobots);
       await assertCleanHead();
       assert.ok(await panel.getByRole("button", { name: /try again/i }).isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -221,7 +223,7 @@ try {
   await page.locator("#faq-panel-how-to-report-confession").waitFor();
   assert.ok((await page.locator("#faq-panel-how-to-report-confession").innerText()).includes("Submit report"));
   await page.goto(origin + "/faq");
-  await page.waitForFunction(() => !!document.getElementById("dynamic-jsonld"));
+  await page.waitForFunction(() => !!document.querySelector("#dynamic-jsonld, #prerendered-jsonld"));
   const panel = page.locator("#faq-panel-how-many-song-replies");
   assert.equal(await panel.isVisible(), false);
   await page.locator("#faq-btn-how-many-song-replies").click();
@@ -229,10 +231,10 @@ try {
   assert.ok((await panel.textContent()).includes("500"));
   await page.getByRole("link", { name: "Community Guidelines", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await page.waitForURL("**/dssc-confessions");
+  await page.waitForURL("**/community-guidelines");
   await page.waitForFunction(() => document.title.includes("Community Guidelines"));
   assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
-  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), robotsForEnvironment("index, follow", build.environment));
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content").then(plain), robotsForEnvironment("index, follow", build.environment));
   assert.deepEqual(errors, []);
   console.log(`SEO browser checks passed: ${INDEXABLE_ROUTES.length} pages, with/without JavaScript, automatic feeds, blocked APIs and retry at 360px and 1440px, FAQ, keyboard navigation, metadata (${build.environment || "local production validation"}).`);
 } finally {

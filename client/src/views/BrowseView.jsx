@@ -116,6 +116,7 @@ const BrowseView = ({
   useEffect(() => {
     const controller = new AbortController();
     if (!initialQuery) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for this fetch
       void loadInitialArchive(controller.signal);
     }
     return () => controller.abort();
@@ -279,6 +280,7 @@ const BrowseView = ({
   // Run search if an initial query was passed (from URL or back nav) and not cached
   useEffect(() => {
     if (initialQuery && initialQuery.trim() && !isCachedSearch) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed, so the field follows it
       setSearchQuery(initialQuery);
       executeSearch(initialQuery);
     }
@@ -295,6 +297,7 @@ const BrowseView = ({
     if (!term) return;
     if (term === initialQuery) void executeSearch(term);
     else {
+      // eslint-disable-next-line react-hooks/globals -- kept across visits on purpose
       cachedSearch = { query: "", results: [], hasMore: false };
       onQueryChange(term);
     }
