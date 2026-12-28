@@ -17,7 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export const ConfessionCard = React.memo(
-  ({ data = {}, onClick, isPreview = false, full = false, onToast, inHero = false }) => {
+  ({ data = {}, onClick, isPreview = false, full = false, onToast, firstScreen = false }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [failedImage, setFailedImage] = useState(null);
     const [hasOverflow, setHasOverflow] = useState(false);
@@ -142,7 +142,7 @@ export const ConfessionCard = React.memo(
             className="card record-card__face text-left"
             onClick={handleCardClick}
           >
-            {theme && <CardFrame theme={theme.id} color={theme.color} large={full} inline={inHero} />}
+            {theme && <CardFrame theme={theme.id} color={theme.color} large={full} inline={firstScreen} />}
             <header className="record-card__header flex-wrap">
               <div className="record-card__to">
                 <span

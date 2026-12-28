@@ -235,7 +235,8 @@ async function prerender() {
         .replace("</body>", () => `<script>${fillCards(".browse-results")}\n    </script></body>`);
       // Fetch only this page's chunk in parallel with the entry script, rather
       // than waiting for React to request it. Other screens stay on demand.
-      const preloads = chunks(route === "/" ? "src/theme/frames.js" : routeModules[route]);
+      const preloads = [...chunks(routeModules[route]),
+        ...(["/", "/browse"].includes(route) ? chunks("src/theme/frames.js") : [])];
       if (preloads.length) html = html.replace("</head>", preloads.map(file =>
         `    <link rel="modulepreload" crossorigin href="/${file}" />\n`).join("") + "  </head>");
 

@@ -451,8 +451,9 @@ const BrowseView = ({
         ) : hasSearched && searchResults.length > 0 ? (
           <>
             <div className="pinboard">
-              {searchResults.map((c) => (
+              {searchResults.map((c, i) => (
                 <ConfessionCard
+                  firstScreen={i < 3}
                   key={c.id}
                   data={c}
                   onToast={onToast}
@@ -550,8 +551,9 @@ const BrowseView = ({
         ) : archiveItems.length > 0 ? (
           <>
             <div className="pinboard">
-              {archiveItems.map((c) => (
+              {archiveItems.map((c, i) => (
                 <ConfessionCard
+                  firstScreen={i < 3}
                   key={c.id}
                   data={c}
                   onToast={onToast}
