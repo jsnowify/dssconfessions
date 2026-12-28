@@ -691,6 +691,8 @@ button:disabled {
   gap: 12px;
   margin-top: 48px;
   min-height: 140px;
+  /* Room for the floating player under the last link of every page. */
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
 }
 .footer-doodles {
   display: flex;

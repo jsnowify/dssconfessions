@@ -100,11 +100,21 @@
 @media (max-width: 1023px) {
   .new-year-card { bottom: max(96px, calc(84px + env(safe-area-inset-bottom))); }
 }
-@media (max-width: 639px) {
-  /* Sit above the scrubber, clear of the main buttons. */
-  .new-year-sticker { top: auto; right: max(8px, env(safe-area-inset-right)); bottom: max(100px, calc(88px + env(safe-area-inset-bottom))); }
-  .new-year-sticker .new-year-disc { --disc: 60px; border-width: 3px; box-shadow: 3px 4px 0 var(--ink); }
-  .new-year-tag { margin-top: -10px; font-size: var(--fs-body); padding: 0 6px; }
+@media (max-width: 640px) {
+  /* In the empty middle of the header, so it never covers text or a button.
+     It scrolls away with the header. Opened letters keep this strip free too. */
+  .new-year-sticker {
+    position: absolute;
+    top: 19px;
+    right: 74px;
+    z-index: 51;
+    display: flex;
+    align-items: center;
+    height: 44px;
+  }
+  .new-year-sticker .new-year-disc { --disc: 38px; order: 1; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+  .new-year-sticker .new-year-disc > span { border-width: 1px; }
+  .new-year-tag { margin: 0 -4px 0 0; padding: 0 8px 0 6px; font-size: var(--fs-body-sm); transform: rotate(-3deg); }
   /* On a phone it would sit on top of the fields being filled in. */
   .new-year--form .new-year-sticker { display: none; }
   .new-year-card { right: 16px; }
@@ -116,6 +126,11 @@
   .new-year-disc.is-playing { animation: spin 3s linear infinite; }
   .new-year-card { animation: new-year-pop 240ms var(--ease-bounce); }
   .new-year-sticker--fresh { animation: new-year-wobble 5s ease-in-out 1s infinite; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  /* Only the record moves here, so the label stays clear of the logo. */
+  .new-year-sticker--fresh { animation: none; }
+  .new-year-sticker--fresh .new-year-disc { animation: new-year-wobble 5s ease-in-out 1s infinite; }
 }
 @keyframes new-year-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 @keyframes new-year-wobble {

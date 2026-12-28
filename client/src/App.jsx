@@ -15,6 +15,7 @@ import { useSeo } from "./seo/useSeo";
 import { routeViews } from "./route-views";
 import { parseCurrentLocation } from "./utils/routing";
 import { useHydrated } from "./hooks/useHydrated";
+import { useSongPlaying } from "./hooks/useSongPlaying";
 import { useNewYearSeason } from "./hooks/useNewYearSeason";
 
 const MixtapeScrubber = lazy(() => import("./components/ui/MixtapeScrubber"));
@@ -22,11 +23,12 @@ const NewYearNote = lazy(() => import("./components/ui/NewYearNote"));
 
 function ClientOverlays({ view, isMenuOpen, hideNotice }) {
   const newYear = useNewYearSeason();
+  const [hasSong, closePlayer] = useSongPlaying();
   if (!useHydrated()) return null;
   return (
     <>
       <Suspense fallback={null}>
-        <MixtapeScrubber isMenuOpen={isMenuOpen} activeView={view} />
+        <MixtapeScrubber isActive={hasSong} onClose={closePlayer} isMenuOpen={isMenuOpen} activeView={view} />
       </Suspense>
       {newYear && (
         <Suspense fallback={null}>
@@ -387,7 +389,7 @@ export default function App({ initialViews = {}, initialRoute = parseCurrentLoca
       </main>
 
       {/* Footer */}
-      <footer className="site-footer pt-10 sm:pt-12 pb-28 px-5 sm:px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft)">
+      <footer className="site-footer pt-10 sm:pt-12 px-5 sm:px-6 border-t-2 border-(--ink) bg-(--bg-wash) text-(--ink-soft)">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 sm:gap-12">
           <div>
             <PageLink href="/" view="home" setView={handleNavigate} className="site-logo">
