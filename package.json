@@ -23,7 +23,8 @@
     "brand:build": "node scripts/build-brand-assets.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "seo:verify": "node scripts/verify-seo.mjs",
-    "verify:search": "node scripts/verify-search.mjs"
+    "verify:search": "node scripts/verify-search.mjs",
+    "verify:share": "node scripts/verify-share-parts.mjs"
   },
   "devDependencies": {
     "playwright": "^1.64.1",
