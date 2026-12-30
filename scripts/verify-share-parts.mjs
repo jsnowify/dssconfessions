@@ -3,21 +3,21 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const dist = path.resolve(import.meta.dirname, "../client/dist");
 const origin = "http://localhost:4173";
 const id = "00000000-0000-4000-8000-000000000001";
 const short = "A song for you.";
 const long = "I still think about the day we met. Umuulan noon, at wala kang dalang payong. ".repeat(38).trim();
-const browser = await chromium.launch();
+const [chrome, safari] = await Promise.all([chromium.launch(), webkit.launch()]);
 
-async function dialog({ width, content, theme }) {
+async function dialog({ width, content, theme, browser = chrome, sheet = true }) {
   const touch = width < 641;
   const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: touch, hasTouch: touch });
   page.setDefaultTimeout(30000);
-  await page.addInitScript((touch) => {
-    if (touch) {
+  await page.addInitScript((sheet) => {
+    if (sheet) {
       navigator.canShare = () => true;
       navigator.share = async ({ files }) => { window.shared = files.map(({ name, size }) => ({ name, size })); };
     }
@@ -27,7 +27,7 @@ async function dialog({ width, content, theme }) {
       window.drawn += text + " ";
       return fillText.call(this, text, ...rest);
     };
-  }, touch);
+  }, touch && sheet);
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (!url.protocol.startsWith("http")) return route.continue();
@@ -42,7 +42,10 @@ async function dialog({ width, content, theme }) {
   });
   await page.goto(`${origin}/confession/${id}`);
   await page.locator("button:visible", { hasText: "Save for IG" }).click();
-  await page.locator(".btn-primary.save-main:enabled").waitFor();
+  await page.waitForFunction(() => {
+    const pictures = document.querySelectorAll(".save-preview img").length;
+    return pictures && pictures === (document.querySelectorAll(".save-strip li").length || 1);
+  });
   assert.equal(await page.evaluate(() => {
     const node = document.querySelector("dialog");
     return node.scrollWidth - node.clientWidth;
@@ -65,9 +68,19 @@ async function longOne(options) {
     await page.getByRole("button", { name: "Next part" }).click();
     await page.getByText(`Part ${i} of ${count}`, { exact: true }).waitFor();
   }
-  if (options.width < 641) {
-    await page.getByRole("button", { name: `Share all ${count}` }).click();
+  const apple = options.browser === safari, touch = options.width < 641;
+  if (touch && options.sheet === false) {
+    // No share sheet: never offer downloads that would save only one part.
+    assert.equal(await page.getByRole("button", { name: /^(Save|Share)/ }).count(), 0);
+    await page.getByText("Press and hold each part").waitFor();
+  } else if (touch) {
+    if (apple) assert.equal(await page.getByRole("button", { name: /^Save all/ }).count(), 0);
+    await page.getByRole("button", { name: apple ? `Save or share all ${count}` : `Share all ${count}` }).click();
     assert.deepEqual((await page.evaluate(() => window.shared)).map(({ name }) => name), names);
+  } else if (apple) {
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: `Save all ${count}` }).click()]);
+    assert.equal(file.suggestedFilename(), `say-it-loud-${count}-parts.zip`);
+    if (process.env.KEEP_ZIP) await file.saveAs(process.env.KEEP_ZIP);
   } else {
     const files = [];
     page.on("download", (file) => files.push(file.suggestedFilename()));
@@ -77,7 +90,7 @@ async function longOne(options) {
     assert.deepEqual(files, names);
   }
   await page.close();
-  console.log("Long confession passed:", options.theme ?? "original card", options.width, `${count} parts`);
+  console.log("Long confession passed:", options.browser === safari ? "Safari" : "Chrome", options.theme ?? "original card", options.width, `${count} parts`);
 }
 
 async function shortOne(options) {
@@ -95,9 +108,12 @@ try {
     longOne({ width: 360, theme: "love" }),
     longOne({ width: 390, theme: null }),
     longOne({ width: 1280, theme: "notebook" }),
+    longOne({ width: 390, theme: "love", browser: safari }),
+    longOne({ width: 390, theme: null, browser: safari, sheet: false }),
+    longOne({ width: 1280, theme: "love", browser: safari }),
     shortOne({ width: 360, theme: "love" }),
     shortOne({ width: 1280, theme: null }),
   ]);
 } finally {
-  await browser.close();
+  await Promise.all([chrome.close(), safari.close()]);
 }

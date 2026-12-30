@@ -4,15 +4,19 @@ import Modal from "./Modal";
 import { ShareImageSkeleton } from "./Skeletons";
 import { downloadBlob, prepareShareCard } from "../../utils/shareCard";
 import { MAX_PARTS } from "../../utils/shareParts";
+import { zip } from "../../utils/zip";
 
 const SIZES = [
   { height: 1920, name: "Story", detail: "1080 × 1920" },
   { height: 1350, name: "Post", detail: "1080 × 1350" },
 ];
 
+const isTouch = () => matchMedia("(pointer: coarse)").matches;
+// Safari, and every browser on an iPhone, keeps only one download per tap.
+const isApple = () => /apple/i.test(navigator.vendor);
 const canShareFiles = () => {
   try {
-    return matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({
+    return isTouch() && Boolean(navigator.canShare?.({
       files: [new File([""], "say-it-loud.png", { type: "image/png" })],
     }));
   } catch {
@@ -102,24 +106,31 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 192
   const { images, count } = made;
   const ready = !error && made.height === height && made.data === data && images.length === count;
   const isLong = count > 1;
-  const canShare = sharesFiles && !(count > MAX_PARTS);
+  const canShare = sharesFiles && (isApple() || !(count > MAX_PARTS));
+  // On an iPhone the share sheet is also what saves every part to Photos. An app's
+  // built-in browser may have no share sheet, but a picture can still be held.
+  const oneTap = isLong && isApple() && isTouch();
+  const holdToSave = oneTap && !canShare;
   const making = isLong && !ready && !error && `Making part ${images.length + 1} of ${count}`;
   const fileName = (i) => isLong ? `say-it-loud-${i + 1}-of-${count}.png` : "say-it-loud.png";
+  const makeFiles = () => images.map(({ blob }, i) => new File([blob], fileName(i), {
+    type: "image/png",
+  }));
   const share = async () => {
     if (!ready) return;
     try {
-      const files = images.map(({ blob }, i) => new File([blob], fileName(i), {
-        type: "image/png",
-      }));
+      const files = makeFiles();
       if (navigator.share && navigator.canShare?.({ files })) {
         await navigator.share({ files });
         say("Share sheet opened.");
-      } else await save();
+      } else if (oneTap) say("Press and hold each part to save it.");
+      else await save();
     } catch (e) {
       say(
         e.name === "AbortError"
           ? "Sharing cancelled."
-          : `Sharing failed. Try ${isLong ? "Save all" : "Save image"}.`,
+          : oneTap ? "Sharing failed. Press and hold each part to save it."
+            : `Sharing failed. Try ${isLong ? "Save all" : "Save image"}.`,
       );
     }
   };
@@ -140,6 +151,12 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 192
       return;
     }
     setSaving(true);
+    if (isApple()) {
+      downloadBlob(await zip(makeFiles()), `say-it-loud-${count}-parts.zip`);
+      setSaving(false);
+      say(`All ${count} parts saved in one ZIP file.`);
+      return;
+    }
     for (const [i, { blob }] of images.entries()) {
       // Browsers drop downloads that start in the same moment.
       if (i) await new Promise((resolve) => setTimeout(resolve, 300));
@@ -206,18 +223,22 @@ export default function ShareDialog({ data, onClose, notify, initialHeight = 192
         <div className="save-actions">
           {canShare && (
             <button type="button" className="btn btn-primary save-main" disabled={!ready} onClick={share}>
-              {making || (isLong ? `Share all ${count}` : "Share")}
+              {making || (oneTap ? `Save or share all ${count}` : isLong ? `Share all ${count}` : "Share")}
             </button>
           )}
-          <button type="button" className={`btn ${canShare ? "btn-paper" : "btn-primary save-main"}`} disabled={!ready || saving} onClick={save}>
-            {(!canShare && making) || (isLong ? `Save all ${count}` : "Save image")}
-          </button>
-          <button type="button" className={`btn btn-paper ${canShare ? "" : "save-main"}`} onClick={copy}>
+          {!oneTap && (
+            <button type="button" className={`btn ${canShare ? "btn-paper" : "btn-primary save-main"}`} disabled={!ready || saving} onClick={save}>
+              {(!canShare && making) || (isLong ? `Save all ${count}` : "Save image")}
+            </button>
+          )}
+          <button type="button" className={`btn btn-paper ${canShare && !oneTap ? "" : "save-main"}`} onClick={copy}>
             Copy link
           </button>
           <p role="status" className="save-note text-meta">{status}</p>
           <p className="save-note text-meta">
-            {canShare && `On iPhone, tap Share, then ${isLong ? `Save ${count} Images` : "Save Image"}. `}
+            {holdToSave ? "Press and hold each part, then tap Save to Photos. "
+              : oneTap ? `Tap the blue button, then Save ${count} Images. `
+                : canShare && !isLong && "On iPhone, tap Share, then Save Image. "}
             Made on your device. We never upload {isLong ? "these images" : "this image"}.
           </p>
         </div>
